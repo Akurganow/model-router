@@ -179,15 +179,22 @@ test("a bad value is refused before the origin is read", async ($, on) => {
 // The decisions endpoint of OpenAI answers a list, where System One answers an object.
 const OPENAI_ANSWER = JSON.stringify({
 	model: "gpt-6-luna",
-	answers: ["tier", "work"].map((name) => ({
-		type: "score",
-		name,
-		probabilities: [
-			{ value: 0, probability: 0.1 },
-			{ value: 1, probability: 0.8 },
-			{ value: 2, probability: 0.1 },
-		],
-	})),
+	answers: [
+		...["tier", "work"].map((name) => ({
+			type: "score",
+			name,
+			probabilities: [
+				{ value: 0, probability: 0.1 },
+				{ value: 1, probability: 0.8 },
+				{ value: 2, probability: 0.1 },
+			],
+		})),
+		...["judgment", "visible"].map((name) => ({
+			type: "predicate",
+			name,
+			probability: 0.5,
+		})),
+	],
 });
 
 // With models naming a model for two providers, each provider's request carries its own.

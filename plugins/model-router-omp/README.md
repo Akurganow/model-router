@@ -4,7 +4,7 @@ An [Oh My Pi](https://github.com/can1357/oh-my-pi) (omp) plugin that picks a mod
 
 ## What it does
 
-- It scores each eligible batch item through the decision model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks two questions: how much judgment the task needs, and how much work it takes.
+- It scores each eligible batch item through the decision model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the judgment level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
 - At spawn, it returns `@smol` for level 0, `@midl` for level 1 and `@slow` for level 2. Each role carries the effort as a thinking suffix, such as `@smol:high`. Without a set role, the spawn keeps the agent's model and gets the effort alone, as [Models](#models) says.
 - The [`scope` setting](#scope) picks the agents. Under `core`, the default, only omp's bundled `task` agent is routed. Under `extended`, every agent whose model you did not set is routed.
 - It never overrides a model you set. It keeps the item's own `effort` and a thinking level on the role it picks. Without a set role, it keeps a thinking level on the spawn's model patterns. [Efforts the plugin keeps](#efforts-the-plugin-keeps) lists the rules, and [Effort](#effort) names the exception: a level that an agent sets gives way to the ladder. It never changes the tool input.
@@ -188,7 +188,7 @@ What the line does not show:
 
 A level whose role is unset gives the agent's own model patterns, each with `:<effort>`.
 
-The plugin stays at level 1 unless an end is clearly more likely. Level 0 needs more than 1.19 times the probability of level 1, and level 2 needs more than 1.41 times. When both ends pass, the likelier end wins. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-default-level) explains the factors.
+The plugin stays at level 1 unless an end passes its factor. Level 0 needs more than 1.19 times the probability of level 1, and level 2 needs more than 0.71 times. When both ends pass, the likelier end wins. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-default-level) explains the factors.
 
 At spawn, the plugin checks the item again and every batch-wide gate except the tool call timeout, as [the batch-wide gates](#gate-reasons) and [the item checks](#item-reasons) list them. It also reads the effort rules again, now with the spawn's model patterns. omp gives the spawn hook its own fixed 30 s. A stored decision binds only to the agent it was made for. The plugin returns the model for the item's level, as [the effort section](#effort) says. It returns nothing when:
 

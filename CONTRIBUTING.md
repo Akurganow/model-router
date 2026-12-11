@@ -78,8 +78,9 @@ every commit as a [conventional commit](#commits).
 - `src/core/` holds one folder for each job. Where a line names an import
   ban, Biome holds it.
   - `brief/`: the task text that leaves the machine, condensed and masked.
-  - `parts/`: the questions `tier` and `work`, their shared types and the
-    pick rule. It imports only `parts/part.ts` and `utils/`.
+  - `parts/`: the questions `tier` and `work`, the yes/no questions that the
+    tier rule reads, their shared types and the pick rule. It imports only
+    `parts/part.ts` and `utils/`.
   - `providers/`: the makers, the key holders, the paths, the values of the
     `gateway` setting with the paths each allows, the key names and the plan
     of attempts. An attempt names its maker, its path and its key holder, and
@@ -297,8 +298,8 @@ to that model. Change the fit sentence in
 `plugins/model-router/docs/model-choice.md` in the same commit. A test keeps
 the two equal.
 
-Add `--record <file>` to write each case's labels and probabilities to a JSONL
-file. Then compare rule modules offline on that file:
+Add `--record <file>` to write each case's labels, probabilities and yes/no
+answers to a JSONL file. Then compare rule modules offline on that file:
 
 ```sh
 node scripts/compare-rules.ts <record.jsonl> <rule.ts>...
@@ -307,8 +308,11 @@ node scripts/compare-rules.ts <record.jsonl> <rule.ts>...
 `scripts/compare-rules.ts` scores each rule module named on the command line
 with 5-fold cross-validation, fitting its parameters on the training folds
 only. A rule module default-exports a `Rule`. In `scripts/rules/`,
-`threshold.ts` and `doubt.ts` are helpers, not rules. It prints
-agreement, under-routing and over-routing for the tier and the work index.
+`threshold.ts` and `doubt.ts` are helpers, not rules. The rule `current` is
+the shipped pick on the score probabilities without the boost of the yes/no
+answers, so it compares like with like against the other rules, which see only
+those probabilities. It prints agreement, under-routing and over-routing for the
+tier and the work index.
 
 A label names the smallest model that should get the brief, judged from the
 brief alone. The tier texts do not decide a label: the labels are what tests

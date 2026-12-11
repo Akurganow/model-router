@@ -314,7 +314,12 @@ describe("what Jev is asked", () => {
 			description: "",
 			task: prepareBrief(TASK),
 		});
-		assert.deepEqual(Object.keys(bodyOf(s).questions), ["tier", "work"]);
+		assert.deepEqual(Object.keys(bodyOf(s).questions), [
+			"tier",
+			"work",
+			"judgment",
+			"visible",
+		]);
 	});
 
 	it("describes the spawn by its label, else its task name", async () => {

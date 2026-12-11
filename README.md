@@ -12,8 +12,8 @@ work to a large one, each with a fitting effort. In Oh My Pi, OpenClaw and
 Hermes Agent, work with no model set keeps the harness's own model. There is a
 plugin for Claude Code, Oh My Pi, OpenClaw and Hermes Agent.
 
-For each task it scores, the plugin asks a decision model two questions: how
-much judgment the task needs and how much work it takes. The answers pick the
+For each task it scores, the plugin asks a decision model how much judgment
+the task needs and how much work it takes. The answers pick the
 model and the effort. The decision model is [Jev](https://docs.typesafe.ai) from
 TypeSafe by default, or OpenAI's, Google's or Perplexity's, on the provider's
 own API or through OpenRouter. The plugin routes subagents only. It never
@@ -113,11 +113,14 @@ After an update, a line that ends in `not valid: run setup` means a stored setti
 ## How it works
 
 The plugin scores a task before its subagent starts. The decision model reads
-the task and a short text about the agent, and answers two questions:
+the task and a short text about the agent, and answers these questions:
 
 - How much judgment the task needs. The answer is level 0 (lookup or
   transcription), 1 (bounded judgment) or 2 (open judgment). The level picks
-  the small, middle or large model.
+  the small, middle or large model. Two yes/no questions in the same request
+  can raise the level, as
+  [the judgment and visible questions](plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions)
+  explain.
 - How much work the task takes. The answer picks the effort from a fixed
   ladder. [model-choice.md](plugins/model-router/docs/model-choice.md) says why
   the levels and the ladder are what they are.

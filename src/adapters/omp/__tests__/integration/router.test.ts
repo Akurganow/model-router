@@ -12,6 +12,7 @@ import {
 	useWorld,
 } from "#adapters/omp/__tests__/support/fakes.ts";
 import { createExtension } from "#adapters/omp/router.ts";
+import { QUESTIONS } from "#core/__tests__/support/replies.ts";
 import {
 	buildPrompt,
 	DEFAULT_ROLE,
@@ -19,8 +20,6 @@ import {
 	roleText,
 } from "#core/brief/brief.ts";
 import { KEY_UNSET, UNREADABLE } from "#core/output/reasons.ts";
-import { tier } from "#core/parts/tier.ts";
-import { work } from "#core/parts/work.ts";
 
 const world = useWorld();
 afterEach(() => mock.timers.reset());
@@ -50,7 +49,7 @@ test("a request carries the tier and work questions, and the key goes in the hea
 			description: "Foo",
 			task: "level0 Do it",
 		},
-		questions: { tier: tier.question, work: work.question },
+		questions: QUESTIONS,
 	});
 	assert.equal(world.sent[0]?.url, ENDPOINT);
 	assert.equal(world.sent[0]?.authorization, `Bearer ${KEY}`);

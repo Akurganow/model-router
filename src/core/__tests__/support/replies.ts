@@ -1,3 +1,14 @@
+import { tier } from "#core/parts/tier.ts";
+import { work } from "#core/parts/work.ts";
+
+// The questions of a request for the tier and work parts, by key in the order they are sent.
+export const QUESTIONS = {
+	tier: tier.question,
+	work: work.question,
+	judgment: tier.yesNo?.questions[0]?.question,
+	visible: tier.yesNo?.questions[1]?.question,
+};
+
 /**
  * Returns probabilities that give the level 0.9 and each other level 0.05.
  */
@@ -12,15 +23,22 @@ const score = (level: number) => ({
 	probabilities: spread(level),
 });
 
+// Answers of 0.5 to the tier's yes/no questions leave its probabilities as they are.
+export const UNSURE_YES = {
+	judgment: { type: "noul", noul: 0.5 },
+	visible: { type: "noul", noul: 0.5 },
+};
+
 /**
- * Returns the reply body of the System One API: a tier answer, plus a work answer when
- * work is given.
+ * Returns the reply body of the System One API: a tier answer with unsure answers to its
+ * yes/no questions, plus a work answer when work is given.
  */
 export const systemOneAnswer = (tier: number, work?: number) => ({
 	model: "jev-1.14.0",
 	usage: { input_tokens: 812, output_tokens: 9 },
 	answers: {
 		tier: score(tier),
+		...UNSURE_YES,
 		...(work === undefined ? {} : { work: score(work) }),
 	},
 });
@@ -69,3 +87,22 @@ export const OPENAI_REPLY = `{"model":"gpt-6-luna","answers":[{"type":"score","n
 export const OPENROUTER_REPLY = `{"model":"openai/gpt-6-luna-decisions-20261006","answers":{"tier":{"type":"score","score":1.93,"legend":{"0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"probabilities":{"0":0.02,"1":0.03,"2":0.95},"confidence":0.9},"work":{"type":"score","score":0.49,"legend":{"0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."},"probabilities":{"0":0.54,"1":0.43,"2":0.03},"confidence":0.27}},"usage":{"input_tokens":488,"output_tokens":0},"provider":"OpenAI"}`;
 
 export const GEMINI_REPLY = `{"answers":{"tier":{"confidence":0.8304925354943326,"score":1.8205809657551977,"probabilities":{"2":0.8304925354943326,"1":0.15959589476653246,"0":0.009911569739134969},"legend":{"1":"Bounded judgment: the brief fixes the goal and a way to check the result. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.","0":"Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.","2":"Open judgment: the brief leaves the approach open. Decide a design, create content with no plan or spec to follow, review a multi-file change for risks no checklist names, or debug with an unclear cause."},"type":"score"},"work":{"confidence":0.5572292731894598,"score":1.2755738063965518,"probabilities":{"2":0.35917226660354606,"0":0.08359846020699421,"1":0.5572292731894598},"legend":{"0":"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.","1":"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.","2":"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."},"type":"score"}},"usage":{"total_tokens":430,"total_input_tokens":430,"input_tokens_by_modality":[{"modality":"text","tokens":430}],"total_output_tokens":0}}`;
+
+// The recorded replies predate the yes/no questions. These add unsure answers to them, as a map
+// of noul answers or as a list of predicate answers.
+export const withNouls = (reply: string) => {
+	const parsed = JSON.parse(reply);
+	return { ...parsed, answers: { ...parsed.answers, ...UNSURE_YES } };
+};
+export const withPredicates = (reply: string) => {
+	const parsed = JSON.parse(reply);
+	const unsure = (name: string) => ({
+		type: "predicate",
+		name,
+		probability: 0.5,
+	});
+	return {
+		...parsed,
+		answers: [...parsed.answers, unsure("judgment"), unsure("visible")],
+	};
+};

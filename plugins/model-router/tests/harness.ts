@@ -27,7 +27,13 @@ export const answer = (
 ) =>
 	JSON.stringify({
 		model: "jev-1.14.0",
-		answers: { tier: score(tier), work: score(work) },
+		answers: {
+			tier: score(tier),
+			work: score(work),
+			// Answers of 0.5 leave the tier probabilities as they are.
+			judgment: { type: "noul", noul: 0.5 },
+			visible: { type: "noul", noul: 0.5 },
+		},
 		usage: { input_tokens: 1, output_tokens: 1 },
 	});
 

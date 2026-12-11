@@ -1,6 +1,9 @@
 import type { Engine, HttpReply } from "#adapters/claude/host.ts";
 import { register } from "#adapters/claude/index.ts";
-import { systemOneAnswer } from "#core/__tests__/support/replies.ts";
+import {
+	systemOneAnswer,
+	UNSURE_YES,
+} from "#core/__tests__/support/replies.ts";
 
 type Hook = ($: unknown, e: unknown, next: unknown) => Promise<unknown>;
 
@@ -50,7 +53,11 @@ export function registered(
 const SCORE = (p: number[]) => ({ type: "score", probabilities: { ...p } });
 export const ANSWER = JSON.stringify({
 	model: "jev-1.14.0",
-	answers: { tier: SCORE([0.9, 0.1, 0]), work: SCORE([0.2, 0.6, 0.2]) },
+	answers: {
+		tier: SCORE([0.9, 0.1, 0]),
+		work: SCORE([0.2, 0.6, 0.2]),
+		...UNSURE_YES,
+	},
 });
 
 type Offer = { agent: string; source: string; description?: string };

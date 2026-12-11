@@ -1,6 +1,7 @@
 import type { Format } from "./format.ts";
 import {
 	mapAnswer,
+	mapYes,
 	questionMap,
 	replyReader,
 	stateText,
@@ -15,5 +16,9 @@ export const OPENROUTER_DECISIONS: Format = {
 			model,
 			questions: questionMap(parts),
 		}),
-	read: replyReader(mapAnswer, usageNamed("input_tokens", "output_tokens")),
+	read: replyReader(
+		mapAnswer,
+		mapYes,
+		usageNamed("input_tokens", "output_tokens"),
+	),
 };

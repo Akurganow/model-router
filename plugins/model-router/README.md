@@ -13,8 +13,10 @@ This plugin is a mod: a plugin whose `hooks/hooks.json` has a
 - It scores each Agent call it routes through the decision model of the
   `provider` option, [Jev](https://docs.typesafe.ai) from TypeSafe by default.
   The model reads the task and the agent text, the
-  request's `role` field. One request asks two questions: how much judgment the task needs, and
-  how much work it takes.
+  request's `role` field. One request asks how much judgment the task needs and how much work
+  it takes, and two yes/no questions that can raise the judgment level, as
+  [the judgment and visible questions](docs/model-choice.md#the-judgment-and-visible-questions)
+  explain.
 - It sets the model of the level, as [Models](#models) lists, and an effort from
   a fixed ladder, as [Effort](#effort) says. One dim line per routed call shows
   the pick.
@@ -466,7 +468,7 @@ tool. Three dispatches and what the mod does with them:
 
 ## Effort
 
-The scoring model answers a second question: how much work the task takes once the
+The scoring model answers another question: how much work the task takes once the
 judgment is settled, as an index from 0 to 2. The index rests on the middle
 and moves to an end only when the model gives that end more than a fitted factor
 times the middle's probability: 2.38 for index 0 and 1.41 for index 2. The
