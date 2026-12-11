@@ -380,6 +380,8 @@ var fromMiddle = (down, up) => (p) => {
   if (low && high) return p[0] > p[2] ? 0 : p[2] > p[0] ? 2 : 1;
   return low ? 0 : high ? 2 : 1;
 };
+var yesNoQuestions = (parts) => parts.flatMap((part) => part.yesNo?.questions ?? []);
+var levelOf = (part, probabilities, yes) => part.pick(part.yesNo ? part.yesNo.weigh(probabilities, yes) : probabilities);
 
 // src/core/scoring/failure.ts
 var ABORTED = { failure: "aborted" };
@@ -432,7 +434,10 @@ function fallsBack(failure) {
 
 // src/core/scoring/formats/shared.ts
 var stateText = (state) => JSON.stringify(state);
-var questionMap = (parts) => Object.fromEntries(parts.map((p) => [p.key, p.question]));
+var questionMap = (parts, noul = (question) => question) => Object.fromEntries([
+  ...parts.map((p) => [p.key, p.question]),
+  ...yesNoQuestions(parts).map((q) => [q.key, noul(q.question)])
+]);
 var count = (v) => typeof v === "number" ? v : null;
 var usageNamed = (input, output) => (usage) => {
   if (!isRecord(usage)) return void 0;
@@ -456,6 +461,11 @@ var mapAnswer = (answers, key) => {
   const { 0: p0, 1: p1, 2: p2 } = probabilities;
   return levelProbabilities(p0, p1, p2);
 };
+var mapYes = (answers, key) => {
+  const a = isRecord(answers) ? answers[key] : void 0;
+  const { type, noul } = isRecord(a) ? a : {};
+  return type === "noul" && isProbability(noul) ? noul : void 0;
+};
 function parseJson(text) {
   try {
     return JSON.parse(text);
@@ -463,7 +473,7 @@ function parseJson(text) {
     return void 0;
   }
 }
-var replyReader = (probabilitiesOf, usageOf) => (parts, text) => {
+var replyReader = (probabilitiesOf, yesOf, usageOf) => (parts, text) => {
   const reply2 = parseJson(text);
   const { answers, model, usage } = isRecord(reply2) ? reply2 : {};
   const pairs = [];
@@ -472,18 +482,33 @@ var replyReader = (probabilitiesOf, usageOf) => (parts, text) => {
     if (!probabilities) return MALFORMED;
     pairs.push([part, probabilities]);
   }
-  return { answers: pairs, model, usage: usageOf(usage) };
+  const yes = {};
+  for (const { key } of yesNoQuestions(parts)) {
+    const answer = yesOf(answers, key);
+    if (answer === void 0) return MALFORMED;
+    yes[key] = answer;
+  }
+  return { answers: pairs, yes, model, usage: usageOf(usage) };
 };
 
 // src/core/scoring/formats/gemini-decisions.ts
+var googleNoul = ({ type, instructions, criteria }) => ({
+  type,
+  instructions,
+  criteria: {
+    true_description: criteria.true,
+    false_description: criteria.false
+  }
+});
 var GEMINI_DECISIONS = {
   body: (parts, state, model) => JSON.stringify({
     model,
     input: stateText(state),
-    questions: questionMap(parts)
+    questions: questionMap(parts, googleNoul)
   }),
   read: replyReader(
     mapAnswer,
+    mapYes,
     usageNamed("total_input_tokens", "total_output_tokens")
   )
 };
@@ -495,7 +520,11 @@ var OPENROUTER_DECISIONS = {
     model,
     questions: questionMap(parts)
   }),
-  read: replyReader(mapAnswer, usageNamed("input_tokens", "output_tokens"))
+  read: replyReader(
+    mapAnswer,
+    mapYes,
+    usageNamed("input_tokens", "output_tokens")
+  )
 };
 
 // src/core/scoring/maker-module.ts
@@ -524,10 +553,14 @@ var google = {
 };
 
 // src/core/scoring/formats/openai-decisions.ts
-function listAnswer(answers, key) {
+function namedItem(answers, key) {
   if (!Array.isArray(answers)) return void 0;
   const [item, ...others] = answers.filter(isRecord).filter(({ name }) => name === key);
-  if (!item || others.length > 0) return void 0;
+  return others.length > 0 ? void 0 : item;
+}
+function listAnswer(answers, key) {
+  const item = namedItem(answers, key);
+  if (!item) return void 0;
   const { type, probabilities } = item;
   if (type !== "score" || !Array.isArray(probabilities)) return void 0;
   if (probabilities.length !== LEVELS.length) return void 0;
@@ -539,21 +572,39 @@ function listAnswer(answers, key) {
   }
   return levelProbabilities(byValue.get(0), byValue.get(1), byValue.get(2));
 }
+function listYes(answers, key) {
+  const { type, probability } = namedItem(answers, key) ?? {};
+  return type === "predicate" && isProbability(probability) ? probability : void 0;
+}
+var predicate = ({ key, question }) => ({
+  type: "predicate",
+  name: key,
+  instructions: `${question.instructions}
+Yes means: ${question.criteria.true}
+No means: ${question.criteria.false}`
+});
 var OPENAI_DECISIONS = {
   body: (parts, state, model) => JSON.stringify({
     model,
     input: stateText(state),
-    questions: parts.map(({ key, question }) => ({
-      type: "score",
-      name: key,
-      instructions: question.instructions,
-      levels: question.criteria.map((description, index) => ({
-        label: String(index),
-        description
-      }))
-    }))
+    questions: [
+      ...parts.map(({ key, question }) => ({
+        type: "score",
+        name: key,
+        instructions: question.instructions,
+        levels: question.criteria.map((description, index) => ({
+          label: String(index),
+          description
+        }))
+      })),
+      ...yesNoQuestions(parts).map(predicate)
+    ]
   }),
-  read: replyReader(listAnswer, usageNamed("input_tokens", "output_tokens"))
+  read: replyReader(
+    listAnswer,
+    listYes,
+    usageNamed("input_tokens", "output_tokens")
+  )
 };
 
 // src/core/scoring/makers/openai.ts
@@ -580,7 +631,11 @@ var openai = {
 // src/core/scoring/formats/system-one.ts
 var SYSTEM_ONE = {
   body: (parts, state, model) => JSON.stringify({ state, model, questions: questionMap(parts) }),
-  read: replyReader(mapAnswer, usageNamed("input_tokens", "output_tokens"))
+  read: replyReader(
+    mapAnswer,
+    mapYes,
+    usageNamed("input_tokens", "output_tokens")
+  )
 };
 
 // src/core/scoring/makers/perplexity.ts
@@ -1373,12 +1428,47 @@ async function discover(pi, ctx) {
 // src/core/parts/tier.ts
 var TIER_DOWN = 2 ** 0.25;
 var TIER_UP = 2 ** -0.5;
+var JUDGMENT_POWER = 1.5;
+var VISIBLE_POWER = 3;
+var BOOST_DIVISOR = 4;
+var LOWEST_ANSWER = 0.01;
+var HIGHEST_ANSWER = 0.99;
 var TIER_INSTRUCTIONS = "How much judgment does completing `task` require from an agent whose role is `role`? `description` is the caller's one-line summary of the task.";
 var TIER_TEXTS = [
   "Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.",
   "Bounded judgment: the brief fixes the goal, and whatever it leaves open is routine. Check work against stated requirements, fix named defects, implement from a given plan or spec, or answer a question from a few named files.",
   "Open judgment: the part the brief leaves open is hard to get right, or a wrong choice there would be easy to miss. Make a design decision that other work depends on, find a cause the symptom does not show, solve a problem with no standard method, or judge risks and flaws that are easy to miss."
 ];
+var judgment = {
+  key: "judgment",
+  question: {
+    type: "noul",
+    instructions: "Does `task` ask the agent for its own judgment?",
+    criteria: {
+      true: "The agent must judge the quality of something, decide between options, name a cause or draw a conclusion.",
+      false: "The agent reports what a source says or carries out instructions it was given."
+    }
+  }
+};
+var visible = {
+  key: "visible",
+  question: {
+    type: "noul",
+    instructions: "Could the caller see that the result of `task` is wrong without redoing the work?",
+    criteria: {
+      true: "A failed test, an error, a missing file or a quick look at a named source shows the mistake.",
+      false: "The caller would have to do the work again to learn that the result is wrong."
+    }
+  }
+};
+var odds = (yes) => {
+  const p = Math.min(HIGHEST_ANSWER, Math.max(LOWEST_ANSWER, yes));
+  return p / (1 - p);
+};
+var boost = (judged, seen) => Math.max(
+  1,
+  odds(judged) ** JUDGMENT_POWER * odds(seen) ** -VISIBLE_POWER / BOOST_DIVISOR
+);
 var tier = {
   key: "tier",
   question: {
@@ -1386,7 +1476,16 @@ var tier = {
     instructions: TIER_INSTRUCTIONS,
     criteria: TIER_TEXTS
   },
-  pick: fromMiddle(TIER_DOWN, TIER_UP)
+  pick: fromMiddle(TIER_DOWN, TIER_UP),
+  yesNo: {
+    questions: [judgment, visible],
+    weigh: (p, yes) => {
+      const judged = yes[judgment.key];
+      const seen = yes[visible.key];
+      if (judged === void 0 || seen === void 0) return p;
+      return { ...p, 2: p[2] * boost(judged, seen) };
+    }
+  }
 };
 
 // src/core/parts/work.ts
@@ -1560,6 +1659,7 @@ async function askOnce(input, attempt2) {
   if (isFailure(read2)) return read2;
   return {
     answers: read2.answers,
+    yes: read2.yes,
     model: cleanModel(read2.model),
     usage: read2.usage
   };
@@ -1599,16 +1699,19 @@ function skip(failed) {
   if (!first || rest.length === 0) return { skipped: first?.reason ?? FAILED };
   return { skipped: failed.map(failedAttemptText).join(", ") };
 }
-function toDecision({ answers, model, usage }, holder) {
+function toDecision({ answers, yes, model, usage }, holder) {
   const parts = {};
   for (const [part, probabilities] of answers)
-    parts[part.key] = { level: part.pick(probabilities), probabilities };
-  return { parts, holder, model, usage };
+    parts[part.key] = {
+      level: levelOf(part, probabilities, yes),
+      probabilities
+    };
+  return { parts, yes, holder, model, usage };
 }
 
 // src/core/decision/decide.ts
 var BAD = { skipped: BAD_REPLY };
-var levelOf = (decision, key) => {
+var levelOf2 = (decision, key) => {
   const part = decision.parts[key];
   return part && {
     level: part.level,
@@ -1617,9 +1720,9 @@ var levelOf = (decision, key) => {
 };
 function decide(decision, tierKey, workKey) {
   if ("skipped" in decision) return decision;
-  const tier2 = levelOf(decision, tierKey);
+  const tier2 = levelOf2(decision, tierKey);
   if (!tier2) return BAD;
-  const work2 = levelOf(decision, workKey);
+  const work2 = levelOf2(decision, workKey);
   if (!work2) return BAD;
   return {
     tier: tier2.level,

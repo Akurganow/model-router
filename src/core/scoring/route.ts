@@ -1,5 +1,10 @@
 import { FAILED, failedAttemptText, KEY_UNSET } from "#core/output/reasons.ts";
-import type { Level, Probabilities } from "#core/parts/part.ts";
+import {
+	type Level,
+	levelOf,
+	type Probabilities,
+	type YesAnswers,
+} from "#core/parts/part.ts";
 import type { Attempt, KeyHolder } from "#core/providers/provider.ts";
 import { type AskInput, ask, type Reply } from "./ask.ts";
 import { fallsBack, isFailure, skipText } from "./failure.ts";
@@ -14,6 +19,8 @@ export type Decision = {
 	readonly parts: Readonly<
 		Record<string, { level: Level; probabilities: Probabilities }>
 	>;
+	// The answers to the yes/no questions of the parts, by key.
+	readonly yes: YesAnswers;
 	// The key holder that answered.
 	readonly holder: KeyHolder;
 	// The model the reply names, cleaned; empty when it names none.
@@ -65,12 +72,15 @@ function skip(failed: readonly FailedAttempt[]): Skipped {
 }
 
 function toDecision(
-	{ answers, model, usage }: Reply,
+	{ answers, yes, model, usage }: Reply,
 	holder: KeyHolder,
 ): Decision {
 	const parts: Record<string, { level: Level; probabilities: Probabilities }> =
 		{};
 	for (const [part, probabilities] of answers)
-		parts[part.key] = { level: part.pick(probabilities), probabilities };
-	return { parts, holder, model, usage };
+		parts[part.key] = {
+			level: levelOf(part, probabilities, yes),
+			probabilities,
+		};
+	return { parts, yes, holder, model, usage };
 }

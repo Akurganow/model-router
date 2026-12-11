@@ -1,11 +1,13 @@
 import type { RoutingState } from "#core/brief/brief.ts";
-import type { Part, Probabilities } from "#core/parts/part.ts";
+import type { Part, Probabilities, YesAnswers } from "#core/parts/part.ts";
 import type { Failure } from "#core/scoring/failure.ts";
 import type { Usage } from "#core/scoring/reply.ts";
 
 export type Answers = {
 	// One pair per part.
 	readonly answers: readonly (readonly [Part, Probabilities])[];
+	// One answer per yes/no question of the parts.
+	readonly yes: YesAnswers;
 	// The model the reply names, raw; `ask` cleans it.
 	readonly model: unknown;
 	readonly usage: Usage | undefined;

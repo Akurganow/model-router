@@ -32,13 +32,17 @@ var GATEWAYS = [
 
 // src/core/parts/part.ts
 var LEVELS = [0, 1, 2];
+var yesNoQuestions = (parts) => parts.flatMap((part) => part.yesNo?.questions ?? []);
 
 // src/core/scoring/failure.ts
 var MALFORMED = { failure: "malformed" };
 
 // src/core/scoring/formats/shared.ts
 var stateText = (state) => JSON.stringify(state);
-var questionMap = (parts) => Object.fromEntries(parts.map((p) => [p.key, p.question]));
+var questionMap = (parts, noul = (question) => question) => Object.fromEntries([
+  ...parts.map((p) => [p.key, p.question]),
+  ...yesNoQuestions(parts).map((q) => [q.key, noul(q.question)])
+]);
 var count = (v) => typeof v === "number" ? v : null;
 var usageNamed = (input, output) => (usage) => {
   if (!isRecord(usage)) return void 0;
@@ -62,6 +66,11 @@ var mapAnswer = (answers, key) => {
   const { 0: p0, 1: p1, 2: p2 } = probabilities;
   return levelProbabilities(p0, p1, p2);
 };
+var mapYes = (answers, key) => {
+  const a = isRecord(answers) ? answers[key] : void 0;
+  const { type, noul } = isRecord(a) ? a : {};
+  return type === "noul" && isProbability(noul) ? noul : void 0;
+};
 function parseJson(text) {
   try {
     return JSON.parse(text);
@@ -69,7 +78,7 @@ function parseJson(text) {
     return void 0;
   }
 }
-var replyReader = (probabilitiesOf, usageOf) => (parts, text) => {
+var replyReader = (probabilitiesOf, yesOf, usageOf) => (parts, text) => {
   const reply = parseJson(text);
   const { answers, model, usage } = isRecord(reply) ? reply : {};
   const pairs = [];
@@ -78,18 +87,33 @@ var replyReader = (probabilitiesOf, usageOf) => (parts, text) => {
     if (!probabilities) return MALFORMED;
     pairs.push([part, probabilities]);
   }
-  return { answers: pairs, model, usage: usageOf(usage) };
+  const yes = {};
+  for (const { key } of yesNoQuestions(parts)) {
+    const answer = yesOf(answers, key);
+    if (answer === void 0) return MALFORMED;
+    yes[key] = answer;
+  }
+  return { answers: pairs, yes, model, usage: usageOf(usage) };
 };
 
 // src/core/scoring/formats/gemini-decisions.ts
+var googleNoul = ({ type, instructions, criteria }) => ({
+  type,
+  instructions,
+  criteria: {
+    true_description: criteria.true,
+    false_description: criteria.false
+  }
+});
 var GEMINI_DECISIONS = {
   body: (parts, state, model) => JSON.stringify({
     model,
     input: stateText(state),
-    questions: questionMap(parts)
+    questions: questionMap(parts, googleNoul)
   }),
   read: replyReader(
     mapAnswer,
+    mapYes,
     usageNamed("total_input_tokens", "total_output_tokens")
   )
 };
@@ -101,14 +125,22 @@ var OPENROUTER_DECISIONS = {
     model,
     questions: questionMap(parts)
   }),
-  read: replyReader(mapAnswer, usageNamed("input_tokens", "output_tokens"))
+  read: replyReader(
+    mapAnswer,
+    mapYes,
+    usageNamed("input_tokens", "output_tokens")
+  )
 };
 
 // src/core/scoring/formats/openai-decisions.ts
-function listAnswer(answers, key) {
+function namedItem(answers, key) {
   if (!Array.isArray(answers)) return void 0;
   const [item, ...others] = answers.filter(isRecord).filter(({ name }) => name === key);
-  if (!item || others.length > 0) return void 0;
+  return others.length > 0 ? void 0 : item;
+}
+function listAnswer(answers, key) {
+  const item = namedItem(answers, key);
+  if (!item) return void 0;
   const { type, probabilities } = item;
   if (type !== "score" || !Array.isArray(probabilities)) return void 0;
   if (probabilities.length !== LEVELS.length) return void 0;
@@ -120,27 +152,49 @@ function listAnswer(answers, key) {
   }
   return levelProbabilities(byValue.get(0), byValue.get(1), byValue.get(2));
 }
+function listYes(answers, key) {
+  const { type, probability } = namedItem(answers, key) ?? {};
+  return type === "predicate" && isProbability(probability) ? probability : void 0;
+}
+var predicate = ({ key, question }) => ({
+  type: "predicate",
+  name: key,
+  instructions: `${question.instructions}
+Yes means: ${question.criteria.true}
+No means: ${question.criteria.false}`
+});
 var OPENAI_DECISIONS = {
   body: (parts, state, model) => JSON.stringify({
     model,
     input: stateText(state),
-    questions: parts.map(({ key, question }) => ({
-      type: "score",
-      name: key,
-      instructions: question.instructions,
-      levels: question.criteria.map((description, index) => ({
-        label: String(index),
-        description
-      }))
-    }))
+    questions: [
+      ...parts.map(({ key, question }) => ({
+        type: "score",
+        name: key,
+        instructions: question.instructions,
+        levels: question.criteria.map((description, index) => ({
+          label: String(index),
+          description
+        }))
+      })),
+      ...yesNoQuestions(parts).map(predicate)
+    ]
   }),
-  read: replyReader(listAnswer, usageNamed("input_tokens", "output_tokens"))
+  read: replyReader(
+    listAnswer,
+    listYes,
+    usageNamed("input_tokens", "output_tokens")
+  )
 };
 
 // src/core/scoring/formats/system-one.ts
 var SYSTEM_ONE = {
   body: (parts, state, model) => JSON.stringify({ state, model, questions: questionMap(parts) }),
-  read: replyReader(mapAnswer, usageNamed("input_tokens", "output_tokens"))
+  read: replyReader(
+    mapAnswer,
+    mapYes,
+    usageNamed("input_tokens", "output_tokens")
+  )
 };
 
 // src/core/options/scope.ts

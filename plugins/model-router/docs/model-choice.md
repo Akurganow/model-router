@@ -68,7 +68,7 @@ afterwards.
 
 ## The default level
 
-`fromMiddle`, in `src/core/parts/part.ts`, picks the level for both questions.
+`fromMiddle`, in `src/core/parts/part.ts`, picks the level for both score questions.
 The scoring model returns a probability for each of the three levels. The router stays at the
 middle level unless an end is more than a fixed factor times as likely as the
 middle. When both ends pass, the likelier end wins. Equal ends stay at the
@@ -83,7 +83,10 @@ model where one is set, and keeps the model the harness would pick where none
 is. It sets the ladder's effort either way, unless the user set an effort. The
 router suggests the small model only on clear evidence. It suggests the
 large model for tier when that level has more than 0.71 of the middle's
-probability, as [the upward tier factor](#the-upward-tier-factor) explains. The
+probability, as [the upward tier factor](#the-upward-tier-factor) explains.
+Two yes/no answers can make level 2 likelier before that test, as
+[the judgment and visible questions](#the-judgment-and-visible-questions)
+explain. The
 harnesses and routers surveyed in the
 [findings record](https://github.com/Akurganow/model-router/issues/57#issuecomment-6626365731)
 match this. Harnesses keep the user's model as the root, send side jobs down
@@ -113,9 +116,10 @@ Since the fit, three annotators who saw no tier text labelled every case
 blind. 18 labels were decided anew, and 26 cases were added for kinds of brief
 the set lacked, each with the label that most of the three gave it. The texts
 of tiers 1 and 2 were reworded, and the factors were kept. With the present
-texts and factors, three `scripts/calibrate.ts` runs on `jev-1.14.0` gave 85%
-to 87% tier agreement, 169 to 172 of the 198 cases, and 87% to 88% work
-agreement. The bar of the script is 85%, which is 169 cases.
+texts, factors and yes/no questions, a `scripts/calibrate.ts` run on
+`jev-1.14.0` on 2026-12-11 gave 88% tier agreement, 174 of the 198 cases, and
+88% work agreement, 175 cases. The bar of the script is 85%, which is 169
+cases.
 
 One `scripts/calibrate.ts --record` run on `jev-1.14.0` wrote the probabilities
 for the fitting set. `scripts/compare-rules.ts` then scored
@@ -185,6 +189,85 @@ The same measurement tried new tier texts and a new brief text for the main
 agent. A gain that one set of briefs showed was not repeated on another, and
 neither change shipped.
 
+### The judgment and visible questions
+
+The request asks two yes/no questions beside the tier and work questions.
+Their answers can raise the tier. `src/core/parts/tier.ts` holds them:
+
+- `judgment`: "Does `task` ask the agent for its own judgment?" Yes means that
+  the agent must judge the quality of something, decide between options, name
+  a cause or draw a conclusion. No means that the agent reports what a source
+  says or carries out instructions it was given.
+- `visible`: "Could the caller see that the result of `task` is wrong without
+  redoing the work?" Yes means that a failed test, an error, a missing file or
+  a quick look at a named source shows the mistake. No means that the caller
+  would have to do the work again to learn that the result is wrong.
+
+Each answer is the probability of yes. Let `j` be the `judgment` answer and
+`s` the `visible` answer, each clamped to the range from 0.01 to 0.99, so that
+no odds become zero or infinite. The router multiplies the tier's level-2
+probability by a boost:
+
+```text
+boost = max(1, (j / (1 - j)) ^ 1.5 * ((1 - s) / s) ^ 3 / 4)
+```
+
+[The default level](#the-default-level) rule then picks the tier, with its
+factors, from the level-0 and level-1 probabilities and the boosted level-2
+probability. A task that asks for judgment, and whose wrong result the caller
+would not see, gets a boost above 1. The boost is never below 1, so the two
+answers can raise the tier and never lower it. `JUDGMENT_POWER`,
+`VISIBLE_POWER` and `BOOST_DIVISOR` hold 1.5, 3 and 4. The work question and
+the effort do not use the two answers, and the routing line shows no number
+for them.
+
+The measurement of 2026-12-11 took every answer from `jev-1.14.0`. It used
+927 briefs: 813 real subagent briefs that independent labellers sorted by
+kind, and 114 written lookup briefs. The briefs that should go up were 510
+that ask for a review, a bug hunt or research, and 47 that ask for a design or
+for writing with no plan. The briefs that should not were 178 that implement
+from a plan or fix a named defect, 21 mechanical ones, 57 real lookups and the
+114 written lookups. The three constants were chosen on one half of the
+briefs. On the other half, 468 briefs, these are the counts at level 2 before
+and after the two questions, both with the upward factor 0.71:
+
+| briefs | before | after |
+| --- | --- | --- |
+| should go up, 274 | 143 | 203 |
+| should not, 194 | 3 | 4 |
+| of them lookups, 92 | 2 | 2 |
+
+A second, independent pass of the same briefs gave 198, 4 and 2 after.
+
+Over all 927 briefs, the counts at level 2 moved as follows:
+
+| kind | before | after |
+| --- | --- | --- |
+| review, bug hunt or research, of 510 | 255 | 378 |
+| review, of 405 | 209 | 328 |
+| research, of 86 | 34 | 37 |
+| bug hunt, of 19 | 12 | 13 |
+| design or writing, of 47 | 21 | 22 |
+| implementation, of 178 | 2 | 5 |
+| mechanical, of 21 | 0 | 0 |
+| real lookup, of 57 | 1 | 1 |
+| written lookup, of 114 | 1 | 1 |
+
+The share of the real briefs sent to level 2 rose from 34% to 50%. Some pairs
+rewrote one brief into an easier or a harder task. On those pairs the level
+moved the expected way as often as before. On 45 pairs where only the wording
+changed, the level did not move.
+
+The rule helps reviews most. It does little for research and design tasks,
+as the table shows. Six other candidate questions were measured and dropped.
+Two followed how the brief was written and not the task. Four added nothing to
+the tier answer.
+
+On the 198 calibration cases, the run that
+[How the factors were measured](#how-the-factors-were-measured) cites gave
+no tier pick too low and 24 too high. An offline count of the rule on recorded
+answers gave the same 174 agreements, 0 too low and 24 too high.
+
 ## The role of the default agent
 
 The scoring model reads the agent's role with the task. Claude Code's `general-purpose` and
@@ -236,7 +319,7 @@ current factors. Per-harness weights do not fix the shift. Fixing the input does
 
 ## The work question and the arch
 
-The scoring model answers a second question in the same request: how much work the task
+The scoring model answers another question in the same request: how much work the task
 takes once the judgment is settled. It scores the three `WORK_TEXTS` texts
 in `src/core/parts/work.ts`:
 

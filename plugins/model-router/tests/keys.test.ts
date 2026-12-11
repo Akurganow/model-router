@@ -27,6 +27,8 @@ const OPENAI_ANSWER = JSON.stringify({
 			name: "work",
 			probabilities: [level(0, 0.2), level(1, 0.6), level(2, 0.2)],
 		},
+		{ type: "predicate", name: "judgment", probability: 0.5 },
+		{ type: "predicate", name: "visible", probability: 0.5 },
 	],
 	usage: { input_tokens: 1, output_tokens: 1 },
 });

@@ -27,7 +27,9 @@
 						"work": {
 							"type": "score",
 							"probabilities": { "0": 0.05, "1": 0.9, "2": 0.05 }
-						}
+						},
+						"judgment": { "type": "noul", "noul": 0.5, "confidence": 0.5 },
+						"visible": { "type": "noul", "noul": 0.5, "confidence": 0.5 }
 					},
 					"usage": { "total_input_tokens": 812, "total_output_tokens": 0 }
 				}

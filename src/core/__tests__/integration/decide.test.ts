@@ -6,6 +6,8 @@ import {
 	OPENROUTER_REPLY,
 	scoringReply,
 	systemOneAnswer,
+	withNouls,
+	withPredicates,
 } from "#core/__tests__/support/replies.ts";
 import { routingState } from "#core/brief/brief.ts";
 import { decide, scoreWork } from "#core/decision/decide.ts";
@@ -21,6 +23,7 @@ const part = (level: 0 | 1 | 2, p: number) => ({
 });
 const decision = (parts: Decision["parts"], model = "m"): Decision => ({
 	parts,
+	yes: {},
 	holder: "typesafe",
 	model,
 	usage: { input_tokens: 1, output_tokens: 2 },
@@ -103,7 +106,7 @@ async function scoreAgainst(body: unknown) {
 	return { result, bodies };
 }
 
-test("scoreWork asks for the tier and work questions and reads both levels", async () => {
+test("scoreWork asks for the tier and work questions and the tier's two yes/no questions, and reads both levels", async () => {
 	const { result, bodies } = await scoreAgainst(systemOneAnswer(2, 0));
 	assert.deepEqual(result, {
 		tier: 2,
@@ -115,6 +118,8 @@ test("scoreWork asks for the tier and work questions and reads both levels", asy
 	assert.deepEqual((bodies[0] as { questions: unknown }).questions, {
 		tier: tier.question,
 		work: work.question,
+		judgment: tier.yesNo?.questions[0]?.question,
+		visible: tier.yesNo?.questions[1]?.question,
 	});
 });
 
@@ -144,7 +149,9 @@ const scoreUnder = (
 
 test("scoreWork under openai direct shows the openai holder, the model and the counts", async () => {
 	assert.deepEqual(
-		await scoreUnder("direct", () => scoringReply(200, OPENAI_REPLY)),
+		await scoreUnder("direct", () =>
+			scoringReply(200, withPredicates(OPENAI_REPLY)),
+		),
 		{
 			tier: 2,
 			work: 1,
@@ -156,7 +163,9 @@ test("scoreWork under openai direct shows the openai holder, the model and the c
 
 test("scoreWork under openai through OpenRouter shows the openrouter holder", async () => {
 	assert.deepEqual(
-		await scoreUnder("openrouter", () => scoringReply(200, OPENROUTER_REPLY)),
+		await scoreUnder("openrouter", () =>
+			scoringReply(200, withNouls(OPENROUTER_REPLY)),
+		),
 		{
 			tier: 2,
 			work: 1,
@@ -168,7 +177,11 @@ test("scoreWork under openai through OpenRouter shows the openrouter holder", as
 
 test("scoreWork under google direct shows the google holder and the counts, and no model", async () => {
 	assert.deepEqual(
-		await scoreUnder("direct", () => scoringReply(200, GEMINI_REPLY), "google"),
+		await scoreUnder(
+			"direct",
+			() => scoringReply(200, withNouls(GEMINI_REPLY)),
+			"google",
+		),
 		{
 			tier: 2,
 			work: 1,

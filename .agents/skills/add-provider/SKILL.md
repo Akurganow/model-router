@@ -5,7 +5,7 @@ description: Use when adding a provider that answers the scoring questions, whic
 
 # Add a scoring provider
 
-A scoring provider is a maker: a company whose model answers the questions `tier` and `work` for a task.
+A scoring provider is a maker: a company whose model answers the score questions `tier` and `work` and the yes/no questions `judgment` and `visible` for a task.
 The `provider` setting names the maker, and the `gateway` setting says whether OpenRouter is used.
 Every maker has both paths, its own API and OpenRouter.
 Its module in `src/core/scoring/makers/` holds one endpoint for each path.
@@ -27,7 +27,7 @@ This skill holds no fact about any provider's API.
 Each such fact comes from the provider's documentation, or from a recorded request to its host.
 
 1. Read the provider's documentation for the address, the key header, the request body and the reply.
-2. Find whether one request answers both questions, with a probability for each of the three levels.
+2. Find whether one request answers all four questions: a probability for each of the three levels of a score question, and the probability of yes for a yes/no question.
 3. Find whether an answer comes within the 5 s that a first attempt gets.
 4. Find the models the endpoint takes, whether it serves Jev, and the model name and token counts a reply gives.
 5. Find whether OpenRouter serves the model, and its address and model name there.
@@ -104,10 +104,10 @@ The next six steps hold only for another API.
 29. Write its unit test first, with literal bodies, as `src/core/__tests__/unit/system-one.test.ts` does. Record a reply of the endpoint as a constant in `src/core/__tests__/support/replies.ts`, and read it in the test.
 30. Write `body` and `read` as the comment on `Format` in `src/core/scoring/formats/format.ts` says, and build `read` with `replyReader` from `shared.ts`.
 31. Return `MALFORMED` from `read` for a reply it cannot read.
-32. Map the API's question, answer and token shapes inside the format, and leave `Part` as it is. A reply shaped like the map of `mapAnswer` needs only the names of its token counts.
+32. Map the API's question, answer and token shapes inside the format, and leave `Part` as it is. A reply shaped like the maps of `mapAnswer` and `mapYes` needs only the names of its token counts.
 33. Import only what [Repository layout](../../../CONTRIBUTING.md#repository-layout) allows `formats/`; Biome reports any other import.
 
-`type: "score"` in `Part` is System One's wire literal, which another format translates.
+`type: "score"` in `Part` and `type: "noul"` in `YesNo` are System One's wire literals, which another format translates.
 
 Every provider takes the next seven steps.
 

@@ -23,9 +23,16 @@ const score = (a: number, b: number, c: number) => ({
 	type: "score",
 	probabilities: { 0: a, 1: b, 2: c },
 });
+const noul = (yes: number) => ({ type: "noul", noul: yes });
+// Answers that leave the tier probabilities as they are.
+const YES = { judgment: noul(0.4), visible: noul(0.6) };
 const REPLY = {
 	model: "jev-1.14.0",
-	answers: { tier: score(0.1, 0.2, 0.7), work: score(0.1, 0.8, 0.1) },
+	answers: {
+		tier: score(0.1, 0.2, 0.7),
+		work: score(0.1, 0.8, 0.1),
+		...YES,
+	},
 };
 
 test("runCase sends the brief through the client and returns the decision", async () => {
@@ -46,7 +53,14 @@ test("runCase sends the brief through the client and returns the decision", asyn
 	assert.equal(tier?.level, 2);
 	assert.equal(work?.level, 1);
 	assert.equal(d.model, "jev-1.14.0");
+	assert.deepEqual(d.yes, { judgment: 0.4, visible: 0.6 });
 	assert.equal(seen.length, 1);
+	assert.deepEqual(Object.keys(JSON.parse(seen[0]?.body ?? "").questions), [
+		"tier",
+		"work",
+		"judgment",
+		"visible",
+	]);
 	assert.match(
 		seen[0]?.url ?? "",
 		/^https:\/\/api\.typesafe\.ai\/v1\/systemone/,
@@ -247,7 +261,7 @@ test("main exits 2 before the key and keeps an old --record file when --cases ca
 	rmSync(dir, { recursive: true });
 });
 
-test("main --record writes each case's labels and probabilities as JSONL", async () => {
+test("main --record writes each case's labels, probabilities and yes/no answers as JSONL", async () => {
 	recorded();
 	const dir = mkdtempSync(join(tmpdir(), "calibrate-"));
 	const file = join(dir, "record.jsonl");
@@ -263,9 +277,11 @@ test("main --record writes each case's labels and probabilities as JSONL", async
 		"work",
 		"tier",
 		"workProbabilities",
+		"yes",
 		"model",
 	]);
 	assert.deepEqual(Object.keys(rows[0].tier), ["0", "1", "2"]);
+	assert.deepEqual(rows[0].yes, { judgment: 0.4, visible: 0.6 });
 	rmSync(dir, { recursive: true });
 });
 
@@ -338,7 +354,11 @@ test("main exits 0 with the warning when every case agrees under another model",
 		const c = labels.get(JSON.parse(String(init.body)).state.description);
 		const reply = {
 			model: OTHER_JEV,
-			answers: { tier: sure(c?.expected ?? 0), work: sure(c?.work ?? 0) },
+			answers: {
+				tier: sure(c?.expected ?? 0),
+				work: sure(c?.work ?? 0),
+				...YES,
+			},
 		};
 		return new Response(JSON.stringify(reply), {
 			headers: { "content-type": "application/json" },

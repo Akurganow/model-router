@@ -15,12 +15,11 @@ import {
 } from "#adapters/openclaw/__tests__/support/handler-fakes.ts";
 import { createBeforeToolCall, SPAWN_TOOL } from "#adapters/openclaw/router.ts";
 import {
+	QUESTIONS,
 	scoringReply,
 	systemOneAnswer,
 } from "#core/__tests__/support/replies.ts";
 import { DEFAULT_ROLE } from "#core/brief/brief.ts";
-import { tier } from "#core/parts/tier.ts";
-import { work } from "#core/parts/work.ts";
 import { createFakeClock } from "#utils/__tests__/support/fake-clock.ts";
 
 const TASK = "Rename the helper in util.ts and run the tests.";
@@ -28,7 +27,7 @@ const DESCRIPTION = "Rename one helper";
 // A reply that answers the tier question and leaves the work question out.
 const NO_WORK = systemOneAnswer(2);
 
-test("Claude Code sends one request with the role, the description, the task and the two questions", async () => {
+test("Claude Code sends one request with the role, the description, the task and the four questions", async () => {
 	const { bodies } = await routedCall({
 		options: { api_key: "ts-key" },
 		description: DESCRIPTION,
@@ -39,7 +38,7 @@ test("Claude Code sends one request with the role, the description, the task and
 		{
 			model: "jev-latest",
 			state: { role: DEFAULT_ROLE, description: DESCRIPTION, task: TASK },
-			questions: { tier: tier.question, work: work.question },
+			questions: QUESTIONS,
 		},
 	]);
 });

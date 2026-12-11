@@ -275,6 +275,10 @@ The request is an HTTPS POST.
 Its JSON body names the model of its endpoint and the scoring questions, with three descriptions each, all shipped with the plugin.
 The question `tier` asks how much judgment the task needs.
 The question `work` asks how much work the task takes.
+Two yes/no questions, `judgment` and `visible`, carry two descriptions each, of a yes and of a no.
+Their answers can raise the tier, as [the judgment and visible questions](../plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
+Each format sends them as its API's yes/no question: `noul` on System One, on OpenRouter's Decisions route and on Google's API, and `predicate` on OpenAI's API.
+A `predicate` has no field for the two descriptions, so its instructions carry them.
 Each plugin's README lists the questions it asks.
 
 The System One format takes the routing state as an object.
@@ -485,5 +489,5 @@ An attempt that gives no score has one of these reasons:
   [Retries and the second attempt](#retries-and-the-second-attempt) gives the wait of a first attempt.
 - `cancelled`: the harness cancelled the call before the attempt ended.
   Only the Claude Code and OpenClaw plugins print it.
-- `bad reply`: the company answered, but the answer lacks a valid score for one of the questions.
+- `bad reply`: the company answered, but the answer lacks a valid answer to one of the questions.
 - `failed`: any other error.

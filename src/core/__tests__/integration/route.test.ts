@@ -10,6 +10,8 @@ import {
 	OPENROUTER_REPLY,
 	scoringReply,
 	stalledReply,
+	withNouls,
+	withPredicates,
 } from "#core/__tests__/support/replies.ts";
 import { fakeTime } from "#core/__tests__/support/time.ts";
 import { routingState } from "#core/brief/brief.ts";
@@ -51,10 +53,17 @@ const PROBS = (a: number, b: number, c: number) => ({
 	type: "score",
 	probabilities: { 0: a, 1: b, 2: c },
 });
+const NOUL = (yes: number) => ({ type: "noul", noul: yes });
+// Answers of 0.5 to both yes/no questions leave the tier probabilities as they are.
+const UNSURE = { judgment: NOUL(0.5), visible: NOUL(0.5) };
 const VALID = {
 	model: "jev-1.14.0",
 	usage: { input_tokens: 120, output_tokens: 8 },
-	answers: { tier: PROBS(0.1, 0.2, 0.7), work: PROBS(0.1, 0.8, 0.1) },
+	answers: {
+		tier: PROBS(0.1, 0.2, 0.7),
+		work: PROBS(0.1, 0.8, 0.1),
+		...UNSURE,
+	},
 };
 
 type Respond = (init: RequestInit, count: number) => Promise<Response>;
@@ -126,15 +135,21 @@ test("the routing limit is 10000 ms", () => {
 	assert.equal(ROUTING_LIMIT_MS, 10000);
 });
 
-test("tier alone sends no work question", async () => {
+test("tier alone sends no work question, and its two yes/no questions go with it", async () => {
 	const { bodies, fetchFn } = answering({
 		...VALID,
-		answers: { tier: VALID.answers.tier },
+		answers: { tier: VALID.answers.tier, ...UNSURE },
 	});
 	await run(fetchFn, { parts: [tier] });
 	const sent = JSON.parse(bodies[0] ?? "");
-	assert.deepEqual(Object.keys(sent.questions), ["tier"]);
+	assert.deepEqual(Object.keys(sent.questions), [
+		"tier",
+		"judgment",
+		"visible",
+	]);
 	assert.deepEqual(sent.questions.tier, tier.question);
+	assert.equal(sent.questions.judgment.type, "noul");
+	assert.equal(sent.questions.visible.type, "noul");
 	assert.equal(sent.model, MODEL);
 });
 
@@ -152,6 +167,23 @@ test("a valid reply gives each part its level, probabilities, key holder, model 
 	assert.equal(decision.holder, "typesafe");
 	assert.equal(decision.model, "jev-1.14.0");
 	assert.deepEqual(decision.usage, { input_tokens: 120, output_tokens: 8 });
+});
+
+test("the judgment and visible answers raise the tier level and keep its probabilities", async () => {
+	const tierP = { 0: 0.05, 1: 0.6, 2: 0.35 };
+	const reply = (judgment: number) => ({
+		...VALID,
+		answers: {
+			...VALID.answers,
+			tier: PROBS(0.05, 0.6, 0.35),
+			judgment: NOUL(judgment),
+		},
+	});
+	const raised = asDecision(await run(answering(reply(0.9)).fetchFn));
+	assert.deepEqual(raised.parts["tier"], { level: 2, probabilities: tierP });
+	assert.deepEqual(raised.yes, { judgment: 0.9, visible: 0.5 });
+	const kept = asDecision(await run(answering(reply(0.5)).fetchFn));
+	assert.deepEqual(kept.parts["tier"], { level: 1, probabilities: tierP });
 });
 
 test("a limit abort is a timeout", async (t) => {
@@ -199,6 +231,14 @@ test("a malformed or incomplete answer is a bad reply", async () => {
 			answers: { tier: { type: "score" }, work: VALID.answers.work },
 		},
 		{ ...VALID, answers: { tier: VALID.answers.tier } },
+		{
+			...VALID,
+			answers: { ...VALID.answers, visible: undefined },
+		},
+		{
+			...VALID,
+			answers: { ...VALID.answers, judgment: NOUL(1.5) },
+		},
 		"not json",
 		{ model: "jev" },
 	];
@@ -458,12 +498,13 @@ const DECISION = {
 		tier: { level: 2, probabilities: { 0: 0.1, 1: 0.2, 2: 0.7 } },
 		work: { level: 1, probabilities: { 0: 0.1, 1: 0.8, 2: 0.1 } },
 	},
+	yes: { judgment: 0.5, visible: 0.5 },
 	holder: "typesafe",
 	model: "jev-1.14.0",
 	usage: { input_tokens: 120, output_tokens: 8 },
 };
 
-test("tier and work send the System One body as one string", async () => {
+test("tier and work send the System One body as one string, the two yes/no questions last", async () => {
 	const { bodies, fetchFn } = answering(VALID);
 	await run(fetchFn);
 	assert.equal(
@@ -480,7 +521,17 @@ test("tier and work send the System One body as one string", async () => {
 			'"criteria":[' +
 			'"A short task: one or two mechanical steps in one place, nothing to diagnose, and the given command is the whole check.",' +
 			'"An ordinary task: reading or diagnosing code, a few steps or files, and a result to verify.",' +
-			'"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."]}}}',
+			'"A long or delicate task: many steps or files, hidden edge cases, or a wrong result that would look right."]},' +
+			'"judgment":{"type":"noul",' +
+			'"instructions":"Does `task` ask the agent for its own judgment?",' +
+			'"criteria":{' +
+			'"true":"The agent must judge the quality of something, decide between options, name a cause or draw a conclusion.",' +
+			'"false":"The agent reports what a source says or carries out instructions it was given."}},' +
+			'"visible":{"type":"noul",' +
+			'"instructions":"Could the caller see that the result of `task` is wrong without redoing the work?",' +
+			'"criteria":{' +
+			'"true":"A failed test, an error, a missing file or a quick look at a named source shows the mistake.",' +
+			'"false":"The caller would have to do the work again to learn that the result is wrong."}}}}',
 	);
 });
 
@@ -523,7 +574,7 @@ const ADDRESSES: readonly [
 		"https://api.openai.com/v1/decisions",
 		"gpt-6-luna",
 		["Authorization", "Bearer test-openai-key"],
-		JSON.parse(OPENAI_REPLY),
+		withPredicates(OPENAI_REPLY),
 		"gpt-6-luna",
 		{ input_tokens: 506, output_tokens: 0 },
 	],
@@ -533,7 +584,7 @@ const ADDRESSES: readonly [
 		"https://openrouter.ai/api/alpha/decisions",
 		"openai/gpt-6-luna-decisions",
 		["Authorization", "Bearer test-openrouter-key"],
-		JSON.parse(OPENROUTER_REPLY),
+		withNouls(OPENROUTER_REPLY),
 		"openai/gpt-6-luna-decisions-20261006",
 		{ input_tokens: 488, output_tokens: 0 },
 	],
@@ -543,7 +594,7 @@ const ADDRESSES: readonly [
 		"https://generativelanguage.googleapis.com/v1beta/decisions",
 		"gemini-decision-1",
 		["x-goog-api-key", "test-google-key"],
-		JSON.parse(GEMINI_REPLY),
+		withNouls(GEMINI_REPLY),
 		"",
 		{ input_tokens: 430, output_tokens: 0 },
 	],
@@ -553,7 +604,7 @@ const ADDRESSES: readonly [
 		"https://openrouter.ai/api/alpha/decisions",
 		"google/gemini-decision-1",
 		["Authorization", "Bearer test-openrouter-key"],
-		{ ...JSON.parse(OPENROUTER_REPLY), model: "google/gemini-decision-1" },
+		{ ...withNouls(OPENROUTER_REPLY), model: "google/gemini-decision-1" },
 		"google/gemini-decision-1",
 		{ input_tokens: 488, output_tokens: 0 },
 	],
@@ -573,7 +624,7 @@ const ADDRESSES: readonly [
 		"https://openrouter.ai/api/alpha/decisions",
 		"perplexity/pplx-decider-v1.3:free",
 		["Authorization", "Bearer test-openrouter-key"],
-		{ ...JSON.parse(OPENROUTER_REPLY), model: "perplexity/pplx-decider-v1.3" },
+		{ ...withNouls(OPENROUTER_REPLY), model: "perplexity/pplx-decider-v1.3" },
 		"perplexity/pplx-decider-v1.3",
 		{ input_tokens: 488, output_tokens: 0 },
 	],

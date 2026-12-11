@@ -1,5 +1,5 @@
 import type { RoutingState } from "#core/brief/brief.ts";
-import type { Part, Probabilities } from "#core/parts/part.ts";
+import type { Part, Probabilities, YesAnswers } from "#core/parts/part.ts";
 import type { Attempt } from "#core/providers/provider.ts";
 import type { Clock } from "#utils/clock.ts";
 import { type Failure, isFailure, isSuccess, UNKNOWN } from "./failure.ts";
@@ -22,6 +22,7 @@ export type AskInput = {
 };
 export type Reply = {
 	readonly answers: readonly (readonly [Part, Probabilities])[];
+	readonly yes: YesAnswers;
 	readonly model: string;
 	readonly usage: Usage | undefined;
 };
@@ -61,6 +62,7 @@ async function askOnce(
 	if (isFailure(read)) return read;
 	return {
 		answers: read.answers,
+		yes: read.yes,
 		model: cleanModel(read.model),
 		usage: read.usage,
 	};

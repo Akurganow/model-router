@@ -39,7 +39,7 @@ function endpointFor(holder: KeyHolder, choice: Choice) {
 	if (!endpoint) throw new Error(`no endpoint for ${holder}`);
 	return endpoint;
 }
-const USAGE = `usage: node scripts/calibrate.ts <${ASKED.map(({ holder }) => holder).join("|")}> [model] [--record <file>] [--cases <file>]  (the cases go to: ${ASKED.map(({ holder, choice }) => `${holder} ${endpointFor(holder, choice).url}`).join(", ")}; enter that provider's API key at the prompt, or pipe it on stdin; model defaults to jev-latest; --record writes each case's labels and probabilities to <file> as JSONL; --cases reads the cases from <file> in place of calibration.jsonl)`;
+const USAGE = `usage: node scripts/calibrate.ts <${ASKED.map(({ holder }) => holder).join("|")}> [model] [--record <file>] [--cases <file>]  (the cases go to: ${ASKED.map(({ holder, choice }) => `${holder} ${endpointFor(holder, choice).url}`).join(", ")}; enter that provider's API key at the prompt, or pipe it on stdin; model defaults to jev-latest; --record writes each case's labels, probabilities and yes/no answers to <file> as JSONL; --cases reads the cases from <file> in place of calibration.jsonl)`;
 const DEFAULT_CASES = new URL("../calibration.jsonl", import.meta.url);
 
 export type Case = {
@@ -239,6 +239,7 @@ export async function main(
 				work: c.work,
 				tier: tierPart?.probabilities,
 				workProbabilities: workPart?.probabilities,
+				yes: d.yes,
 				model: d.model,
 			}),
 		);

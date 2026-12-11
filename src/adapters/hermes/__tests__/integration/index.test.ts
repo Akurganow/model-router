@@ -14,6 +14,7 @@ import {
 	OPENAI_REPLY,
 	scoringReply,
 	systemOneAnswer,
+	withPredicates,
 } from "#core/__tests__/support/replies.ts";
 import { buildPrompt, DEFAULT_ROLE, ROLE_CAP } from "#core/brief/brief.ts";
 import { ROUTING_LIMIT_MS } from "#core/scoring/limit.ts";
@@ -122,7 +123,12 @@ describe("the request to Jev", () => {
 			state: unknown;
 			questions: Record<string, unknown>;
 		}[];
-		assert.deepEqual(Object.keys(body?.questions ?? {}), ["tier", "work"]);
+		assert.deepEqual(Object.keys(body?.questions ?? {}), [
+			"tier",
+			"work",
+			"judgment",
+			"visible",
+		]);
 		assert.deepEqual(body?.state, {
 			role: DEFAULT_ROLE,
 			description: REQUEST.description,
@@ -356,7 +362,7 @@ describe("the models setting of a request", () => {
 	} satisfies Step;
 	const OPENAI = {
 		host: "api.openai.com",
-		reply: { body: JSON.parse(OPENAI_REPLY) },
+		reply: { body: withPredicates(OPENAI_REPLY) },
 	} satisfies Step;
 	const NAMES = "{typesafe:jev-preview, openai:gpt-7-sol}";
 
