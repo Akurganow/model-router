@@ -308,8 +308,11 @@ node scripts/compare-rules.ts <record.jsonl> <rule.ts>...
 `scripts/compare-rules.ts` scores each rule module named on the command line
 with 5-fold cross-validation, fitting its parameters on the training folds
 only. A rule module default-exports a `Rule`. In `scripts/rules/`,
-`threshold.ts` and `doubt.ts` are helpers, not rules. It prints
-agreement, under-routing and over-routing for the tier and the work index.
+`threshold.ts` and `doubt.ts` are helpers, not rules. The rule `current` is
+the shipped pick on the score probabilities without the boost of the yes/no
+answers, so it compares like with like against the other rules, which see only
+those probabilities. It prints agreement, under-routing and over-routing for the
+tier and the work index.
 
 A label names the smallest model that should get the brief, judged from the
 brief alone. The tier texts do not decide a label: the labels are what tests

@@ -51,7 +51,7 @@ Choose that name now, as the present variables are named: no README names one ye
 
 The stop below holds with or without a request.
 
-17. Stop and report to the maintainer when one request cannot give both answers and their probabilities within 5 s.
+17. Stop and report to the maintainer when one request cannot give all four answers within 5 s: the probabilities of the three levels for `tier` and `work`, and the probability of yes for `judgment` and `visible`.
 
 ## Look up what the harnesses need
 
