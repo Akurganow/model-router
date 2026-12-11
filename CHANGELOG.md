@@ -3,6 +3,19 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.30.0 - 2026-12-11
+#### Features
+- raise the tier when a task asks for judgment and its mistakes stay hidden (d635cef)
+- send open tasks to the large model more often (b1edc4c)
+#### Documentation
+- (**live-run**) say that a model-turn run takes the plugin's default options (26d8716)
+- (**live-run**) give Claude Code a way to run a model turn (3d6ccd7)
+- (**providers**) say how many descriptions each kind of question carries (3495e66)
+- name all four answers in add-provider and say what the current rule compares (b5c82f0)
+
+- - -
+
+
 ## v0.29.0 - 2026-11-26
 #### Features
 - (**claude**) add the brief text to the Agent tool's description (e2a41fb)
