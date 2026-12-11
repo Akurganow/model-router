@@ -81,7 +81,9 @@ the ladder's effort. In
 [omp](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-omp/README.md#routing), level 1 runs on the middle
 model where one is set, and keeps the model the harness would pick where none
 is. It sets the ladder's effort either way, unless the user set an effort. The
-router suggests the small model or the slow one only on clear evidence. The
+router suggests the small model only on clear evidence. It suggests the
+large model for tier when that level has more than 0.71 of the middle's
+probability, as [the upward tier factor](#the-upward-tier-factor) explains. The
 harnesses and routers surveyed in the
 [findings record](https://github.com/Akurganow/model-router/issues/57#issuecomment-6626365731)
 match this. Harnesses keep the user's model as the root, send side jobs down
@@ -90,7 +92,7 @@ and picks the ends on demand, so the factors rest on measurement.
 
 | question | down, to level 0 | up, to level 2 |
 | --- | --- | --- |
-| tier | 2^0.25 = 1.19 | 2^0.5 = 1.41 |
+| tier | 2^0.25 = 1.19 | 2^-0.5 = 0.71 |
 | work | 2^1.25 = 2.38 | 2^0.5 = 1.41 |
 
 `TIER_DOWN` and `TIER_UP` sit in `src/core/parts/tier.ts`. `WORK_DOWN` and
@@ -152,6 +154,36 @@ Agreement stays at 90%.
 
 The factors depend on the model that scored the run. Measure again after a
 new Jev release.
+
+### The upward tier factor
+
+The fit above set the upward tier factor to 1.41. The calibration set labels
+cases, not the briefs that agents write, so a second measurement on
+`jev-1.14.0` in December 2026 checked the factor on real subagent briefs from
+Claude Code sessions. Two annotators who saw no tier text sorted each brief
+by what it asks for: open (research, a bug hunt, a review), lookup (a named
+document, a named API, a tool search) or other. The factor was then lowered
+from 1.41 to 0.71, which was chosen on two sets of briefs and confirmed on a
+third set that Jev had not scored before the choice.
+
+Briefs that the tier sends to the large model, by factor:
+
+| set | 1.41 | 0.71 |
+| --- | --- | --- |
+| open, first two sets (70 briefs) | 19 | 34 |
+| open, third set (421 briefs) | 120 | 199 |
+| lookup (57 briefs, 6 runs) | 0 | 1, the same brief in each run |
+| other, first two sets (40 briefs) | 0 | 1 |
+| other, third set (212 briefs) | 10 | 20 |
+
+Below 0.59, lookup briefs start to move up: 3 of 57 at 0.55 and 5 at 0.50.
+On the 198 calibration cases, 0.71 gives 176 tier agreements, 1 pick too low
+and 21 too high, where 1.41 gave 171, 9 and 18. The share of all measured
+briefs sent to the large model goes from 19% to 32%.
+
+The same measurement tried new tier texts and a new brief text for the main
+agent. A gain that one set of briefs showed was not repeated on another, and
+neither change shipped.
 
 ## The role of the default agent
 

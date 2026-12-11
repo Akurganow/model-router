@@ -1,8 +1,9 @@
 import { fromMiddle, type Part } from "./part.ts";
 
-// Fitted on calibration.jsonl, see plugins/model-router/docs/model-choice.md.
+// TIER_DOWN was fitted on calibration.jsonl. TIER_UP was lowered after a measurement of real briefs by kind.
+// plugins/model-router/docs/model-choice.md gives both measurements.
 const TIER_DOWN = 2 ** 0.25;
-const TIER_UP = 2 ** 0.5;
+const TIER_UP = 2 ** -0.5;
 
 const TIER_INSTRUCTIONS =
 	"How much judgment does completing `task` require from an agent whose role is `role`? `description` is the caller's one-line summary of the task.";

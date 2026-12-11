@@ -858,7 +858,7 @@ function decisionSuffix({
 
 // src/core/parts/tier.ts
 var TIER_DOWN = 2 ** 0.25;
-var TIER_UP = 2 ** 0.5;
+var TIER_UP = 2 ** -0.5;
 var TIER_INSTRUCTIONS = "How much judgment does completing `task` require from an agent whose role is `role`? `description` is the caller's one-line summary of the task.";
 var TIER_TEXTS = [
   "Lookup or transcription: the brief names the exact files to read or string to find, or holds the exact code, config or prose to write. It gives the commands to run and the check that proves the work done. No choice is left.",
