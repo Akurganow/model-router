@@ -91,4 +91,4 @@ none
 
 reaches copies
 use non-commercial
-sources none
+sources deps-dev,npm-registry,clearly-defined
