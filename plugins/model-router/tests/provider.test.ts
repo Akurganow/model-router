@@ -27,6 +27,8 @@ for (const [gateway, url] of [
 	["openrouter-first", OPENROUTER_URL],
 	["direct", TYPESAFE_URL],
 	["openrouter", OPENROUTER_URL],
+	["direct-us", "https://api.us.typesafe.ai/v1/systemone"],
+	["openrouter-us", "https://us.openrouter.ai/api/v1/systemone"],
 	// Claude Code hands the plugin the option's default for a stored value
 	// outside the option's list, as docs/clients.md, "Hooks module", says. So
 	// an unknown value never reaches the plugin here, and the call routes as

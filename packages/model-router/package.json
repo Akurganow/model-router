@@ -57,12 +57,14 @@
 			},
 			"gateway": {
 				"type": "enum",
-				"description": "How the provider is reached: direct (its own API only), auto (its own API, then OpenRouter), openrouter-first (OpenRouter, then its own API) or openrouter (OpenRouter only).",
+				"description": "How the provider is reached: direct (its own API only), auto (its own API, then OpenRouter), openrouter-first (OpenRouter, then its own API), openrouter (OpenRouter only), direct-us (its own US-only API; typesafe and openai only) or openrouter-us (OpenRouter's US-only API).",
 				"values": [
 					"direct",
 					"auto",
 					"openrouter-first",
-					"openrouter"
+					"openrouter",
+					"direct-us",
+					"openrouter-us"
 				],
 				"default": "direct"
 			},

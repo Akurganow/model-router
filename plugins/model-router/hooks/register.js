@@ -11,6 +11,7 @@ var NETWORK_ERROR = "network error";
 var httpStatus = (status) => `HTTP ${status}`;
 var CANCELLED = "cancelled";
 var notValid = (setting) => `${setting} not valid: run setup`;
+var noUsAddress = (provider) => `no US-only address for ${provider}: run setup`;
 var failedAttemptText = (f) => `${f.holder} ${f.reason}`;
 
 // src/core/providers/provider.ts
@@ -20,7 +21,9 @@ var GATEWAYS = [
   "direct",
   "auto",
   "openrouter-first",
-  "openrouter"
+  "openrouter",
+  "direct-us",
+  "openrouter-us"
 ];
 var KEY_FIELDS = {
   typesafe: "api_key",
@@ -34,13 +37,25 @@ var GATEWAY_PATHS = {
   direct: ["direct"],
   auto: ["direct", "openrouter"],
   "openrouter-first": ["openrouter", "direct"],
-  openrouter: ["openrouter"]
+  openrouter: ["openrouter"],
+  // A US-only value holds its one path: a second attempt on another host would break its promise.
+  "direct-us": ["direct-us"],
+  "openrouter-us": ["openrouter-us"]
 };
 var modelOfChoice = (choice) => {
   const storedModel = choice.models?.[choice.provider];
   return typeof storedModel === "string" ? { storedModel } : {};
 };
-var holderOf = (maker, path) => path === "direct" ? maker : path;
+var PATH_RULES = {
+  direct: { key: "maker", names: "as-written" },
+  openrouter: { key: "openrouter", names: "openrouter" },
+  "direct-us": { key: "maker", names: "as-written" },
+  "openrouter-us": { key: "openrouter", names: "openrouter" }
+};
+var holderOf = (maker, path) => {
+  const { key } = PATH_RULES[path];
+  return key === "maker" ? maker : key;
+};
 var steps = (choice) => GATEWAY_PATHS[choice.gateway].map((path) => ({
   maker: choice.provider,
   path,
@@ -255,22 +270,28 @@ var BEARER = { name: "Authorization", prefix: "Bearer " };
 
 // src/core/scoring/makers/google.ts
 var GOOGLE_KEY = { name: "x-goog-api-key", prefix: "" };
+var DIRECT = {
+  url: "https://generativelanguage.googleapis.com/v1beta/decisions",
+  format: GEMINI_DECISIONS,
+  model: "gemini-decision-1",
+  keyHeader: GOOGLE_KEY
+};
+var OPENROUTER = {
+  url: "https://openrouter.ai/api/alpha/decisions",
+  format: OPENROUTER_DECISIONS,
+  model: "google/gemini-decision-1",
+  keyHeader: BEARER
+};
 var google = {
   vendor: "google",
   openrouterRoute: "decisions",
   openrouterNames: { "gemini-decision-1": "google/gemini-decision-1" },
   paths: {
-    direct: {
-      url: "https://generativelanguage.googleapis.com/v1beta/decisions",
-      format: GEMINI_DECISIONS,
-      model: "gemini-decision-1",
-      keyHeader: GOOGLE_KEY
-    },
-    openrouter: {
-      url: "https://openrouter.ai/api/alpha/decisions",
-      format: OPENROUTER_DECISIONS,
-      model: "google/gemini-decision-1",
-      keyHeader: BEARER
+    direct: DIRECT,
+    openrouter: OPENROUTER,
+    "openrouter-us": {
+      ...OPENROUTER,
+      url: "https://us.openrouter.ai/api/v1/decisions"
     }
   }
 };
@@ -331,22 +352,29 @@ var OPENAI_DECISIONS = {
 };
 
 // src/core/scoring/makers/openai.ts
+var DIRECT2 = {
+  url: "https://api.openai.com/v1/decisions",
+  format: OPENAI_DECISIONS,
+  model: "gpt-6-luna",
+  keyHeader: BEARER
+};
+var OPENROUTER2 = {
+  url: "https://openrouter.ai/api/alpha/decisions",
+  format: OPENROUTER_DECISIONS,
+  model: "openai/gpt-6-luna-decisions",
+  keyHeader: BEARER
+};
 var openai = {
   vendor: "openai",
   openrouterRoute: "decisions",
   openrouterNames: { "gpt-6-luna": "openai/gpt-6-luna-decisions" },
   paths: {
-    direct: {
-      url: "https://api.openai.com/v1/decisions",
-      format: OPENAI_DECISIONS,
-      model: "gpt-6-luna",
-      keyHeader: BEARER
-    },
-    openrouter: {
-      url: "https://openrouter.ai/api/alpha/decisions",
-      format: OPENROUTER_DECISIONS,
-      model: "openai/gpt-6-luna-decisions",
-      keyHeader: BEARER
+    direct: DIRECT2,
+    openrouter: OPENROUTER2,
+    "direct-us": { ...DIRECT2, url: "https://us.api.openai.com/v1/decisions" },
+    "openrouter-us": {
+      ...OPENROUTER2,
+      url: "https://us.openrouter.ai/api/v1/decisions"
     }
   }
 };
@@ -362,6 +390,18 @@ var SYSTEM_ONE = {
 };
 
 // src/core/scoring/makers/perplexity.ts
+var DIRECT3 = {
+  url: "https://api.perplexity.ai/v1/decisions",
+  format: SYSTEM_ONE,
+  model: "pplx-decider-latest",
+  keyHeader: BEARER
+};
+var OPENROUTER3 = {
+  url: "https://openrouter.ai/api/alpha/decisions",
+  format: OPENROUTER_DECISIONS,
+  model: "perplexity/pplx-decider-v1.3:free",
+  keyHeader: BEARER
+};
 var perplexity = {
   vendor: "perplexity",
   openrouterRoute: "decisions",
@@ -375,22 +415,28 @@ var perplexity = {
     "pplx-decider-flash-v1.2": "perplexity/pplx-decider-flash-v1.2"
   },
   paths: {
-    direct: {
-      url: "https://api.perplexity.ai/v1/decisions",
-      format: SYSTEM_ONE,
-      model: "pplx-decider-latest",
-      keyHeader: BEARER
-    },
-    openrouter: {
-      url: "https://openrouter.ai/api/alpha/decisions",
-      format: OPENROUTER_DECISIONS,
-      model: "perplexity/pplx-decider-v1.3:free",
-      keyHeader: BEARER
+    direct: DIRECT3,
+    openrouter: OPENROUTER3,
+    "openrouter-us": {
+      ...OPENROUTER3,
+      url: "https://us.openrouter.ai/api/v1/decisions"
     }
   }
 };
 
 // src/core/scoring/makers/typesafe.ts
+var DIRECT4 = {
+  url: "https://api.typesafe.ai/v1/systemone",
+  format: SYSTEM_ONE,
+  model: "jev-1.16.0",
+  keyHeader: BEARER
+};
+var OPENROUTER4 = {
+  url: "https://openrouter.ai/api/v1/systemone",
+  format: SYSTEM_ONE,
+  model: "typesafe/jev-1.16",
+  keyHeader: BEARER
+};
 var typesafe = {
   vendor: "typesafe",
   openrouterRoute: "system-one",
@@ -403,17 +449,12 @@ var typesafe = {
     "jev-1.13.0": "typesafe/jev-1.13"
   },
   paths: {
-    direct: {
-      url: "https://api.typesafe.ai/v1/systemone",
-      format: SYSTEM_ONE,
-      model: "jev-1.16.0",
-      keyHeader: BEARER
-    },
-    openrouter: {
-      url: "https://openrouter.ai/api/v1/systemone",
-      format: SYSTEM_ONE,
-      model: "typesafe/jev-1.16",
-      keyHeader: BEARER
+    direct: DIRECT4,
+    openrouter: OPENROUTER4,
+    "direct-us": { ...DIRECT4, url: "https://api.us.typesafe.ai/v1/systemone" },
+    "openrouter-us": {
+      ...OPENROUTER4,
+      url: "https://us.openrouter.ai/api/v1/systemone"
     }
   }
 };
@@ -425,22 +466,25 @@ var MODULES = {
   google,
   perplexity
 };
-function modelOf(maker, path, stored) {
-  const made = MODULES[maker];
-  if (stored === void 0) return made.paths[path].model;
-  if (path === "direct") return stored;
+function nameOn(made, path, stored) {
+  if (PATH_RULES[path].names === "as-written") return stored;
   if (Object.hasOwn(made.openrouterNames, stored))
     return made.openrouterNames[stored] ?? stored;
   return made.openrouterRoute === "system-one" ? stored : `${made.vendor}/${stored}`;
 }
+function modelOf(maker, path, stored) {
+  const made = MODULES[maker];
+  return stored === void 0 ? made.paths[path].model : nameOn(made, path, stored);
+}
+var hasOwnUsAddress = (maker) => MODULES[maker].paths["direct-us"] !== void 0;
 function endpointOf(attempt) {
   if (!Object.hasOwn(MODULES, attempt.maker)) return void 0;
-  const { paths } = MODULES[attempt.maker];
-  if (!Object.hasOwn(paths, attempt.path)) return void 0;
-  return {
-    ...paths[attempt.path],
-    model: modelOf(attempt.maker, attempt.path, attempt.storedModel)
-  };
+  const made = MODULES[attempt.maker];
+  if (!Object.hasOwn(made.paths, attempt.path)) return void 0;
+  const endpoint = made.paths[attempt.path];
+  if (endpoint === void 0) return void 0;
+  const { storedModel } = attempt;
+  return storedModel === void 0 ? endpoint : { ...endpoint, model: nameOn(made, attempt.path, storedModel) };
 }
 
 // src/utils/error.ts
@@ -568,7 +612,9 @@ var TEXTS = {
       direct: "the provider's own API only",
       auto: "the provider's own API, then OpenRouter if it fails",
       "openrouter-first": "OpenRouter, then the provider's own API if it fails",
-      openrouter: "OpenRouter only"
+      openrouter: "OpenRouter only",
+      "direct-us": "the provider's own US-only API; typesafe and openai only",
+      "openrouter-us": "OpenRouter's US-only API; needs a plan with in-region routing"
     }
   },
   scope: {
@@ -588,12 +634,15 @@ var valueFor = (setting, stored) => isSilent(stored) ? TEXTS[setting].values[0] 
 var readProvider = (stored) => MAKERS.find((maker) => maker === valueFor("provider", stored));
 var readGateway = (stored) => GATEWAYS.find((gateway) => gateway === valueFor("gateway", stored));
 var readScope = (stored) => SCOPE_VALUES.find((scope) => scope === valueFor("scope", stored));
+var pairReason = (maker, via) => via === "direct-us" && !hasOwnUsAddress(maker) ? noUsAddress(maker) : void 0;
 function settingsFrom(record) {
   const { provider, gateway, scope, models } = record;
   const maker = readProvider(provider);
   if (maker === void 0) return { skipped: notValid("provider") };
   const via = readGateway(gateway);
   if (via === void 0) return { skipped: notValid("gateway") };
+  const unserved = pairReason(maker, via);
+  if (unserved !== void 0) return { skipped: unserved };
   const routed = readScope(scope);
   if (routed === void 0) return { skipped: notValid("scope") };
   const read2 = readModels(models);
@@ -662,6 +711,12 @@ var valueLineFrom = (setting, record) => {
   const value = valueFor(setting, shown);
   if (value === void 0)
     return `${setting}: ${String(shown)} (not valid: use one of ${TEXTS[setting].values.join(", ")})`;
+  const { provider, gateway } = record;
+  const maker = readProvider(provider);
+  const via = readGateway(gateway);
+  const unserved = maker === void 0 || via === void 0 ? void 0 : pairReason(maker, via);
+  if (unserved !== void 0 && setting !== "scope")
+    return `${setting}: ${value} (${unserved})`;
   const settings = settingsFrom(record);
   if (setting === "gateway" && !("skipped" in settings))
     return `gateway: ${value} (${holders(settings).join(", then ")})`;

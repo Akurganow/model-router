@@ -10,10 +10,17 @@ export type Endpoint = {
 	readonly keyHeader: KeyHeader;
 };
 
-// A provider's module: one endpoint for each path, and what the registry needs to translate a model name
-// the user stored into the name each path takes.
+// The path that only some providers have an address for: the provider's own US-only host.
+export type OwnUsPath = "direct-us";
+// The paths every provider has an endpoint on.
+export type SharedPath = Exclude<Path, OwnUsPath>;
+
+// A provider's module: its endpoint on each path, and what the registry needs to translate a model name
+// the user stored into the name each path takes. A provider that documents no US-only host of its
+// own has no endpoint on that path.
 export type MakerModule = {
-	readonly paths: Readonly<Record<Path, Endpoint>>;
+	readonly paths: Readonly<Record<SharedPath, Endpoint>> &
+		Readonly<Partial<Record<OwnUsPath, Endpoint>>>;
 	// The company that OpenRouter names in this maker's slugs.
 	readonly vendor: string;
 	// How OpenRouter's route for this maker takes a name outside `openrouterNames`: "system-one" takes

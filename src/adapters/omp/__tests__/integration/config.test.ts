@@ -168,8 +168,17 @@ test("the gateway dialog opens with the current value first and writes the pick"
 	world.lockfile = lockfileWith({ gateway: "direct" });
 	choose("gateway", "openrouter-first");
 	const text = await world.callTool({ setting: "gateway" });
-	const { question, options } = ask("gateway", "direct");
-	assert.deepEqual(world.dialogs, [{ title: question, options }]);
+	assert.deepEqual(world.dialogs, [
+		{
+			title: "How should OpenRouter be used for the provider?",
+			options: [
+				"direct - the provider's own API only",
+				"auto - the provider's own API, then OpenRouter if it fails",
+				"openrouter-first - OpenRouter, then the provider's own API if it fails",
+				"more",
+			],
+		},
+	]);
 	assert.deepEqual(world.writes, [
 		{ plugin: "model-router-omp", key: "gateway", value: "openrouter-first" },
 	]);
@@ -187,7 +196,7 @@ test("the gateway dialog lists a stored openrouter-first first, then the rest", 
 				"openrouter-first - OpenRouter, then the provider's own API if it fails",
 				"direct - the provider's own API only",
 				"auto - the provider's own API, then OpenRouter if it fails",
-				"openrouter - OpenRouter only",
+				"more",
 			],
 		},
 	]);

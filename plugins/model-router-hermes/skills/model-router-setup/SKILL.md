@@ -45,9 +45,10 @@ When the person wants to choose the provider, follow these steps in order:
 1. Call `model_router_config` with no input, and read the settings and the key lines.
 2. Ask which provider's model scores, and give the labels from the provider and gateway facts.
 3. Ask how OpenRouter is used, before any write, and give the labels from the provider and gateway facts.
-4. On the person's word, ask them to type `/model-router-gateway <value>` and `/model-router-provider <value>` in a local session, one command at a time. Set `gateway` first. When the stored `gateway` is `openrouter`, set `provider` first.
+4. On the person's word, ask them to type `/model-router-gateway <value>` and `/model-router-provider <value>` in a local session, one command at a time. Set `provider` first when the stored `gateway` is `openrouter` or `openrouter-us`, or when the stored pair is `direct-us` with `google` or `perplexity` and the new `gateway` is neither `openrouter` nor `openrouter-us`. Otherwise set `gateway` first.
+   - Before the writes, tell the person each warning that the provider and gateway facts hold for the new pair. A warning never refuses a write: write on the person's word all the same.
    - Ask for the second command only after `model_router_config` shows the agreed value of the first setting. If it does not, stop and tell the person.
-   - Between the two writes the plugin routes by the middle pair. This order uses no key that neither the old pair nor the new pair uses.
+   - Between the two writes the plugin routes by the middle pair. The middle pair uses no key that neither the old pair nor the new pair uses, and asks no ordinary host when both the old pair and the new pair ask only US-only hosts.
 5. Name the key the choice needs, and say where it comes from and what it changes in Hermes, as the keys facts say.
 6. Call `model_router_config` again, and confirm the lines.
 
@@ -97,9 +98,15 @@ When the person wants another scoring model for one provider, follow these steps
   - `auto - the provider's own API, then OpenRouter if it fails`
   - `openrouter-first - OpenRouter, then the provider's own API if it fails`
   - `openrouter - OpenRouter only`
+  - `direct-us - the provider's own US-only API; typesafe and openai only`
+  - `openrouter-us - OpenRouter's US-only API; needs a plan with in-region routing`
 - The `gateway` setting is not Hermes's gateway, the process that owns a session.
 - With `auto` or `openrouter-first` and one key, the path with that key scores alone.
 - Only some failures reach the second path: [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) lists them.
+- `direct-us` works with `typesafe` and `openai` only. With `google` or `perplexity` the pair is valid and routes nothing, because neither has a US-only host. [A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) gives the fix.
+- The provider may charge more for `direct-us`, and OpenAI serves it only to an organization it made eligible for data residency.
+- `openrouter-us` needs an OpenRouter plan with in-region routing, and OpenRouter's US host serves only the models of its US list. Without either, every task skips with an HTTP error.
+- [The US-only hosts](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-us-only-hosts) says what each of the two US values promises and what it needs.
 - Each setting changes only with its command: `/model-router-provider <value>` and `/model-router-gateway <value>`. The plugin reads them at each task.
 - With no value a command prints the current line, such as `gateway: auto (typesafe, then openrouter)`.
 - With a valid value it writes the value and prints the new line. It replaces a stored value that is not valid.
@@ -127,7 +134,7 @@ When the person wants another scoring model for one provider, follow these steps
 
 ### The keys
 
-- A key counts as set when its variable holds non-blank text. The plugin reads a key only for a key holder that the `provider` and `gateway` settings allow. The key of the chosen provider serves the direct path, and the OpenRouter key serves the gateway path.
+- A key counts as set when its variable holds non-blank text. The plugin reads a key only for a key holder that the `provider` and `gateway` settings allow. The key of the chosen provider serves the direct path and the provider's US path, and the OpenRouter key serves the gateway path and OpenRouter's US path.
 - Each key is a variable in the `.env` file of the Hermes home:
   - TypeSafe: `TYPESAFE_API_KEY`, form secret `api_key`. Get a key at https://console.typesafe.ai/keys.
   - OpenAI: `OPENAI_API_KEY`, form secret `openai_api_key`. Get a key at https://platform.openai.com/api-keys.
@@ -179,13 +186,15 @@ When the person wants another scoring model for one provider, follow these steps
 ### The skip reasons
 
 - `<setting> not valid: run setup`: a stored `provider` or `gateway` holds text outside its values, or `models` is not valid. The person sets valid values with the commands, as the provider and gateway facts say. For `models`, follow the steps above.
+- `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. Both values are valid. The tool prints the reason on the `provider` and `gateway` lines and prints no key line. Set `provider` to `typesafe` or `openai`, or `gateway` to another value. [The check of this pair](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says which tasks skip.
 - `key unset`: no path the `provider` and `gateway` settings allow has a key. A task with a `level` meets no key check. The person sets one, as the keys facts say.
 - `subagent model set`: the `delegation` section sets a model. The person decides whether to clear it.
 - `node not found`: Hermes has no Node of its own. The plugin runs scoring in that Node and never uses a Node on `PATH`. The person adds a Node for Hermes.
 - `timeout`: a first attempt got no answer in 5 s, or the routing limit of 10 s for a whole `delegate_task` call ran out.
 - `HTTP <status>`, `network error`, `bad reply` or `failed`: the attempt gave no score, or the plugin failed. After both attempts the reason names each.
   - With `HTTP 400` the person can also check the model name in `models`: OpenRouter answers an unknown name with it.
-  - With `HTTP 401` or `HTTP 403`, or `HTTP 400` from Google's own API, the person checks that holder's key first. Google's own API answers a bad key with `HTTP 400`, as [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) says.
+  - With `HTTP 401`, with `HTTP 403` other than under `openrouter-us`, or with `HTTP 400` from Google's own API, the person checks that holder's key first. Google's own API answers a bad key with `HTTP 400`, as [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) says.
+  - Under `openrouter-us`, `HTTP 403` means that the account has no OpenRouter plan with in-region routing. The person sets `gateway` to another value, or moves the account to an OpenRouter plan with in-region routing. OpenRouter also refuses a model outside its US list with an HTTP error. A refusal under `direct-us` with `openai` most likely means that the organization has no data residency. [A failed attempt](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-failed-attempt) lists these causes.
   - For another status, `network error`, `bad reply` or `failed`, look at the company that failed and the network.
 - Check every reason that holds, not only the first.
 

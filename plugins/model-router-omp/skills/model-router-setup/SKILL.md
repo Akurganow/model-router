@@ -50,9 +50,10 @@ When the person wants to choose the provider, follow these steps in order:
 1. Call `model_router_config` with no setting, and read the settings and the key lines.
 2. Ask which provider's model scores, and give the labels from the Provider and gateway facts.
 3. Ask how OpenRouter is used, before any write, and give the labels from the Provider and gateway facts.
-4. On the person's word, call `model_router_config` once with `setting` set to `gateway` and once with `provider`. Set `gateway` first. When the stored `gateway` is `openrouter`, set `provider` first.
+4. On the person's word, call `model_router_config` once with `setting` set to `gateway` and once with `provider`. Set `provider` first when the stored `gateway` is `openrouter` or `openrouter-us`, or when the stored pair is `direct-us` with `google` or `perplexity` and the new `gateway` is neither `openrouter` nor `openrouter-us`. Otherwise set `gateway` first.
+   - Before the writes, tell the person each warning that the Provider and gateway facts hold for the new pair. A warning never refuses a write: write on the person's word all the same.
    - Make the second call only after the first setting's line shows the agreed value. If it does not, stop and tell the person.
-   - Between the two writes the plugin routes by the middle pair. This order uses no key that neither the old pair nor the new pair uses.
+   - Between the two writes the plugin routes by the middle pair. The middle pair uses no key that neither the old pair nor the new pair uses, and asks no ordinary host when both the old pair and the new pair ask only US-only hosts.
 5. Name the key the choice needs, and say where it comes from, as the Keys facts say.
 6. Call `model_router_config` with no setting, and confirm the lines.
 
@@ -89,8 +90,8 @@ When the person wants another scoring model for one provider, follow these steps
   ```
 
   The example holds the model line of one provider. [The report lines](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-report-lines) show one for each.
-- A key line reads `<holder> key: set` or `<holder> key: unset`. For the direct path the holder is the provider's name, and for the gateway path it is `openrouter`.
-- The `gateway` line names the paths of its value in order, with the provider's name for the direct path, as in `gateway: openrouter-first (openrouter, then openai)`.
+- A key line reads `<holder> key: set` or `<holder> key: unset`. For the direct path and the provider's US path the holder is the provider's name, and for the gateway path and OpenRouter's US path it is `openrouter`.
+- The `gateway` line names the paths of its value in order, with the provider's name for the direct path and the provider's US path, as in `gateway: openrouter-first (openrouter, then openai)`.
 - A stored value outside its setting's list is not valid. The plugin then routes no task, and each task skips with `<setting> not valid: run setup`.
 - The tool prints `<setting>: <stored text> (not valid: use one of <values>)` for that setting, and each valid setting as `<setting>: <value>`, in the usual order. The gateway line names nobody, and no key line prints.
 - omp passes a stored value on as stored, so the skip line shows in omp, as [omp manifest and settings](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-manifest-and-settings) says.
@@ -117,8 +118,14 @@ When the person wants another scoring model for one provider, follow these steps
   - `auto - the provider's own API, then OpenRouter if it fails`
   - `openrouter-first - OpenRouter, then the provider's own API if it fails`
   - `openrouter - OpenRouter only`
+  - `direct-us - the provider's own US-only API; typesafe and openai only`
+  - `openrouter-us - OpenRouter's US-only API; needs a plan with in-region routing`
 - With `auto` or `openrouter-first` and one key, the path with that key scores alone.
 - Only some failures reach the second path: [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) lists them.
+- `direct-us` works with `typesafe` and `openai` only. With `google` or `perplexity` the pair is valid and routes nothing, because neither has a US-only host. [A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) gives the fix.
+- The provider may charge more for `direct-us`, and OpenAI serves it only to an organization it made eligible for data residency.
+- `openrouter-us` needs an OpenRouter plan with in-region routing, and OpenRouter's US host serves only the models of its US list. Without either, every task skips with an HTTP error.
+- [The US-only hosts](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-us-only-hosts) says what each of the two US values promises and what it needs.
 
 ### A retired provider value
 
@@ -178,7 +185,7 @@ To move a retired value, follow these steps in order:
   - Google: the id `google`, then `GEMINI_API_KEY`. Get a key at https://aistudio.google.com/docs/api-key. The plugin does not read `GOOGLE_API_KEY`.
   - Perplexity: the id `perplexity`, then `PERPLEXITY_API_KEY`. Get a key at https://console.perplexity.ai. Scoring takes an API key. From omp 18.13.2 [a stored login is skipped](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-omp/README.md#keys) and the variable is read; an earlier omp hands the plugin the login's token.
   - OpenRouter: the id `openrouter`, which `/login openrouter` stores, then `OPENROUTER_API_KEY`. Get a key at https://openrouter.ai.
-- The key of the chosen provider serves the direct path, and the OpenRouter key serves the gateway path.
+- The key of the chosen provider serves the direct path and the provider's US path, and the OpenRouter key serves the gateway path and OpenRouter's US path.
 - A key counts as set when either place holds a non-blank value.
 - A key variable reaches the environment of every process omp starts.
 - The person adds a key with `/login typesafe` or `/login openrouter`, or with `omp login <provider>` outside a session. For OpenAI or Google, the person stores the credential the way omp stores one for that provider, or sets the variable. The plugin never asks for a key.
@@ -199,7 +206,7 @@ To move a retired value, follow these steps in order:
 - A routed entry reads `L<level> <role or slot state> · <effort or kept label> · p=<tier>/<work>`, such as `L1 @midl · medium · p=0.66/0.72`.
 - A level with no model shows the slot, as `L0 small model unset`, `L1 middle model unset` or `L2 large model unset`.
 - A kept label replaces the effort: `caller effort` when the item's own `effort` applies, `config effort` when a thinking level comes from omp's settings or the role, and `no model patterns` when the spawn has none.
-- Who answered follows: the provider's name on the direct path, or `openrouter` on the gateway path. Then the model its reply names and the token counts, as in ` · typesafe jev-1.14.0 · 812/9 tok`. The model and the token counts are left out when the reply lacks them. Google's reply names no model, so its entry reads ` · google · 430/0 tok`.
+- Who answered follows: the provider's name on the direct path and the provider's US path, or `openrouter` on the gateway path and OpenRouter's US path. Then the model its reply names and the token counts, as in ` · typesafe jev-1.14.0 · 812/9 tok`. The model and the token counts are left out when the reply lacks them. Google's reply names no model, so its entry reads ` · google · 430/0 tok`.
 - After a fallback, the entry ends with the attempt that failed and its reason, as in ` · openrouter openai/gpt-6-luna-decisions-20261006 · 488/0 tok · openai HTTP 429`.
 - A skipped entry reads `task <n>: skipped, <reason>`. After both attempts fail, the reason names each one with its own reason, as in `skipped, openai HTTP 503, openrouter timeout`.
 - A spawn can print a second line for the same item. That later line holds.
@@ -212,6 +219,7 @@ A closed gate skips every item the scope covers with the same reason:
 - `tool call timeout <n> ms leaves <m> ms to route`: omp's tool call timeout leaves under 1 s to score. Set `extensionHandlers.toolCallTimeoutMs` to 3000 or more.
 - `settings unreadable`: the plugin cannot read its settings, omp's model roles, task model overrides or disabled agents.
 - `<setting> not valid: run setup`: a stored setting holds a value outside its list. Set it again with the tool or its command.
+- `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. Both values are valid. The tool prints the reason on the `provider` and `gateway` lines and prints no key line. Set `provider` to `typesafe` or `openai`, or `gateway` to another value. [The check of this pair](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says which tasks skip.
 - `models not valid: run setup`: the stored `models` is not valid. Write a valid text with the tool's `models` input.
 - `key unset`: no path the `provider` and `gateway` settings allow has a key.
 
@@ -230,12 +238,12 @@ An item check skips one item:
 A scored item can skip for these reasons:
 
 - `timeout`: the company gave no answer in time. Scoring has 10 s per batch.
-- `HTTP <status>`: the company returned an error. `HTTP 400` can mean that OpenRouter does not know the model name in `models`. `HTTP 401` means it refused the key. Google's own API answers a bad key with `HTTP 400`, as [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) says.
+- `HTTP <status>`: the company returned an error. `HTTP 400` can mean that OpenRouter does not know the model name in `models`. `HTTP 401` means it refused the key. Google's own API answers a bad key with `HTTP 400`, as [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) says. Under `openrouter-us`, `HTTP 403` means that the account has no OpenRouter plan with in-region routing. The person sets `gateway` to another value, or moves the account to an OpenRouter plan with in-region routing. OpenRouter also refuses a model outside its US list with an HTTP error. A refusal under `direct-us` with `openai` most likely means that the organization has no data residency. [A failed attempt](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-failed-attempt) lists these causes.
 - `network error`: the request could not connect.
 - `bad reply`: the reply held no valid score.
 - `failed`: any other error.
 
-These last reasons point to the company, its key or the network.
+These last reasons point to the company, its key, its plan or the network.
 
 ### Routing check
 

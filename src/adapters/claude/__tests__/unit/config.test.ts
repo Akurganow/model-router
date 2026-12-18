@@ -160,7 +160,7 @@ test("the gateway dialog puts the stored value first and keeps the rest in order
 			ask: [
 				"How should OpenRouter be used for the provider?",
 				{
-					options: [OPENROUTER, DIRECT, AUTO, OPENROUTER_FIRST],
+					options: [OPENROUTER, DIRECT, AUTO, "more"],
 					header: "gateway",
 				},
 			],

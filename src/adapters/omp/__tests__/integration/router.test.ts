@@ -173,6 +173,40 @@ test("a project narrowing auto sends the request to its provider with that provi
 	);
 });
 
+test("direct-us sends one request to the US-only TypeSafe address with the TypeSafe key", async () => {
+	install();
+	world.lockfile = lockfileWith({ gateway: "direct-us" });
+	await world.toolCall("c", { tasks: [{ task: "level0 a" }] });
+	assert.deepEqual(
+		world.sent.map((s) => [s.url, s.authorization]),
+		[["https://api.us.typesafe.ai/v1/systemone", `Bearer ${KEY}`]],
+	);
+});
+
+test("direct-us with google skips, looks up no key and sends nothing", async () => {
+	install();
+	world.lockfile = lockfileWith({ provider: "google", gateway: "direct-us" });
+	await world.toolCall("c", { tasks: [{ task: "level0 a" }] });
+	assert.equal(world.sent.length, 0);
+	assert.deepEqual(world.asked, []);
+	assert.deepEqual(world.notes, [
+		`${PREFIX}task 1: skipped, no US-only address for google: run setup`,
+	]);
+});
+
+test("openrouter-us with google sends one request to the US-only OpenRouter address with the OpenRouter key", async () => {
+	install();
+	world.lockfile = lockfileWith({
+		provider: "google",
+		gateway: "openrouter-us",
+	});
+	await world.toolCall("c", { tasks: [{ task: "level0 a" }] });
+	assert.deepEqual(
+		world.sent.map((s) => [s.url, s.authorization]),
+		[["https://us.openrouter.ai/api/v1/decisions", `Bearer ${OR_KEY}`]],
+	);
+});
+
 test("the setting is read for each batch, so a change needs no reload", async () => {
 	install();
 	await world.toolCall("c", { tasks: [{ task: "a" }] });
