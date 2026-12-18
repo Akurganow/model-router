@@ -112,7 +112,7 @@ The next six steps hold only for another API.
 Every provider takes the next seven steps.
 
 34. Create `src/core/scoring/provider-modules/<provider>.ts` in the form of `openai.ts`, and export one `ProviderModule` constant named after the provider.
-35. Give it an `Endpoint` for `direct`, `openrouter` and `openrouter-us`, and for `direct-us` when the company documents a US-only host, each with `url`, `format`, `model` and `keyHeader`. A US-only endpoint copies the endpoint of its ordinary host and changes the `url` alone.
+35. Give it an `Endpoint` for `direct`, `openrouter` and `openrouter-us`, and for `direct-us` when the company documents a US-only host, each with `url`, `format`, `model` and `keyHeader`. A US-only endpoint copies the endpoint of its ordinary host and changes the `url` alone. For a provider with `direct-us`, name it in the `direct-us` label of `gateway` in `TEXTS` in `src/core/options/settings.ts`, and in every other place that `git grep -n 'US-only API'` finds the label.
 36. Give `MODULES` in `src/core/scoring/provider-registry.ts` its entry. The type check fails on it until `PROVIDERS` holds the name.
 37. Set `vendor` to the company that OpenRouter names in the slugs of this provider.
 38. Set `openrouterRoute` to `system-one` when OpenRouter's route takes a bare name, and to `decisions` when it takes `vendor/name`.
