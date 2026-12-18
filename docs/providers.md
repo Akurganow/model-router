@@ -550,7 +550,8 @@ An attempt that gives no score has one of these reasons:
   `HTTP 429` and `HTTP 503` mean the company refused or failed, so try again later.
   `HTTP 403` under `openrouter-us` means that the account has no plan with in-region routing: OpenRouter's US-only host answers such an account with 403.
   Set `gateway` to another value, or move the account to an OpenRouter plan with in-region routing.
-  OpenRouter also refuses a model outside its US list.
+  `HTTP 404` under `openrouter-us` means that no endpoint in the United States serves the model, which is the case for a model outside OpenRouter's US list.
+  Set `models` to a model of that list for the provider, or set `gateway` to another value.
   A refusal under `direct-us` with `openai` most likely means that the organization has no data residency.
 - `network error`: the request got no answer that could be read, after any retries.
   Check the network and try again.
