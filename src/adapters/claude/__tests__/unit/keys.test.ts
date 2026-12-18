@@ -6,7 +6,7 @@ import { readKeys } from "#adapters/claude/keys.ts";
 import {
 	type Choice,
 	KEY_VARIABLES,
-	MAKERS,
+	PROVIDERS,
 } from "#core/providers/provider.ts";
 
 const choice = (gateway: Choice["gateway"]): Choice => ({
@@ -15,10 +15,10 @@ const choice = (gateway: Choice["gateway"]): Choice => ({
 });
 
 // The host needs a literal name in each $.env.get call, so claude/keys.ts cannot read the table.
-// One choice asks the key holders of its maker and OpenRouter, so the choices of every maker together hold them all.
+// One choice asks the key holders of its provider and OpenRouter, so the choices of every provider together hold them all.
 test("the key variables read by name are the ones in the provider table", async () => {
 	const { engine, reads } = recordingEngine(() => undefined);
-	for (const provider of MAKERS)
+	for (const provider of PROVIDERS)
 		await readKeys(engine, {} as Options, { provider, gateway: "auto" });
 	assert.deepEqual(
 		[...new Set(reads)].sort(),

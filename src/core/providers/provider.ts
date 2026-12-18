@@ -1,14 +1,19 @@
-// Whose model scores. Every table keyed by maker follows this list.
-export const MAKERS = ["typesafe", "openai", "google", "perplexity"] as const;
-export type Maker = (typeof MAKERS)[number];
-// Who holds a key: each maker for its own API, and OpenRouter for the gateway to every maker.
+// Whose model scores. Every table keyed by provider follows this list.
+export const PROVIDERS = [
+	"typesafe",
+	"openai",
+	"google",
+	"perplexity",
+] as const;
+export type Provider = (typeof PROVIDERS)[number];
+// Who holds a key: each provider for its own API, and OpenRouter for the gateway to every provider.
 // An attempt shows this name in every line.
-export const KEY_HOLDERS = [...MAKERS, "openrouter"] as const;
+export const KEY_HOLDERS = [...PROVIDERS, "openrouter"] as const;
 export type KeyHolder = (typeof KEY_HOLDERS)[number];
-// How a maker is asked: its own API, or OpenRouter as the gateway.
+// How a provider is asked: its own API, or OpenRouter as the gateway.
 const PATHS = ["direct", "openrouter"] as const;
 export type Path = (typeof PATHS)[number];
-// How OpenRouter is used for the maker, from its own API only to OpenRouter only. The first value is the default.
+// How OpenRouter is used for the provider, from its own API only to OpenRouter only. The first value is the default.
 export const GATEWAYS = [
 	"direct",
 	"auto",
@@ -53,12 +58,12 @@ export const narrowsGateway = (narrowed: Gateway, wider: Gateway): boolean =>
 	GATEWAY_PATHS[narrowed].length < GATEWAY_PATHS[wider].length &&
 	GATEWAY_PATHS[narrowed].every((path) => GATEWAY_PATHS[wider].includes(path));
 
-// The scoring model a user named per maker. A maker with no entry uses its module's default for the path.
-export type ModelNames = Readonly<Partial<Record<Maker, string>>>;
+// The scoring model a user named per provider. A provider with no entry uses its module's default for the path.
+export type ModelNames = Readonly<Partial<Record<Provider, string>>>;
 
 // The settings that decide who is asked, and with which model name.
 export type Choice = {
-	readonly provider: Maker;
+	readonly provider: Provider;
 	readonly gateway: Gateway;
 	readonly models?: ModelNames;
 };
@@ -66,36 +71,36 @@ export type Choice = {
 export type NoChoice = { readonly skipped: string };
 
 export type Attempt = {
-	readonly maker: Maker;
+	readonly provider: Provider;
 	readonly path: Path;
-	// The attempt's identity in every line and fallback record: the maker on the direct path,
+	// The attempt's identity in every line and fallback record: the provider on the direct path,
 	// openrouter on the gateway path.
 	readonly holder: KeyHolder;
 	// Reaches only the request's key header; never print it.
 	readonly key: string;
-	// The name the user stored for the maker, as written; the registry translates it for the path.
+	// The name the user stored for the provider, as written; the registry translates it for the path.
 	// Unset when the user named none.
 	readonly storedModel?: string;
 	readonly timeout?: number;
 	readonly retries?: number;
 };
 
-type Step = Pick<Attempt, "maker" | "path" | "holder">;
+type Step = Pick<Attempt, "provider" | "path" | "holder">;
 
 const modelOfChoice = (choice: Choice): { readonly storedModel?: string } => {
 	const storedModel = choice.models?.[choice.provider];
 	return typeof storedModel === "string" ? { storedModel } : {};
 };
 
-// A maker holds the key of its own API. Any other path is named after the holder of its key,
+// A provider holds the key of its own API. Any other path is named after the holder of its key,
 // so a path with no key holder of its name fails the type check.
-const holderOf = (maker: Maker, path: Path): KeyHolder =>
-	path === "direct" ? maker : path;
+const holderOf = (provider: Provider, path: Path): KeyHolder =>
+	path === "direct" ? provider : path;
 
-// The paths of the gateway, in order, each asked of the choice's maker.
+// The paths of the gateway, in order, each asked of the choice's provider.
 const steps = (choice: Choice): Step[] =>
 	GATEWAY_PATHS[choice.gateway].map((path) => ({
-		maker: choice.provider,
+		provider: choice.provider,
 		path,
 		holder: holderOf(choice.provider, path),
 	}));
@@ -141,7 +146,7 @@ export function collectKeysSync(
 /**
  * Returns one attempt for each path of the choice whose key holder's key is a
  * non-empty string, carrying that key and the model name the choice stores for
- * its maker. Every attempt but the last gives up
+ * its provider. Every attempt but the last gives up
  * fast, so the next one gets the rest of the routing limit. Returns no attempts
  * when no key is set. Never throws.
  */

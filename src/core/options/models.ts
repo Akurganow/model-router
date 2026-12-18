@@ -1,7 +1,7 @@
 import {
-	MAKERS,
-	type Maker,
 	type ModelNames,
+	PROVIDERS,
+	type Provider,
 } from "#core/providers/provider.ts";
 import { isPlainObject } from "#utils/guards.ts";
 import { textOf } from "#utils/text.ts";
@@ -13,31 +13,31 @@ type ModelsRead =
 // The short form cannot hold these in a name: they belong to the JSON form.
 const JSON_CHARS = /["{}]/;
 
-const makerOf = (name: string): Maker | undefined =>
-	MAKERS.find((maker) => maker === name);
+const providerOf = (name: string): Provider | undefined =>
+	PROVIDERS.find((provider) => provider === name);
 
 // Writes one entry into `named` and returns false when the entry is not valid.
 function accept(
-	named: Partial<Record<Maker, string>>,
-	provider: string,
+	named: Partial<Record<Provider, string>>,
+	written: string,
 	model: string,
 ): boolean {
-	const maker = makerOf(provider.trim());
+	const provider = providerOf(written.trim());
 	const name = model.trim();
 	if (
-		maker === undefined ||
+		provider === undefined ||
 		name === "" ||
 		name.includes("/") ||
-		Object.hasOwn(named, maker)
+		Object.hasOwn(named, provider)
 	)
 		return false;
-	named[maker] = name;
+	named[provider] = name;
 	return true;
 }
 
 // One entry per key. A value that is not text fails with its provider name.
 function readObject(object: Record<string, unknown>): ModelsRead {
-	const named: Partial<Record<Maker, string>> = {};
+	const named: Partial<Record<Provider, string>> = {};
 	for (const [provider, model] of Object.entries(object)) {
 		if (typeof model !== "string") return { invalid: provider.trim() };
 		if (!accept(named, provider, model))
@@ -82,7 +82,7 @@ function readOwnerForm(text: string): ModelsRead {
 	if (text.startsWith("{") !== text.endsWith("}")) return { invalid: text };
 	const inner = (text.startsWith("{") ? text.slice(1, -1) : text).trim();
 	if (inner === "") return { models: {} };
-	const named: Partial<Record<Maker, string>> = {};
+	const named: Partial<Record<Provider, string>> = {};
 	for (const part of (inner.endsWith(",") ? inner.slice(0, -1) : inner).split(
 		",",
 	)) {
@@ -105,13 +105,13 @@ export const isSilentModels = (stored: unknown): boolean =>
 	(typeof stored === "string" && stored.trim() === "");
 
 /**
- * Returns the scoring model each maker names in a stored `models` value, or the failing part of
+ * Returns the scoring model each provider names in a stored `models` value, or the failing part of
  * it. A silent value names none. A text is the short form `{typesafe:jev-preview, openai:gpt-6-luna}`
  * with optional braces, or a JSON object; a native object is read the same way. Never throws.
  *
  * The failing part names:
- * - `provider:model` (trimmed) for an entry of a known form that fails: a provider that is not a
- *   maker, an empty model, a model with a slash, a provider named twice, or a short-form model that
+ * - `provider:model` (trimmed) for an entry of a known form that fails: a name that is not a
+ *   provider, an empty model, a model with a slash, a provider named twice, or a short-form model that
  *   holds a quote or a brace;
  * - the entry as written for an entry with no colon, or that holds a quote or a brace after it;
  * - the provider alone for a JSON or object value that is not text, and for a JSON key that

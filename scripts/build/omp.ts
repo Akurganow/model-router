@@ -1,4 +1,4 @@
-import { BRIEF_GUIDANCE } from "#core/brief/guidance.ts";
+import { BRIEF_TEXT } from "#core/brief/brief-text.ts";
 import { type JsonObject, oneLine, type Rendered, serialize } from "./json.ts";
 import { OMP_OUTPUTS } from "./outputs.ts";
 import type { Source } from "./source.ts";
@@ -54,7 +54,7 @@ const rule = `---
 alwaysApply: true
 agents: main
 ---
-${BRIEF_GUIDANCE}
+${BRIEF_TEXT}
 `;
 
 export const renderOmp = (source: Source): Rendered[] => [

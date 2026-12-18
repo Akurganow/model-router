@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { PassThrough, Writable } from "node:stream";
 import { test } from "node:test";
-import { BRIEF_GUIDANCE } from "#core/brief/guidance.ts";
+import { BRIEF_TEXT } from "#core/brief/brief-text.ts";
 import { VALUE_SETTINGS } from "#core/options/settings.ts";
 import {
 	askCommands,
@@ -90,7 +90,7 @@ for await (const line of createInterface({ input: process.stdin })) {
 		const port = /127\\.0\\.0\\.1:(\\d+)/.exec(yml)[1];
 		await fetch("http://127.0.0.1:" + port + "/v1/chat/completions", {
 			method: "POST",
-			body: JSON.stringify({ messages: [{ role: "system", content: ${JSON.stringify(BRIEF_GUIDANCE)} }] }),
+			body: JSON.stringify({ messages: [{ role: "system", content: ${JSON.stringify(BRIEF_TEXT)} }] }),
 		}).catch(() => {});
 	}
 }
@@ -215,7 +215,7 @@ test("the load check refuses an existing models.yml and leaves it alone", async 
 	);
 });
 
-const request = (role: string, content = BRIEF_GUIDANCE) =>
+const request = (role: string, content = BRIEF_TEXT) =>
 	JSON.stringify({ messages: [{ role, content }] });
 const prompted = (bodies: string[], child = fakeProcess(), timeoutMs = 100) =>
 	askPrompt(child as unknown as OmpProcess, bodies, timeoutMs);

@@ -1,4 +1,4 @@
-import { DEFAULT_ROLE, roleText, routingState } from "#core/brief/brief.ts";
+import { FIXED_ROLE, roleText, routingState } from "#core/brief/brief.ts";
 import { scoreWork } from "#core/decision/decide.ts";
 import { outcomeOf } from "#core/decision/outcome.ts";
 import type { Scope } from "#core/options/scope.ts";
@@ -34,13 +34,13 @@ const ENGINE = "engine";
 const GENERAL_PURPOSE = "general-purpose";
 const CLAUDE_AGENT = "claude";
 const FORK = "fork";
-const DEFAULT_ROLE_AGENTS: ReadonlySet<string> = new Set([
+const FIXED_ROLE_AGENTS: ReadonlySet<string> = new Set([
 	GENERAL_PURPOSE,
 	CLAUDE_AGENT,
 ]);
 // Forks inherit their parent's model and the other built-ins are fixed-purpose, so only these four are scored.
 const ROUTED_AGENTS: ReadonlySet<string> = new Set([
-	...DEFAULT_ROLE_AGENTS,
+	...FIXED_ROLE_AGENTS,
 	"Explore",
 	"Plan",
 ]);
@@ -111,14 +111,14 @@ function routable(spawn: AgentSpawn, scope: Scope): boolean {
 }
 
 /**
- * Only Claude Code's own default agents send the fixed role. An agent a user defines under the same name sends its own description.
+ * Only Claude Code's own default agents send the fixed role text. An agent a user defines under the same name sends its own description.
  */
 function roleFor(agent: string): string {
 	const offer = offered.get(agent);
 	// The mod registers after Claude Code's offers, so an agent with no offer is the built-in.
 	const own = offer === undefined || offer.source === BUILT_IN;
-	return DEFAULT_ROLE_AGENTS.has(agent) && own
-		? DEFAULT_ROLE
+	return FIXED_ROLE_AGENTS.has(agent) && own
+		? FIXED_ROLE
 		: roleText(offer?.description);
 }
 

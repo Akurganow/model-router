@@ -8,7 +8,7 @@ import {
 	usageNamed,
 } from "./shared.ts";
 
-// The gateway takes the same text the maker's own API takes, so the state goes as text.
+// The gateway takes the same text the provider's own API takes, so the state goes as text.
 export const OPENROUTER_DECISIONS: Format = {
 	body: (parts, state, model) =>
 		JSON.stringify({

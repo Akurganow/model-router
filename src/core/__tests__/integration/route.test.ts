@@ -21,7 +21,7 @@ import { work } from "#core/parts/work.ts";
 import {
 	type Attempt,
 	type Gateway,
-	type Maker,
+	type Provider,
 	plan,
 } from "#core/providers/provider.ts";
 import { LIMIT_REACHED, ROUTING_LIMIT_MS } from "#core/scoring/limit.ts";
@@ -105,7 +105,7 @@ function run(
 		state: STATE,
 		attempts: [
 			{
-				maker: "typesafe",
+				provider: "typesafe",
 				path: "direct",
 				holder: "typesafe",
 				key: KEY,
@@ -373,7 +373,7 @@ test("openrouter-first asks OpenRouter first and falls back after a network erro
 test("an attempt whose provider has no endpoint is skipped as failed and sends nothing", async () => {
 	const { sent, fetchFn } = answering(VALID);
 	const attempts = [
-		{ maker: "toString", path: "direct", holder: "typesafe", key: KEY },
+		{ provider: "toString", path: "direct", holder: "typesafe", key: KEY },
 	] as unknown as Attempt[];
 	assert.deepEqual(await run(fetchFn, { attempts }), { skipped: "failed" });
 	assert.equal(sent.length, 0);
@@ -383,7 +383,7 @@ test("a per-attempt timeout falls back and reports timeout", async (t) => {
 	const time = fakeTime(t);
 	const attempts: Attempt[] = [
 		{
-			maker: "typesafe",
+			provider: "typesafe",
 			path: "direct",
 			holder: "typesafe",
 			key: KEY,
@@ -391,7 +391,7 @@ test("a per-attempt timeout falls back and reports timeout", async (t) => {
 			retries: 0,
 		},
 		{
-			maker: "typesafe",
+			provider: "typesafe",
 			path: "openrouter",
 			holder: "openrouter",
 			key: OR_KEY,
@@ -539,7 +539,7 @@ test("tier and work send the System One body as one string, the two yes/no quest
 // request carries, the key header as sent, a reply in the endpoint's own format, and the
 // model and token counts the decision then holds.
 const ADDRESSES: readonly [
-	provider: Maker,
+	provider: Provider,
 	gateway: Gateway,
 	address: string,
 	sentModel: string,

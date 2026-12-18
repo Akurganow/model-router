@@ -81,25 +81,26 @@ every commit as a [conventional commit](#commits).
   - `parts/`: the questions `tier` and `work`, the yes/no questions that the
     tier rule reads, their shared types and the pick rule. It imports only
     `parts/part.ts` and `utils/`.
-  - `providers/`: the makers, the key holders, the paths, the values of the
+  - `providers/`: the providers, the key holders, the paths, the values of the
     `gateway` setting with the paths each allows, the key names and the plan
-    of attempts. An attempt names its maker, its path and its key holder, and
-    carries that holder's key. `collectKeys` and
+    of attempts. An attempt names its provider, its path and its key holder,
+    and carries that holder's key. `collectKeys` and
     `collectKeysSync` hold the one rule that collects the keys, for a lookup
     that waits and for one that answers at once; `found_keys` in the Hermes
     plugin's `settings.py` walks the same order in Python, over the generated
     constants. It imports nothing from `scoring/`.
   - `scoring/`: the call. `route` asks the attempts in order and picks each
-    part's level, `ask` sends one request. `makers/` holds only provider
-    modules, one for each maker. Each exports one `MakerModule` constant
-    named after the maker, with an `Endpoint` for each path, `direct` and
-    `openrouter`. An `Endpoint` holds the `url`, the wire `format`, the
-    `model` and the `keyHeader` of its path. Each module writes its own
-    addresses as literals, its OpenRouter address included.
-    `maker-module.ts` holds the `KeyHeader`, `Endpoint` and `MakerModule`
+    part's level, `ask` sends one request. `provider-modules/` holds only
+    provider modules, one for each provider. Each exports one `ProviderModule`
+    constant named after the provider, with an `Endpoint` for each path,
+    `direct` and `openrouter`. An `Endpoint` holds the `url`, the wire
+    `format`, the `model` and the `keyHeader` of its path. Each module writes
+    its own addresses as literals, its OpenRouter address included.
+    `provider-module.ts` holds the `KeyHeader`, `Endpoint` and `ProviderModule`
     types and `BEARER`, the key header that several modules use.
-    `maker-registry.ts` holds `MODULES`, typed `Record<Maker, MakerModule>`
-    so that a maker without a module fails the type check, and `endpointOf`,
+    `provider-registry.ts` holds `MODULES`, typed
+    `Record<Provider, ProviderModule>` so that a provider without a module
+    fails the type check, and `endpointOf`,
     which `ask.ts` and `scripts/calibrate.ts` read. `formats/` holds the
     wire formats, `transport/` the request and its retries. `limit.ts` holds
     the routing limit: its duration, the signal that the clock aborts when it
@@ -107,10 +108,11 @@ every commit as a [conventional commit](#commits).
     `handler-deadline.ts` holds a handler's deadline. It imports nothing from
     `decision/` or `options/`. `formats/` imports only its own folder,
     `scoring/failure.ts`, `scoring/reply.ts`, `parts/part.ts`,
-    `brief/brief.ts` and `utils/`. A file of `makers/` imports no other file
-    of `makers/`. Only `maker-registry.ts` imports from `makers/`. `route.ts`
-    imports no wire format, nothing from `transport/`, nothing from
-    `makers/`, and neither `maker-registry.ts` nor `maker-module.ts`. No
+    `brief/brief.ts` and `utils/`. A file of `provider-modules/` imports no
+    other file of `provider-modules/`. Only `provider-registry.ts` imports from
+    `provider-modules/`. `route.ts` imports no wire format, nothing from
+    `transport/`, nothing from `provider-modules/`, and neither
+    `provider-registry.ts` nor `provider-module.ts`. No
     shared code branches on a provider's name: a difference that a provider's
     API forces is a field of `Endpoint`.
   - `decision/`: `scoreWork`, the entry every adapter calls, which reads the

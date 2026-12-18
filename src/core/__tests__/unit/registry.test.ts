@@ -2,13 +2,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Attempt } from "#core/providers/provider.ts";
-import { MAKERS } from "#core/providers/provider.ts";
-import { endpointOf, MODULES, modelOf } from "#core/scoring/maker-registry.ts";
+import { PROVIDERS } from "#core/providers/provider.ts";
+import {
+	endpointOf,
+	MODULES,
+	modelOf,
+} from "#core/scoring/provider-registry.ts";
 
-const attemptOf = (maker: string, path: string): Attempt =>
-	({ maker, path, holder: "typesafe", key: "test-key" }) as Attempt;
+const attemptOf = (provider: string, path: string): Attempt =>
+	({ provider, path, holder: "typesafe", key: "test-key" }) as Attempt;
 
-test("endpointOf gives undefined for an inherited name and for an unknown maker or path", () => {
+test("endpointOf gives undefined for an inherited name and for an unknown provider or path", () => {
 	for (const name of ["toString", "other"]) {
 		assert.equal(endpointOf(attemptOf(name, "direct")), undefined, name);
 		assert.equal(endpointOf(attemptOf("typesafe", name)), undefined, name);
@@ -91,35 +95,35 @@ test("endpointOf carries the model that the attempt's stored name translates to"
 });
 
 test("every slug that holds a slash starts with its module's vendor", () => {
-	for (const maker of MAKERS) {
-		const { vendor, openrouterNames, paths } = MODULES[maker];
+	for (const provider of PROVIDERS) {
+		const { vendor, openrouterNames, paths } = MODULES[provider];
 		for (const slug of [
 			...Object.values(openrouterNames),
 			paths.openrouter.model,
 		]) {
 			if (slug.includes("/"))
-				assert.match(slug, new RegExp(`^~?${vendor}/`), `${maker}: ${slug}`);
+				assert.match(slug, new RegExp(`^~?${vendor}/`), `${provider}: ${slug}`);
 		}
 	}
 });
 
 test("every slug on a Decisions route holds a slash", () => {
-	for (const maker of MAKERS) {
-		const { openrouterRoute, openrouterNames, paths } = MODULES[maker];
+	for (const provider of PROVIDERS) {
+		const { openrouterRoute, openrouterNames, paths } = MODULES[provider];
 		if (openrouterRoute === "decisions")
 			for (const slug of [
 				...Object.values(openrouterNames),
 				paths.openrouter.model,
 			])
-				assert.ok(slug.includes("/"), `${maker}: ${slug}`);
+				assert.ok(slug.includes("/"), `${provider}: ${slug}`);
 	}
 });
 
 test("the model a module defaults to on the direct path maps to its OpenRouter default", () => {
-	for (const maker of MAKERS)
+	for (const provider of PROVIDERS)
 		assert.equal(
-			modelOf(maker, "openrouter", MODULES[maker].paths.direct.model),
-			modelOf(maker, "openrouter", undefined),
-			maker,
+			modelOf(provider, "openrouter", MODULES[provider].paths.direct.model),
+			modelOf(provider, "openrouter", undefined),
+			provider,
 		);
 });

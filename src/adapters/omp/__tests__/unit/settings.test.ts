@@ -172,7 +172,7 @@ test("a provider takes its key from omp's credential and the other from the vari
 	});
 	assert.deepEqual(attempts, [
 		{
-			maker: "typesafe",
+			provider: "typesafe",
 			path: "direct",
 			holder: "typesafe",
 			key: KEY,
@@ -180,7 +180,7 @@ test("a provider takes its key from omp's credential and the other from the vari
 			retries: 0,
 		},
 		{
-			maker: "typesafe",
+			provider: "typesafe",
 			path: "openrouter",
 			holder: "openrouter",
 			key: "env-or-key",
@@ -201,7 +201,7 @@ test("a credential store that throws falls through to the variable and the next 
 	});
 	assert.deepEqual(attempts, [
 		{
-			maker: "typesafe",
+			provider: "typesafe",
 			path: "direct",
 			holder: "typesafe",
 			key: "env-ts-key",
@@ -209,7 +209,7 @@ test("a credential store that throws falls through to the variable and the next 
 			retries: 0,
 		},
 		{
-			maker: "typesafe",
+			provider: "typesafe",
 			path: "openrouter",
 			holder: "openrouter",
 			key: "env-or-key",

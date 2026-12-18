@@ -3,12 +3,12 @@ import { OPENROUTER_DECISIONS } from "#core/scoring/formats/openrouter-decisions
 import {
 	BEARER,
 	type KeyHeader,
-	type MakerModule,
-} from "#core/scoring/maker-module.ts";
+	type ProviderModule,
+} from "#core/scoring/provider-module.ts";
 
 const GOOGLE_KEY: KeyHeader = { name: "x-goog-api-key", prefix: "" };
 
-export const google: MakerModule = {
+export const google: ProviderModule = {
 	vendor: "google",
 	openrouterRoute: "decisions",
 	openrouterNames: { "gemini-decision-1": "google/gemini-decision-1" },

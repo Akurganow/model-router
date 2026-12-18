@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { BRIEF_GUIDANCE } from "#core/brief/guidance.ts";
+import { BRIEF_TEXT } from "#core/brief/brief-text.ts";
 import { FITTED_ON, fitWarning, fitWarnings } from "./jev-fit.ts";
 import { OTHER_JEV } from "./jev-fit-fakes.ts";
 
@@ -22,7 +22,7 @@ test("providers.md holds the brief text word for word", () => {
 		new URL("../docs/providers.md", import.meta.url),
 		"utf8",
 	);
-	assert.ok(doc.includes(BRIEF_GUIDANCE));
+	assert.ok(doc.includes(BRIEF_TEXT));
 });
 
 test("the warning names the fitted version, the answering model and the refit", () => {

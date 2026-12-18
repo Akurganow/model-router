@@ -21,8 +21,13 @@ var slotSetting = (slot) => `${slot}_model`;
 var SLOT_SETTINGS = SLOTS.map(slotSetting);
 
 // src/core/providers/provider.ts
-var MAKERS = ["typesafe", "openai", "google", "perplexity"];
-var KEY_HOLDERS = [...MAKERS, "openrouter"];
+var PROVIDERS = [
+  "typesafe",
+  "openai",
+  "google",
+  "perplexity"
+];
+var KEY_HOLDERS = [...PROVIDERS, "openrouter"];
 var GATEWAYS = [
   "direct",
   "auto",
@@ -204,7 +209,7 @@ var DEFAULT_SCOPE = SCOPE_VALUES[0];
 // src/core/options/settings.ts
 var TEXTS = {
   provider: {
-    values: MAKERS,
+    values: PROVIDERS,
     about: "whose model scores subagent calls",
     question: "Which provider's model should score subagent calls?",
     consequences: {

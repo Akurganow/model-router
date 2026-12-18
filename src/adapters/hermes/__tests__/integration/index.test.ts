@@ -16,7 +16,7 @@ import {
 	systemOneAnswer,
 	withPredicates,
 } from "#core/__tests__/support/replies.ts";
-import { buildPrompt, DEFAULT_ROLE, ROLE_CAP } from "#core/brief/brief.ts";
+import { buildPrompt, FIXED_ROLE, ROLE_CAP } from "#core/brief/brief.ts";
 import { ROUTING_LIMIT_MS } from "#core/scoring/limit.ts";
 import type { Fetch } from "#core/scoring/transport/send.ts";
 import { createFakeClock } from "#utils/__tests__/support/fake-clock.ts";
@@ -115,7 +115,7 @@ const ONE = [
 ] satisfies Step[];
 
 describe("the request to Jev", () => {
-	it("asks once for both parts, with the default role and the task and context", async () => {
+	it("asks once for both parts, with the fixed role text and the task and context", async () => {
 		const { response, scoring } = run(REQUEST, ONE);
 		await response;
 		assert.equal(scoring.bodies.length, 1);
@@ -130,7 +130,7 @@ describe("the request to Jev", () => {
 			"visible",
 		]);
 		assert.deepEqual(body?.state, {
-			role: DEFAULT_ROLE,
+			role: FIXED_ROLE,
 			description: REQUEST.description,
 			task: buildPrompt(REQUEST.task, REQUEST.context),
 		});

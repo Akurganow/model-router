@@ -26,11 +26,11 @@ const world = useWorld();
 const ENV_KEY = "env-key-0002";
 const OR_ENV_KEY = "env-or-key-0004";
 const open = (key = KEY) => ({
-	attempts: [{ maker: "typesafe", path: "direct", holder: "typesafe", key }],
+	attempts: [{ provider: "typesafe", path: "direct", holder: "typesafe", key }],
 });
 const openOr = (key = OR_KEY) => ({
 	attempts: [
-		{ maker: "typesafe", path: "openrouter", holder: "openrouter", key },
+		{ provider: "typesafe", path: "openrouter", holder: "openrouter", key },
 	],
 });
 
@@ -124,14 +124,14 @@ test("both providers in order, each with its own key", async () => {
 	assert.deepEqual(await gates(), {
 		attempts: [
 			{
-				maker: "typesafe",
+				provider: "typesafe",
 				path: "openrouter",
 				holder: "openrouter",
 				key: OR_KEY,
 				timeout: 5000,
 				retries: 0,
 			},
-			{ maker: "typesafe", path: "direct", holder: "typesafe", key: KEY },
+			{ provider: "typesafe", path: "direct", holder: "typesafe", key: KEY },
 		],
 	});
 	assert.deepEqual(world.asked, ["openrouter", "typesafe"]);

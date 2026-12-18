@@ -1,8 +1,8 @@
 import { OPENROUTER_DECISIONS } from "#core/scoring/formats/openrouter-decisions.ts";
 import { SYSTEM_ONE } from "#core/scoring/formats/system-one.ts";
-import { BEARER, type MakerModule } from "#core/scoring/maker-module.ts";
+import { BEARER, type ProviderModule } from "#core/scoring/provider-module.ts";
 
-export const perplexity: MakerModule = {
+export const perplexity: ProviderModule = {
 	vendor: "perplexity",
 	openrouterRoute: "decisions",
 	// The aliases and the paid v1.3 slugs have no OpenRouter endpoint, so the aliases and the v1.3 ids map to the `:free` slugs.

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { routedCall } from "#adapters/claude/__tests__/support/fakes.ts";
 import { useWorld } from "#adapters/omp/__tests__/support/fakes.ts";
 import { createExtension } from "#adapters/omp/router.ts";
-import { DEFAULT_ROLE } from "#core/brief/brief.ts";
+import { FIXED_ROLE } from "#core/brief/brief.ts";
 
 // Claude Code words its general-purpose agent differently from omp, so both sides must ignore their wording.
 const CLAUDE_WORDING = "Claude Code wording";
@@ -13,7 +13,7 @@ type Body = { state: { role: unknown } };
 const world = useWorld();
 
 for (const agent of ["general-purpose", "claude"])
-	test(`${agent} and omp task send the same fixed role`, async () => {
+	test(`${agent} and omp task send the same fixed role text`, async () => {
 		const { roles } = await routedCall({
 			options: { api_key: "ts-key" },
 			offers: [{ agent, source: "built-in", description: CLAUDE_WORDING }],
@@ -22,6 +22,6 @@ for (const agent of ["general-purpose", "claude"])
 		createExtension(world.imports)(world.pi);
 		await world.toolCall("c", { tasks: [{ task: "a" }] });
 		const fromOmp = (world.sent[0]?.body as Body | undefined)?.state.role;
-		assert.equal(roles[0], DEFAULT_ROLE);
-		assert.equal(fromOmp, DEFAULT_ROLE);
+		assert.equal(roles[0], FIXED_ROLE);
+		assert.equal(fromOmp, FIXED_ROLE);
 	});

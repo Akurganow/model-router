@@ -13,14 +13,14 @@ import { useTempRoot } from "./temp-root.ts";
 const KEY_ENV = "EVALS_CLI_TEST_KEY";
 const CASE: Case = {
 	id: "one",
-	client: "claude",
+	harness: "claude",
 	model: "sonnet",
 	keyEnv: KEY_ENV,
 	prompt: "go",
 	files: {},
 	assert: ["spawned"],
 };
-const EVIDENCE = {
+const OBSERVED = {
 	spawns: 1,
 	routed: true,
 	line: null,
@@ -40,13 +40,13 @@ const resultFor = (
 	failures: string[],
 ): ReturnType<typeof runCase> => ({
 	case: c.id,
-	client: c.client,
-	clientVersion: "1.0.0",
+	harness: c.harness,
+	harnessVersion: "1.0.0",
 	model: c.model,
 	date: "2026-01-01T00:00:00.000Z",
 	durationS: 1,
 	exitCode: 0,
-	evidence: EVIDENCE,
+	observed: OBSERVED,
 	failures,
 	warnings: [],
 	passed: failures.length === 0,
@@ -93,8 +93,8 @@ test("no mode and an unknown mode print the usage and exit 2", () => {
 	assert.match(out.join("\n"), /usage:/);
 });
 
-test("a client without a case exits 2", () => {
-	assert.equal(main(run("--client", "omp")), 2);
+test("a harness without a case exits 2", () => {
+	assert.equal(main(run("--harness", "omp")), 2);
 	assert.match(out.join("\n"), /no case for omp/);
 });
 

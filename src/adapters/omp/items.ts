@@ -1,4 +1,4 @@
-import { DEFAULT_ROLE, roleText } from "#core/brief/brief.ts";
+import { FIXED_ROLE, roleText } from "#core/brief/brief.ts";
 import type { SlotModels } from "#core/decision/slots.ts";
 import type { Scope } from "#core/options/scope.ts";
 import {
@@ -123,6 +123,6 @@ export function spawnCheck(
 export function roleOf(name: string, facts: Facts): string {
 	const found = findAgent(name, facts);
 	return name === TASK && found?.source === BUNDLED
-		? DEFAULT_ROLE
+		? FIXED_ROLE
 		: roleText(found?.description);
 }

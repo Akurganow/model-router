@@ -4,7 +4,7 @@ import { createServer } from "node:http";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
-import { BRIEF_GUIDANCE } from "#core/brief/guidance.ts";
+import { BRIEF_TEXT } from "#core/brief/brief-text.ts";
 import { errorText } from "#utils/error.ts";
 import { EXIT_USAGE } from "./exit-codes.ts";
 
@@ -135,7 +135,7 @@ export function promptProblems(bodies: readonly string[]): string[] {
 					typeof role === "string" &&
 					SYSTEM_ROLES.includes(role) &&
 					typeof content === "string" &&
-					content.includes(BRIEF_GUIDANCE)
+					content.includes(BRIEF_TEXT)
 				);
 			})
 		);

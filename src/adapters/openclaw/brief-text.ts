@@ -1,4 +1,4 @@
-import { BRIEF_GUIDANCE } from "#core/brief/guidance.ts";
+import { BRIEF_TEXT } from "#core/brief/brief-text.ts";
 import type { PromptBuildHandler } from "./types.ts";
 
 export const PROMPT_HOOK = "before_prompt_build";
@@ -14,7 +14,7 @@ const CHILD_KEY = /^(?:agent:[^:]*:)?(?:subagent|acp):/i;
  * subagent or an ACP session gets nothing. A session with no key gets the text.
  * It reads nothing from the event, which carries the conversation.
  */
-export const briefGuidance: PromptBuildHandler = async (_, ctx) =>
+export const briefText: PromptBuildHandler = async (_, ctx) =>
 	CHILD_KEY.test(ctx?.sessionKey ?? "")
 		? undefined
-		: { appendSystemContext: BRIEF_GUIDANCE };
+		: { appendSystemContext: BRIEF_TEXT };

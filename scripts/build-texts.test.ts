@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { BUDGET_CHARS, ROLE_CAP } from "#core/brief/brief.ts";
 import { SCOPE_VALUES } from "#core/options/scope.ts";
 import type { ValueSetting } from "#core/options/settings.ts";
-import { GATEWAYS, KEY_FIELDS, MAKERS } from "#core/providers/provider.ts";
+import { GATEWAYS, KEY_FIELDS, PROVIDERS } from "#core/providers/provider.ts";
 import { renderClaude } from "./build/claude.ts";
 import { renderHermes } from "./build/hermes.ts";
 import { renderOmp } from "./build/omp.ts";
@@ -22,7 +22,7 @@ const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const source = loadSource(ROOT);
 
 const VALUES: Readonly<Record<ValueSetting, readonly string[]>> = {
-	provider: MAKERS,
+	provider: PROVIDERS,
 	gateway: GATEWAYS,
 	scope: SCOPE_VALUES,
 };
@@ -91,12 +91,12 @@ test("each setting text names exactly the values of its setting, in order", () =
 		}
 });
 
-test("each models text names every maker as a whole word", () => {
+test("each models text names every provider as a whole word", () => {
 	for (const [harness, form] of Object.entries(FORMS))
-		for (const maker of MAKERS)
+		for (const provider of PROVIDERS)
 			assert.ok(
-				wholeWord(form["models"]?.description ?? "", maker),
-				`models text for ${harness} names ${maker}`,
+				wholeWord(form["models"]?.description ?? "", provider),
+				`models text for ${harness} names ${provider}`,
 			);
 });
 

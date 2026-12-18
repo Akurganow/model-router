@@ -13,7 +13,7 @@ import { routingState } from "#core/brief/brief.ts";
 import { decide, scoreWork } from "#core/decision/decide.ts";
 import { tier } from "#core/parts/tier.ts";
 import { work } from "#core/parts/work.ts";
-import { type Gateway, type Maker, plan } from "#core/providers/provider.ts";
+import { type Gateway, type Provider, plan } from "#core/providers/provider.ts";
 import type { Decision } from "#core/scoring/route.ts";
 import { realClock } from "#utils/clock.ts";
 
@@ -137,7 +137,7 @@ const KEYS = {
 const scoreUnder = (
 	gateway: Gateway,
 	reply: (url: string) => Response,
-	provider: Maker = "openai",
+	provider: Provider = "openai",
 ) =>
 	scoreWork({
 		state: STATE,

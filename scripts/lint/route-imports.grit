@@ -13,7 +13,7 @@ or {
 	`import($specifier)`,
 	TsImportType() as $specifier
 } where {
-	$specifier <: r"[\s\S]*/(?:formats/|transport/|makers/|maker-registry\.ts|maker-module\.ts)[\s\S]*",
+	$specifier <: r"[\s\S]*/(?:formats/|transport/|provider-modules/|provider-registry\.ts|provider-module\.ts)[\s\S]*",
 	$filename <: r".*/src/core/scoring/route\.ts",
-	register_diagnostic(span=$specifier, message="route.ts imports no wire format, nothing from transport/, nothing from makers/ and neither maker-registry.ts nor maker-module.ts.", severity="error")
+	register_diagnostic(span=$specifier, message="route.ts imports no wire format, nothing from transport/, nothing from provider-modules/ and neither provider-registry.ts nor provider-module.ts.", severity="error")
 }

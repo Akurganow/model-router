@@ -8,8 +8,8 @@ import {
 import { ROUTING_LIMIT_MS } from "#core/scoring/limit.ts";
 import { realClock } from "#utils/clock.ts";
 import { isRecord } from "#utils/guards.ts";
+import { briefText, PROMPT_HOOK } from "./brief-text.ts";
 import { registerConfigCommands, registerConfigTool } from "./config.ts";
-import { briefGuidance, PROMPT_HOOK } from "./guidance.ts";
 import {
 	createBeforeToolCall,
 	HOOK,
@@ -99,7 +99,7 @@ function registerRouting(api: OpenClawApi, deps: RouterDeps): void {
  * OpenClaw would refuse the registration otherwise, with a warning of its own, so
  * the plugin stays silent. A throw logs one warning and leaves routing on.
  */
-function registerGuidance(api: OpenClawApi): void {
+function registerBriefText(api: OpenClawApi): void {
 	const hooks = pluginEntry(api.config)?.hooks;
 	const granted = hooks?.allowConversationAccess === true;
 	// allowPromptInjection is the older name of allowPromptModification.
@@ -108,7 +108,7 @@ function registerGuidance(api: OpenClawApi): void {
 		hooks?.allowPromptInjection === false;
 	if (!granted || promptChangeRefused) return;
 	try {
-		api.on(PROMPT_HOOK, briefGuidance);
+		api.on(PROMPT_HOOK, briefText);
 	} catch {
 		warn(
 			api,
@@ -133,7 +133,7 @@ function register(api: OpenClawApi, deps: RouterDeps): void {
 		if (COMMAND_MODES.includes(mode)) registerConfigCommands(api, deps.env);
 		if (HOOK_MODES.includes(mode)) {
 			registerRouting(api, deps);
-			registerGuidance(api);
+			registerBriefText(api);
 		}
 	} catch {
 		warn(api, "registration failed; the plugin is inert.");

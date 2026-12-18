@@ -1,6 +1,6 @@
 import type { Level } from "#core/parts/part.ts";
 import { get, isRecord, jevModel, jsonLines } from "./stream.ts";
-import type { Adapter, Evidence } from "./types.ts";
+import type { Driver, Observed } from "./types.ts";
 
 const SPAWN_TOOL = "Agent";
 // `$.ui.log` reaches a stream-json host as a system event of this subtype.
@@ -9,7 +9,7 @@ const LOG_SUBTYPE = "ui_log";
 const DECISION_LINE =
 	/^(?:model-router )?L(?<tier>[012]) (?<target>\S+) · (?<effort>caller effort|[^\s·]+) · p=\d+(?:\.\d+)?\/\d+(?:\.\d+)?/;
 
-const emptyEvidence = (): Evidence => ({
+const emptyObserved = (): Observed => ({
 	spawns: 0,
 	routed: false,
 	line: null,
@@ -33,7 +33,7 @@ function countSpawns(event: Record<string, unknown>): number {
 	).length;
 }
 
-export const claude: Adapter = {
+export const claude: Driver = {
 	command: (prompt, model) => [
 		"claude",
 		"-p",
@@ -48,26 +48,26 @@ export const claude: Adapter = {
 		"Read",
 	],
 	parse({ stdout }) {
-		const evidence = emptyEvidence();
+		const observed = emptyObserved();
 		for (const event of jsonLines(stdout)) {
-			evidence.spawns += countSpawns(event);
+			observed.spawns += countSpawns(event);
 			const result = get(event, "result");
 			if (get(event, "type") === "result" && typeof result === "string")
-				evidence.reply = result;
-			if (evidence.line !== null) continue;
+				observed.reply = result;
+			if (observed.line !== null) continue;
 			const text = get(event, "text");
 			if (get(event, "subtype") !== LOG_SUBTYPE || typeof text !== "string")
 				continue;
 			const groups = DECISION_LINE.exec(text)?.groups;
 			if (!groups) continue;
-			evidence.line = text;
-			evidence.routed = true;
+			observed.line = text;
+			observed.routed = true;
 			const { tier, target, effort } = groups;
-			evidence.tier = Number(tier) as Level;
-			evidence.target = target ?? null;
-			evidence.effort = effort ?? null;
-			evidence.jev = jevModel(text);
+			observed.tier = Number(tier) as Level;
+			observed.target = target ?? null;
+			observed.effort = effort ?? null;
+			observed.jev = jevModel(text);
 		}
-		return evidence;
+		return observed;
 	},
 };

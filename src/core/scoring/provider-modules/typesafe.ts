@@ -1,10 +1,10 @@
 import { SYSTEM_ONE } from "#core/scoring/formats/system-one.ts";
-import { BEARER, type MakerModule } from "#core/scoring/maker-module.ts";
+import { BEARER, type ProviderModule } from "#core/scoring/provider-module.ts";
 
 // Both endpoints resolve this alias to their newest Jev release.
 const JEV = "jev-latest";
 
-export const typesafe: MakerModule = {
+export const typesafe: ProviderModule = {
 	vendor: "typesafe",
 	openrouterRoute: "system-one",
 	// Every known name has an entry, and OpenRouter's System One route maps these aliases itself.
