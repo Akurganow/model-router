@@ -92,7 +92,7 @@ The `provider` and `gateway` settings decide who receives each task. By default,
 
 The `gateway` setting is not Hermes's gateway, the process that owns a session.
 
-Who receives a task under each value: [the privacy policy](PRIVACY.md). [The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says when the `jev-latest` alias moves.
+Who receives a task under each value: [the privacy policy](PRIVACY.md). [The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says which Jev release the plugin asks for.
 
 Switch them with `/model-router-provider <value>` and `/model-router-gateway <value>`. The plugin reads these settings at each task.
 
@@ -132,7 +132,7 @@ The read-only `model_router_config` tool returns the `provider` line, the `gatew
 provider: typesafe
 gateway: auto (typesafe, then openrouter)
 models: unset
-typesafe model: jev-latest (OpenRouter: jev-latest)
+typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)
 small_model: openrouter <model>
 middle_model: unset
 large_model: unset

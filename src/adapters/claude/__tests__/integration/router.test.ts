@@ -198,7 +198,7 @@ describe("the models setting reaches the core", () => {
 
 	for (const models of ["", "   ", null])
 		test(`models ${JSON.stringify(models)} routes with the defaults`, async () => {
-			assert.deepEqual(await sent({ models }), ["jev-latest"]);
+			assert.deepEqual(await sent({ models }), ["jev-1.16.0"]);
 		});
 
 	for (const models of [

@@ -288,7 +288,7 @@ the URL that gets the key, for example
 the labelled cases of `calibration.jsonl` to the endpoint that the
 plugins use for that holder. Add `--cases <file>` to send the cases of
 another JSONL file of the same shape instead. Its optional second argument names the Jev
-model and defaults to `jev-latest`. It exits 1 when tier or work
+model and defaults to the plugin's default for the chosen path. It exits 1 when tier or work
 agreement falls below 85%. This script, `scripts/compare-rules.ts` and
 `scripts/evals.ts` warn on stderr when Jev answers as another model than
 `FITTED_ON` in `scripts/jev-fit.ts`, the one the factors were fitted on.

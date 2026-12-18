@@ -89,7 +89,7 @@ The `provider` and `gateway` settings decide who receives each task. By default,
 
 The `gateway` setting is not OpenClaw's Gateway, the process that loads the plugin.
 
-Who receives a spawn's task under each value: [the privacy policy](PRIVACY.md). [The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says when the `jev-latest` alias moves.
+Who receives a spawn's task under each value: [the privacy policy](PRIVACY.md). [The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says which Jev release the plugin asks for.
 
 Switch them with `/model-router-provider <value>` and `/model-router-gateway <value>`. The plugin reads each setting at each spawn. A change applies once OpenClaw replaces the plugin, after running work drains, up to 60 s. A spawn in that window uses the old value. A spawn that overlaps the replacement can fail with `Gateway requester authority changed`, which is OpenClaw's own error. The same holds for `/model-router-scope` and for the model slots.
 
@@ -154,7 +154,7 @@ provider: typesafe
 gateway: auto (typesafe, then openrouter)
 scope: core
 models: unset
-typesafe model: jev-latest (OpenRouter: jev-latest)
+typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)
 small_model: acme/small
 middle_model: unset
 large_model: unset

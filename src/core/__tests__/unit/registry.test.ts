@@ -16,8 +16,11 @@ test("endpointOf gives undefined for an inherited name and for an unknown maker 
 });
 
 test("modelOf gives the default of the path when no name is stored", () => {
-	assert.equal(modelOf("typesafe", "direct", undefined), "jev-latest");
-	assert.equal(modelOf("typesafe", "openrouter", undefined), "jev-latest");
+	assert.equal(modelOf("typesafe", "direct", undefined), "jev-1.16.0");
+	assert.equal(
+		modelOf("typesafe", "openrouter", undefined),
+		"typesafe/jev-1.16",
+	);
 	assert.equal(modelOf("openai", "direct", undefined), "gpt-6-luna");
 	assert.equal(
 		modelOf("openai", "openrouter", undefined),

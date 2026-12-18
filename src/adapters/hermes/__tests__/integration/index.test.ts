@@ -393,7 +393,7 @@ describe("the models setting of a request", () => {
 		["missing", undefined],
 	] as const)
 		it(`a models value that is ${name} sends the default model`, async () => {
-			assert.equal(await sentModel({ models }, TYPESAFE), "jev-latest");
+			assert.equal(await sentModel({ models }, TYPESAFE), "jev-1.16.0");
 		});
 
 	for (const [name, models] of [
@@ -460,7 +460,7 @@ describe("the models setting of a request", () => {
 
 describe("the models lines for the config tool", () => {
 	const DEFAULTS = [
-		"typesafe model: jev-latest (OpenRouter: jev-latest)",
+		"typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)",
 		"openai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)",
 		"google model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)",
 		"perplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)",

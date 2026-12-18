@@ -356,7 +356,7 @@ test("chooseValue returns what apply returns, and a throw passes through", async
 
 const UNSET_MODELS = [
 	"models: unset",
-	"typesafe model: jev-latest (OpenRouter: jev-latest)",
+	"typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)",
 	"openai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)",
 	"google model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)",
 	"perplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)",
