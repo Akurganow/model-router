@@ -37,46 +37,49 @@ symbolic links to those folders.
 ## Glossary
 
 Each word below has one meaning in this repository. A word in code font is a
-value or an identifier, not the term. The last column names a reading that
-went wrong before.
+value or an identifier, not the term. The last column names the readings to
+avoid.
 
 | Term | What it is | What it is not |
 | --- | --- | --- |
+| harness | Claude Code, omp, OpenClaw or Hermes, as the place where a plugin runs. | Not this repository's code for it. Not the tool a contributor's agent works in on this repository, even when that tool is Claude Code or omp. |
+| adapter | The TypeScript in `src/adapters/<harness>/` that joins the core to one harness. | Not the harness's own source: "OpenClaw code" is OpenClaw's, never the adapter. |
+| core | The code in `src/core/`, which every adapter shares. | Not the `core` value of `scope`. |
+| plugin | What a user installs into one harness: the built code of its adapter and the core, with its skills and manifest and, in Hermes, the Python that Hermes loads. | Not the harness: the plugin routes and skips, and the harness runs the task. |
+| task | One unit that a plugin may route: an Agent tool call, an omp batch item, a `sessions_spawn` call or a `delegate_task` task. | Not the session that such a call starts, and not the job a person gives a session. |
+| main session | A session that no task started: a person or a program opened it. Its agent writes briefs. | Never routed: no plugin changes its model. |
+| subagent | The agent that a harness starts for one task. | Not a session that a person or an app opens beside the main session: that is a main session too, and no plugin routes it. |
+| brief | The text that the agent handing out a task writes for its subagent. | Not what one session asks of another session. |
+| task text | The brief with its context, as it leaves the machine: condensed, masked and cut to a fixed length. | Not the brief as written. |
+| brief text | The fixed text that a plugin gives the agent that writes briefs, on how to write one. | Not a brief, and not the text of one. |
 | provider | The company whose model scores a task: `typesafe`, `openai`, `google` or `perplexity`. | Not OpenRouter. Not the company whose model a subagent runs on. |
-| gateway | OpenRouter as a second way to reach every provider. The `gateway` setting says in which order the paths are tried. | Never a provider, and no module of its own: each provider's module holds its OpenRouter address and model names. |
-| path | One way to a provider: `direct`, the provider's own API, or `openrouter`. | Not a file path. Not a setting: the `gateway` setting picks the paths. |
-| key holder | Who issued a key: a provider, or `openrouter`. | Not always the provider: on the `openrouter` path the holder is `openrouter`. Not a sign-in: scoring takes an API key. |
+| gateway | OpenRouter, as a way to a provider beside the provider's own API. The `gateway` setting says which paths are tried, and in which order. | Never a provider: each provider's module holds its own OpenRouter address and model names. Not the gateway process of OpenClaw or of Hermes. |
+| path | One way to a provider: the direct path, which is the provider's own API, or the gateway path. Code names them `direct` and `openrouter`. | Not a file path. Not a value of the `gateway` setting, though two of its values bear the same names: a value lists the paths to try. |
+| key holder | Who issued a key: a provider, or `openrouter`. | Not always the provider: on the gateway path the key holder is `openrouter`. Not a login token: scoring takes an API key. |
 | scoring model | The model that answers the plugin's questions about a task. | Not the model a subagent runs on. Not System One or Decisions: those name APIs and their wire formats. |
-| main session | The session a person talks to. Its agent writes the brief of each task. | Never routed: no plugin changes its model. |
-| subagent | The agent that a harness starts inside the main session for one task. | Not a session of its own that a person or an app starts beside the main session: no plugin routes such a session. |
-| task | One routed unit: an Agent tool call, an omp batch item, a `sessions_spawn` call or a `delegate_task` task. | Not a session, and not what a person asks of one. |
-| brief | The text the main session writes for a subagent. | Not what one session asks of another session. |
-| task text | The brief as it leaves the machine: condensed and masked. | Not the brief as written. |
-| brief text | The plugin's fixed advice to the main session on how to write a brief. | Not a brief, and not the text of one. |
+| role text | The text about the agent that the scoring model reads with the task: the agent's description, or a fixed text where the plugin sends none. | Never the bare name of an agent type. Not a model role. |
 | tier question | The question `tier`: how much judgment a task needs. | Not a model and not a price class: its level picks a slot. |
-| work question | The question `work`: how much there is to do in a task. | Not the effort: its level and the level of the tier question together pick the effort from the effort ladder. |
-| level | The answer to the tier question or to the work question: 0, 1 or 2. | Not a slot, a model or an effort: a level only picks one. |
-| slot | `small`, `middle` or `large`: where a level of the tier question takes its model. Claude Code fills the slots with `haiku`, `sonnet` and `opus`. OpenClaw and Hermes read the `small_model`, `middle_model` and `large_model` settings. omp uses the model roles `smol`, `midl` and `slow`. | Not a model: a task at an unset slot keeps the harness's model and still gets its effort. Never the main session's model. |
-| agent role | The description of the agent that the scoring model reads with the task. | Never the bare name of an agent type. Not a model role. |
-| model role | omp's name for a model the user chose. | Not a model: in omp the plugin picks a model role and never a model. Not an agent role. |
-| scope | The setting that says which calls a plugin routes. Its value `core`, the default, and its wider value `extended` each name a set that the plugin README lists. | No value routes a call that names a model. Hermes has no scope. |
-| core | The shared code in `src/core/`. | Not the `core` value of `scope`: the two have nothing in common. |
-| default | What a setting reads as when nothing is stored. It keeps the behaviour of a user who updates. | Not what setup recommends to a new user. |
-| parity | The same settings, defaults, wording and setup steps in every harness, as a user sees them. | Not the same mechanism: each adapter uses what its harness offers. No reason for tangled code, and no leave to differ without a harness fact. |
-| harness | Claude Code, omp, OpenClaw or Hermes, as the place where a plugin runs. | Not this repository's code for it. The harness neither routes nor skips. Not the tool a contributor's agent works in on this repository, even when that tool is Claude Code or omp. |
-| adapter | This repository's code for one harness, in `src/adapters/`. | Not the harness's own source: "OpenClaw code" is OpenClaw's, never the adapter. |
-| plugin | What a user installs for one harness: its adapter bundled with the core. | Not the harness: the plugin routes and skips, and the harness does neither. |
-| skip | A task left to run as it would without the plugin. The skip line gives the reason. | Not an error: a skip fails no task. |
-| gate | A condition a plugin checks before scoring. | Not a check that blocks: a gate only skips routing. |
+| work question | The question `work`: how much there is to do in a task. | Not the effort: the effort ladder takes its level together with the tier level. |
+| level | 0, 1 or 2: what the pick rule makes of the scoring model's answers to the tier question or to the work question. In Hermes a task may set its tier level itself. | Not a slot, a model or an effort: the tier level picks the slot, and the two levels together pick the effort. |
+| slot | `small`, `middle` or `large`: where a tier level takes its model. A slot holds a fixed model in Claude Code, a model the user set in OpenClaw and Hermes, and a model role in omp. | Not a model: a task at a slot with no model runs on the model the harness gives it. Not a model role, though the slot `middle` maps to the role `midl`. |
+| effort ladder | The one table in the core that gives the effort for a tier level and a work level. | Not the migration ladder, which migrates a stored setting. |
+| model role | A name that omp resolves to a model. omp finds a model for some roles by itself, as for `smol` and `slow`; `midl` has one only when the user sets it under `modelRoles`. | Not a model: in omp the plugin picks a model role and never a model. Not a role text. |
+| scope | The setting that says which tasks a plugin routes: `core`, the default, or the wider `extended`. Each plugin README lists both sets, and what `extended` replaces. | No value routes a task whose own call names a model. Hermes has no scope. |
+| default | The value a setting reads as when none is stored, or a blank or non-text one. | Not what setup recommends to a new user: a default keeps the behaviour of a user who updates. |
+| parity | The same settings, defaults, wording and setup steps in every harness that allows them, as a user sees them. | Not the same mechanism: each adapter uses what its harness offers, and parity never justifies tangled code. |
+| routing line | What a plugin shows for a task it routed or skipped: a routed line, or a skipped line of the form `skipped, <reason>`. omp joins the tasks of a batch into one line. | Not shown for every task: a pass-through carries none. |
+| skip | A task that the plugin leaves to run as it would without the plugin, with a skipped line that gives the reason. | Not an error: a skip fails no task. Not a pass-through. |
+| pass-through | A task that the plugin leaves untouched and unscored, with no routing line: in Claude Code, for example, a task that the scope does not cover. | Not a skip: it has no reason to show. |
+| gate | A condition that a plugin checks before scoring. A closed gate skips the task and names the reason. | Not a check that blocks: a closed gate only skips routing. Not a guard of the user's setup: no gate tests whether a key or a model works. |
+| calibration | A run of `scripts/calibrate.ts`: it sends labelled cases to TypeSafe's model Jev and compares the picks with the labels. It starts no harness. | Not a live run. |
 | live run | A run that starts a real harness with a plugin. | Not a test and not a calibration. |
-| eval | A live run that `scripts/evals.ts` drives. | Not a test: it starts a real harness. |
-| calibration | The labelled cases that `scripts/calibrate.ts` sends to Jev, the scoring model of TypeSafe. It starts no harness. | Not a live run. |
-| paid run | What [Paid runs](CONTRIBUTING.md#paid-runs) covers. | Not every run that costs something: that section names what is exempt. |
-| evidence | The source of one harness fact, kept on the harness's evidence page of the wiki. | Not text for a tracked document: `docs/clients.md` states the fact alone. |
-| run record | The wiki entry of one live run. | Not evidence of a harness fact, and not text for a tracked document. |
-| generated file | A file, or a marked region of one, that `scripts/build.ts` writes, such as a manifest, a catalogue, a bundle or the npm tree. | Not a source, so never edited by hand. |
-| bundle | One plugin's built code, a generated file. | Not duplication: one change of `src/` shows in a diff once for each bundle. |
-| release | A plugin version that the release workflow cuts on `main` from the `fix` and `feat` commits since the last tag. | Not one part of a larger change, and not a merge into an `integration/` branch, which releases nothing. |
+| eval | A live run that `scripts/evals.ts` drives. | Not a check on a pull request: its workflow runs on manual dispatch only, because each run costs model usage. |
+| paid run | A run that calls a paid model. [Paid runs](CONTRIBUTING.md#paid-runs) holds its rule. | Not every run that costs money: a Jev call, such as a calibration, is exempt. |
+| evidence | What backs one fact about a harness: a permalink, a documentation page or a run, kept on the harness's evidence page of the wiki. | Not text for a tracked document: `docs/clients.md` states the fact alone. |
+| run record | The wiki entry of one run against a real harness or a scoring host. | Not the evidence of a fact about a harness, which gets its own item on the evidence page. Not text for a tracked document. |
+| generated file | A file, or a marked region of one, that `scripts/build.ts` writes. `generatedFiles` in `scripts/build/copies.ts` lists them. | Not a source, so never edited by hand: a rebuild settles a conflict in one. |
+| bundle | A file of code that `scripts/build.ts` builds from `src/` for one plugin, a generated file. | Not duplication: one change of `src/` shows in a diff once for each bundle. |
+| release | One version of every plugin, which the release workflow cuts on `main` when a `fix`, `feat` or breaking commit follows the last tag. | Not one part of a larger change, and not a merge into an `integration/` branch, which releases nothing. |
 
 ## What the plugins do and never do
 
@@ -100,9 +103,10 @@ went wrong before.
   in its place.
 - They hold no code for a job that a text instruction to an agent can do. A step in a skill replaces a tool that lists or sets what the harness owns.
 - The routing code is TypeScript in `src/`: the questions, the pick rule,
-  the effort ladder, the slot choice and the line. The Python of the Hermes plugin
-  reads Hermes's state, runs the gates that need it, and applies the answer,
-  or the model of a level the task sets. Add nothing else to it.
+  the effort ladder, the slot choice and the routing line. The Python of the
+  Hermes plugin reads Hermes's state, runs the gates that need it, and
+  applies the answer, or the model of a level the task sets. Add nothing
+  else to it.
 - The effort ladder is one table in the core.
   [model-choice.md](plugins/model-router/docs/model-choice.md) explains it.
   Add no effort rule for one harness alone.
