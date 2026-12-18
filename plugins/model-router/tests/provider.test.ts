@@ -83,7 +83,7 @@ test(
 );
 
 test(
-	"when both providers fail the skip line names each in order",
+	"when both providers fail the skipped line names each in order",
 	{ options: { ...BOTH_KEYS, gateway: "openrouter-first" } },
 	async ($, on) => {
 		const h = await retried($, on, {

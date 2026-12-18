@@ -5,10 +5,10 @@ description: Use to pick a model or effort for a delegated task by hand, when a 
 
 # model-router for Hermes Agent
 
-model-router is the `delegate_task` backend. It scores each task through the decision model of the `provider` setting, on the provider's own API or through OpenRouter as the `gateway` setting allows.
+model-router is the `delegate_task` backend. It scores each task through the scoring model of the `provider` setting, on the provider's own API or through OpenRouter as the `gateway` setting allows.
 
 - Level 0 gives the task the person's `small_model`, level 1 their `middle_model` and level 2 their `large_model`. A level whose slot is unset keeps the model Hermes would give it. A slot that holds a model sets that `model` and its `provider` on the task.
-- It sets `reasoning_effort` from a fixed ladder: `low`, `medium`, `high` or `xhigh`.
+- It sets `reasoning_effort` from the effort ladder: `low`, `medium`, `high` or `xhigh`.
 - Each result's `route.label` reads `model-router L<level> <model or slot state> · <effort> · …`, or `model-router skipped, <reason>`. The slot state is `<slot> model unset`.
 - The person's `delegation` section wins: its `reasoning_effort` beats any effort, and its `model`, `provider`, `base_url` or `api_key` beats any level.
 

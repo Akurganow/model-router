@@ -1,19 +1,19 @@
 # model-router for OpenClaw
 
-An [OpenClaw](https://github.com/openclaw/openclaw) plugin that picks a model and an effort for the subagents it routes. It asks a decision model, on the provider's own API or through OpenRouter, how much judgment the task needs and how much work it takes. It then sets the `model` and `thinking` of that `sessions_spawn` call.
+An [OpenClaw](https://github.com/openclaw/openclaw) plugin that picks a model and an effort for the subagents it routes. It asks a scoring model, on the provider's own API or through OpenRouter, how much judgment the task needs and how much work it takes. It then sets the `model` and `thinking` of that `sessions_spawn` call.
 
 ## What it does
 
-- It scores each routed `sessions_spawn` call through the decision model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the judgment level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
+- It scores each routed `sessions_spawn` call through the scoring model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the tier level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
 - Level 0 sets your `small_model`, level 1 your `middle_model` and level 2 your `large_model`. A slot you leave unset keeps OpenClaw's model for its level, which then gets the effort alone, as [Models](#models) says.
-- It sets `thinking` from a fixed ladder of efforts, as [Effort](#effort) says.
+- It sets `thinking` from the effort ladder, as [Effort](#effort) says.
 - It sets only a model you assigned.
 - It never overrides a model you chose, nor an effort the spawn or the global config sets. [The rules of the routed spawns](#which-spawns-are-routed) list the model rules, and [Efforts the plugin keeps](#efforts-the-plugin-keeps) lists the effort rules.
   Under `extended`, [rule 4](#efforts-the-plugin-keeps) replaces the requester's `subagents.thinking`, which OpenClaw applies to a cross-agent spawn.
 - Under the default `core` scope, it routes only [the spawn of the requesting agent itself](#the-spawn-of-the-requesting-agent-itself). [Scope](#scope) defines the term.
 - With your grant, it adds a short text on how to brief a subagent to the system context of a main session. [The brief text](#the-brief-text) says how.
 - It fails open. [Fails open](PRIVACY.md#fails-open) says what that means and what OpenClaw can still do.
-- The plugin changes a setting only when the owner types one of its three commands. It never writes `models`. [Change the options](#change-the-options) lists the commands.
+- The plugin changes a setting only when the owner types one of its three commands. It never writes `models`. [Change the settings](#change-the-settings) lists the commands.
 
 ## Install
 
@@ -58,7 +58,7 @@ Routing needs a key. The models in the slots decide what each level runs on. The
 
 ## Verify
 
-OpenClaw shows no line in the chat. Start a subagent, and read the Gateway log with `openclaw logs --follow --plain`. The plugin writes one line per spawn. [The log line](#the-log-line) shows an example and explains it. [Which spawns are routed](#which-spawns-are-routed) lists the `skipped` reasons. If no line appears, [No line at all?](#no-line-at-all) lists the causes.
+OpenClaw shows no line in the chat. Start a subagent, and read the Gateway log with `openclaw logs --follow --plain`. The plugin writes one routing line per routed or skipped spawn. [The routing line](#the-routing-line) shows an example and explains it. [Which spawns are routed](#which-spawns-are-routed) lists the `skipped` reasons. If no line appears, [No line at all?](#no-line-at-all) lists the causes.
 
 ## Keys
 
@@ -124,7 +124,7 @@ The `scope` setting picks which spawns the plugin routes:
 
 A value outside this list is not valid, as [the notes on a setting that is not valid](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-setting-that-is-not-valid) say.
 
-Under `extended`, the plugin judges each spawn on its own. [The extended scope](PRIVACY.md#the-extended-scope) says what `extended` sends.
+Under `extended`, the plugin judges each spawn on its own. [The `extended` scope](PRIVACY.md#the-extended-scope) says what `extended` sends.
 
 ### The spawn of the requesting agent itself
 
@@ -133,15 +133,15 @@ The requester is the agent that makes the `sessions_spawn` call. The target agen
 - It names no `agentId`, or it names the requester's own id. The plugin reads `agentId` [as OpenClaw's tool does](#how-the-plugin-reads-a-spawn). It compares the two ids as OpenClaw normalises them: it trims them, lower-cases them and turns invalid characters into dashes.
 - Its `runtime` is absent or `subagent`.
 
-## Change the options
+## Change the settings
 
-Three commands show or change an option:
+Three commands show or change a setting:
 
 - `/model-router-provider [typesafe|openai|google|perplexity]`
 - `/model-router-gateway [direct|auto|openrouter-first|openrouter]`
 - `/model-router-scope [core|extended]`
 
-[The option commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-option-commands) say what a command prints. A command from the owner with a valid value that differs from the stored text writes it to your OpenClaw config.
+[The setting commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-setting-commands) say what a command prints. A command from the owner with a valid value that differs from the stored text writes it to your OpenClaw config.
 
 A Gateway client without `operator.admin` gets OpenClaw's own `This command requires gateway scope: operator.admin.` before the plugin runs, even for a bare read. The [`requiredScopes` check](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-commands-and-owner-check) has the source.
 
@@ -176,22 +176,22 @@ Check these when you choose a model:
 
 - **Sandboxed children.** OpenClaw does not sandbox a CLI backend. A child that must run sandboxed fails with a CLI-backend model.
 - **Structured results.** A spawn that sets `outputSchema` runs a collector child, which needs tools. Assign tool-capable models to every slot.
-- **Thinking.** The ladder sets `thinking` on the child. A model that keeps thinking off by default thinks when routing sets it.
+- **Thinking.** The effort ladder sets `thinking` on the child. A model that keeps thinking off by default thinks when routing sets it.
 - **An effort the model lacks.** OpenClaw rejects a spawn's `thinking` only when it names no known effort. It clamps a known effort the model does not support, such as `xhigh`, to a supported one at run time and shows a notice.
 
 [Facts behind the models](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-hook-and-spawn)
 
 ## Routing
 
-The judgment question picks the level, and the level picks the slot, as [the table under A slot with no model](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-slot-with-no-model) lists.
+The tier question, how much judgment the task needs, picks the level, and the level picks the slot, as [the table under A slot with no model](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-slot-with-no-model) lists.
 
-The plugin stays at level 1 unless an end is clearly more likely. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-default-level) explains the factors.
+The plugin stays at level 1 unless an end is clearly more likely. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-middle-level) explains the factors.
 
 ## Effort
 
-The work question picks the effort. The plugin sets `thinking` to one of these values and to no other:
+The tier level and the work level together pick the effort. The plugin sets `thinking` to one of these values and to no other:
 
-| Work index | Level 0 | Level 1 or 2 |
+| Work level | Level 0 | Level 1 or 2 |
 | --- | --- | --- |
 | 0, a short task | `medium` | `low` |
 | 1, an ordinary task | `high` | `medium` |
@@ -208,8 +208,8 @@ The first rule that matches decides. The later rules are not checked.
 1. The spawn sets `thinking`. The plugin routes the model and keeps your effort. The line shows `caller effort`.
 2. `agents.defaults.subagents.thinking` is set. It is your global effort for subagents. The plugin routes the model and sets no `thinking`. The line shows `config effort`.
 3. Under `core`, the requesting agent sets `subagents.thinking`. The plugin keeps it, and the line shows `config effort`.
-4. Under `extended`, the requesting agent or the target agent sets `subagents.thinking`. The ladder effort replaces it.
-5. Otherwise the plugin sets the ladder effort.
+4. Under `extended`, the requesting agent or the target agent sets `subagents.thinking`. The effort from the effort ladder replaces it.
+5. Otherwise the plugin sets the effort from the effort ladder.
 
 Under `extended` with both a global value and a per-agent value, rule 2 decides. The plugin sets no `thinking`, and OpenClaw's own precedence applies the per-agent value.
 
@@ -291,11 +291,11 @@ The plugin reads the parameters of a `sessions_spawn` call as OpenClaw's tool do
 
 ### The role the scoring model reads
 
-[What the plugin sends](PRIVACY.md#what-the-plugin-sends) says which role text the scoring model reads with the task. [model-choice.md on the role of the default agent](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-role-of-the-default-agent) says why this plugin differs from the others.
+[What the plugin sends](PRIVACY.md#what-the-plugin-sends) says which role text the scoring model reads with the task. [model-choice.md on the fixed role text](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text) says why this plugin differs from the others.
 
 [Facts behind the routed spawns](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-hook-and-spawn)
 
-## The log line
+## The routing line
 
 OpenClaw shows no line in the chat. The plugin writes one line per routed or skipped spawn to the Gateway log. Read it with `openclaw logs --follow --plain`. The line starts with `model-router`.
 

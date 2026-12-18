@@ -6,8 +6,8 @@ what the plugin sends, where it goes, and what the plugin keeps. Effective
 
 ## Where requests go
 
-The plugin asks a decision model to score each routed batch item. Only `task`
-items route under the default `core` scope, and [the extended
+The plugin asks a scoring model to score each routed batch item. Only `task`
+items route under the default `core` scope, and [the `extended`
 scope](#the-extended-scope) adds the others. The model answers on one or two
 paths:
 
@@ -79,7 +79,7 @@ names for each request. The JSON body holds:
 - a capped part of the batch `context`, at most 3000 characters, prepared the
   same way and placed after the task text. Task text, solution space and
   context together stay within 12,000 characters
-- the agent text, the request's `role` field:
+- the role text, the request's `role` field:
   - for the bundled `task` agent, one fixed text that ships with the plugin
   - for every other routed agent, its description as omp discovers it, a
     `task` agent you define included. The plugin masks the token-shaped
@@ -88,7 +88,7 @@ names for each request. The JSON body holds:
     lists, collapses whitespace and cuts it to 500 characters
   - a missing or blank description sends `An agent with no description.`
   - under the default scope only the bundled `task` agent is routed
-  - [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-role-of-the-default-agent)
+  - [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text)
     says why the text is fixed
 - the item's `name` as the description, masked, collapsed and cut like the
   agent's description, or an empty description when it has none
@@ -110,7 +110,7 @@ That includes the bundled agents `task`, `scout`, `sonic`, `reviewer`
 and `security-reviewer`, and your own user, project and plugin agents
 that declare no model.
 
-- Each such agent sends its agent text and task text, as
+- Each such agent sends its role text and task text, as
   What the plugin sends describes.
 - [Descriptions can hold private names](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#descriptions-and-private-names).
   Read them before you set `extended`.
@@ -124,7 +124,7 @@ that declare no model.
 ## Requests and billing
 
 The plugin scores each routed item on its own. An item a closed gate stops is
-not routed and sends nothing. An item that starts after the batch's scoring
+skipped and sends nothing. An item that starts after the batch's scoring
 limit has passed sends nothing either, so a batch can send fewer requests than it
 has routed items.
 
@@ -148,7 +148,7 @@ The companies' own pages are linked at
 ## What the plugin stores
 
 The plugin keeps no file of its own. In memory it holds up to 64 routing
-decisions, each a level, an effort and its log line. A decision leaves when its
+decisions, each a level, an effort and its routing line. A decision leaves when its
 subagent spawns, when its task call ends before omp reports the subagent's id,
 or when newer decisions push it out.
 
@@ -192,9 +192,9 @@ model patterns and the model role omp sends with the spawn, and the item's
 resolve to a model. For each batch it also reads omp's
 `extensionHandlers.toolCallTimeoutMs` setting, to fit its scoring time into
 it. Nothing from these leaves your machine, except the
-agent text of each routed agent, which the request carries as described above.
+role text of each routed agent, which the request carries as described above.
 
-The lines the plugin prints per batch go to your omp notifications, or to
+The routing lines the plugin prints per batch go to your omp notifications, or to
 standard error when omp has no UI. The setup skill changes only what you
 choose: the global `provider`, `gateway` and `scope` settings through the
 plugin's dialogs, and the global `models` setting through the config tool.

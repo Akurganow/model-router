@@ -42,7 +42,7 @@ class ProviderTest(unittest.TestCase):
         route.assert_called_once_with({"goal": "g"}, {"a": 1})
 
     def test_route_task_never_raises(self):
-        # A Hermes core that cannot read secrets must still give a route.
+        # A Hermes that cannot read secrets must still give a route.
         provider = submodule("provider").ModelRouterProvider(
             FakeCtx(good_settings()),
             router=make_router(api=submodule("hermes_api").live_api()),

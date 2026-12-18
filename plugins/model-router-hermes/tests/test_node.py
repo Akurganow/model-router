@@ -40,7 +40,7 @@ class ResponseTest(unittest.TestCase):
                 )
 
     def test_a_slot_or_effort_outside_the_settings_still_has_the_right_shape(self):
-        # The router, not this module, knows which slots and efforts exist.
+        # `Router`, not this module, knows which slots and efforts exist.
         self.assertEqual(
             self.parse(route_reply("medium", "max", "L")), node.Route("medium", "max", "L")
         )

@@ -25,7 +25,7 @@ contract_version: 4
 
 ## Fence
 
-- CI validates the plugin, runs its tests, and checks the mod's surface: .github/workflows/ci.yml
+- CI validates the plugin, runs its tests, and checks the plugin's surface: .github/workflows/ci.yml
 - A pull request with an open advisory or an invalid registry signature fails: .github/workflows/ci.yml
 - Anthropic's plugin policy scan runs on every pull request that is not a draft and on every push to main, and a merge reuses the head's verdict when the plugin and the policy are unchanged: .github/workflows/policy.yml
 - CI rebuilds every generated file on Ubuntu and macOS and fails on any difference: .github/workflows/ci.yml

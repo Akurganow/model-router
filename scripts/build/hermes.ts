@@ -146,7 +146,7 @@ const blankCodePoints = (): number[] =>
 			isSilent(String.fromCodePoint(code)),
 	);
 
-// What the Python shim needs and must not retype: the limits, the provider rules, the efforts, the finished skip lines and the pinned labels.
+// What the Python shim needs and must not retype: the limits, the provider rules, the efforts, the finished skipped lines and the pinned labels.
 const constants = (source: Source): JsonObject => {
 	const { graceMs, reasons } = HERMES_TEXTS;
 	return {

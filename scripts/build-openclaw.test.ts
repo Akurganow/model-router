@@ -118,7 +118,7 @@ test("the models setting takes a string or an object of strings, with the shared
 test("the scope help is the shared scope text", () => {
 	assert.equal(
 		manifest.uiHints.scope.help,
-		"Which subagents are routed: core (the default agents only) or extended (also other agents, as the README lists).",
+		"Which subagents are routed: core (the narrow set of agents, as the README lists) or extended (also other agents, as the README lists).",
 	);
 });
 

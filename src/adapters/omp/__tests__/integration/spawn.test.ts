@@ -14,7 +14,7 @@ const twoTasks = () =>
 	world.toolCall("c", { tasks: [{ task: "level0 a" }, { task: "level2 b" }] });
 const LINE =
 	"L2 @slow · medium · p=0.90/0.90 · typesafe jev-1.14.0 · 812/9 tok";
-// The spawn-time line for one item, after its batch line.
+// The spawn-time line for one item, after its routing line.
 const skipAt = (n: number, reason: string) =>
 	`model-router task ${n}: skipped, ${reason}`;
 
@@ -114,7 +114,7 @@ test("a call whose spawn never came leaves nothing for a later same-name item", 
 	assert.equal(await world.spawn("Foo"), undefined);
 });
 
-test("an item the router could not score keeps a same-name sibling from taking its model", async () => {
+test("an item the plugin could not score keeps a same-name sibling from taking its model", async () => {
 	install();
 	world.answer = async (sent) =>
 		JSON.stringify(sent.body).includes("bad")

@@ -36,7 +36,7 @@
 			"refused": "provider unchanged: only a local session can change it",
 			"command": {
 				"name": "model-router-provider",
-				"description": "Shows or changes whose model scores subagent calls: typesafe, openai, google, perplexity.",
+				"description": "Shows or changes whose model scores subagent tasks: typesafe, openai, google, perplexity.",
 				"argsHint": "<typesafe|openai|google|perplexity>"
 			}
 		},
@@ -214,7 +214,7 @@
 		"toolName": "model_router_config",
 		"toolset": "model_router",
 		"toolLabel": "Model Router settings",
-		"toolDescription": "Reads the router's settings. It returns the provider, the gateway, the three models, and whether each key the settings allow is set. It changes nothing and never returns a key.",
+		"toolDescription": "Reads the plugin's settings. It returns the provider, the gateway, the three models, and whether each key the settings allow is set. It changes nothing and never returns a key.",
 		"localPlatforms": ["local", "cli", "tui", "desktop"],
 		"keyLines": {
 			"typesafe": {

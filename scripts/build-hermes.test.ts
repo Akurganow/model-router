@@ -221,7 +221,7 @@ test("the settings table lists provider then gateway, each with its texts", () =
 			command: {
 				name: "model-router-provider",
 				description:
-					"Shows or changes whose model scores subagent calls: typesafe, openai, google, perplexity.",
+					"Shows or changes whose model scores subagent tasks: typesafe, openai, google, perplexity.",
 				argsHint: "<typesafe|openai|google|perplexity>",
 			},
 		},

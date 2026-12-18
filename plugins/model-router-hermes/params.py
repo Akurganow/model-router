@@ -20,7 +20,7 @@ def description(task):
 
 
 def caller_effort(task, constants):
-    """The effort the delegating model set, when the ladder gives it; else None."""
+    """The effort the delegating model set, when the effort ladder gives it; else None."""
     value = _value(task, "reasoning_effort")
     return value if isinstance(value, str) and value in constants["efforts"] else None
 

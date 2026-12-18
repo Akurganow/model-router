@@ -29,7 +29,7 @@ const NODE_NOT_FOUND = "node not found";
 const GRACE_MS = 1000;
 
 // What the Hermes shim reads from constants.json. The builder turns each reason
-// into a finished skip line, so Python never builds the line format.
+// into a finished skipped line, so Python never builds the line format.
 export const HERMES_TEXTS = {
 	graceMs: GRACE_MS,
 	// The reasons Python gives for a task before Node runs, or when Node cannot answer.

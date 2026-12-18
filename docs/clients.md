@@ -1,18 +1,18 @@
 # How each client loads a package
 
-This page says what each client reads from a package in this repository and from a project folder.
-A fact says what the client does, in the present tense, and tells nothing of what a run did.
+This page says what each harness reads from a package in this repository and from a project folder.
+A fact says what the harness does, in the present tense, and tells nothing of what a run did.
 A condition of a fact stays in it: a setting that must be on, a scope, an isolation mode, or a platform where the behaviour differs.
 A version stays only when it is the subject of the fact or when code or CI depends on it.
 A fact is as strong as its evidence, and the evidence says which: documented, read in the source, or seen in a run.
-A heading with evidence holds one line before its first fact, `Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-<client>#<heading>)`, which links the section of the same name on the client's evidence page.
+A heading with evidence holds one line before its first fact, `Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-<harness>#<heading>)`, which links the section of the same name on the harness's evidence page.
 The heading is the address, so a heading renamed or added here is renamed or added on the wiki too.
 [Adding evidence](https://github.com/Akurganow/model-router/wiki#adding-evidence) on the wiki gives the rest of the rules.
 The records of this project's own runs are on the [wiki](https://github.com/Akurganow/model-router/wiki).
 Install commands are in the [root README](../README.md#install), and each plugin README holds the install-time notes of its harness.
 The reasons built on these facts are in [About this repository's design](design.md).
 
-Four clients are covered: Claude Code, Oh My Pi (omp), OpenClaw and Hermes Agent.
+Four harnesses are covered: Claude Code, Oh My Pi (omp), OpenClaw and Hermes Agent.
 
 ## Claude Code
 
@@ -365,7 +365,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-omp#omp
   The match is case-sensitive.
   Any other suffix, such as `:free` or `:8b`, stays part of the model id.
   The role and pattern paths pass `MAX_THINKING_SUFFIX_OPTIONS`, so `:max` and `:auto` parse there.
-- The ladder's four efforts, `low`, `medium`, `high` and `xhigh`, are omp `Effort` values with the same strings.
+- The effort ladder's four efforts, `low`, `medium`, `high` and `xhigh`, are omp `Effort` values with the same strings.
 - The executor ranks the item's `effort` first, then an explicit `:level` on the resolved pattern, then the agent's own level, then a level derived from the pattern.
 - omp passes the item's `effort` on only while `task.enableEffort` is on, and that setting defaults to off.
   The plugin therefore counts an item's `effort` as the caller's only while the setting reads `true`.
@@ -812,19 +812,19 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Hermes#
   Hermes's own default backend returns the `delegation` section without `service_tier`.
 - A route that `route_task` returns resolves through the credential resolver of the `delegation` section. A `provider` runs `resolve_runtime_provider`; an empty route inherits the parent's route.
   `request_overrides` apply on every branch.
-- A child's effort is the route's effort, else `delegation.reasoning_effort`, else the parent's level.
-  A backend's `reasoning_effort` outside the known levels refuses the task, except a value equal to `delegation.reasoning_effort`.
+- A child's effort is the route's effort, else `delegation.reasoning_effort`, else the parent's effort.
+  A backend's `reasoning_effort` outside the known efforts refuses the task, except a value equal to `delegation.reasoning_effort`.
 - A child pinned by provider, endpoint or model gets no fallback providers unless `delegation.fallback_providers` declares them.
 - A raise from `route_task` refuses that task: Hermes logs `delegation provider <name>.route_task() raised` and reports `Task <i>: delegation backend '<name>' failed: <error>`.
   A return of `None` or of a non-mapping refuses it too. A refusal is per task, and the call is a tool error only when every task is refused.
   A `{}` return is not a refusal: the child inherits the parent's route.
 - Hermes routes the tasks of a call in one loop, in index order, in the thread that runs the call. It builds the children after the loop ends.
   `delegate_task` is exempt from the generic sequential tool deadline, so Hermes puts no timeout around `route_task`.
-- The main agent's turn is not routed through the provider. Only `delegate_task` tasks are, and internal callers that pass their own credentials bypass the backend.
+- The main session's turn is not routed through the provider. Only `delegate_task` tasks are, and internal callers that pass their own credentials bypass the backend.
 - `label` is short text shown with the child's progress and result. Every result entry of a task routed by a non-default backend carries `route`, with the backend and what the child runs on, and `label` when the route sets one.
 - A delegated task takes the routed model and effort, each task of a call its own, in process and under `plugins.isolation: host`.
   The child session runs with the route's `model` and with `reasoning_config = {enabled: true, effort: <the route's effort>}`.
-- Hermes maps a requested effort that a wire does not support to the nearest weaker supported level, and to the weakest level when none is weaker.
+- Hermes maps a requested effort that a wire does not support to the nearest weaker supported effort, and to the weakest effort when none is weaker.
 
 ### Hermes task parameters
 

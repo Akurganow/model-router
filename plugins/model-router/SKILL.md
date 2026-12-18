@@ -9,16 +9,16 @@ description: >
 
 # model-router
 
-A mod in this folder hooks the Agent tool call. For each call it routes, it
-asks the decision model of the `provider` option, on the provider's own API
-or through OpenRouter as the `gateway` option allows, how much
+The plugin in this folder hooks the Agent tool call. For each call it routes, it
+asks the scoring model of the `provider` setting, on the provider's own API
+or through OpenRouter as the `gateway` setting allows, how much
 judgment and work the task needs. It then sets the subagent's model and
 effort. The model is `haiku` for lookup or transcription,
-`sonnet` for bounded judgment and `opus` for open judgment. One dim line per
+`sonnet` for bounded judgment and `opus` for open judgment. One dim routing line per
 routed call appears in the transcript. To turn routing off, disable the
 plugin in `/plugin`.
 
-The `scope` option decides which Agent calls the mod routes. A call that sets
+The `scope` setting decides which Agent calls the plugin routes. A call that sets
 a `model`, is a fork or has a `name` always passes through.
 
 Under `core`, the default, the mod routes `general-purpose`, `claude`,
@@ -38,14 +38,14 @@ Escalate when a subagent reports BLOCKED, fails the check its brief names,
 or two fix rounds in a row make no progress.
 
 - If the report shows skipped steps (a file not read, tests not run),
-  re-dispatch on the same tier at higher effort.
-- Otherwise re-dispatch one tier up with a new brief that states what
+  re-dispatch in the same slot at higher effort.
+- Otherwise re-dispatch one slot up with a new brief that states what
   failed.
-- Level 0 goes one tier up on its first failure, skipped steps included.
+- Level 0 goes one slot up on its first failure, skipped steps included.
 - Above opus, re-dispatch opus at `high`, then at `xhigh`. Use fable only
   when the user opted in. Otherwise stop and report.
 
 An escalated re-dispatch passes `model` and `effort` explicitly in the Agent
-call. A call that names a model is not routed. A call that names only an effort
+call. A call that names a model passes through. A call that names only an effort
 gets a model and keeps its effort. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and
 `CLAUDE_CODE_EFFORT_LEVEL` outrank the plugin.

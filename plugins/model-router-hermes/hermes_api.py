@@ -1,7 +1,7 @@
 """The Hermes functions the shim calls, behind one injectable record.
 
 Each live function imports its Hermes module on first call, so the plugin loads
-on a Hermes core that lacks one; a missing module is an ImportError at the call."""
+on a Hermes that lacks one; a missing module is an ImportError at the call."""
 
 from dataclasses import dataclass
 from typing import Callable, Optional

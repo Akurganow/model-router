@@ -1,6 +1,6 @@
 # How the plugins use the providers
 
-This page holds what the four plugins do the same way when they ask a decision model to score a task.
+This page holds what the four plugins do the same way when they ask a scoring model about a task.
 Each plugin's privacy policy and README keep what is specific to the plugin, and link here for the rest.
 The word task stands for one routed unit of work.
 It is an Agent tool call in Claude Code, a batch item in Oh My Pi, a `sessions_spawn` call in OpenClaw and a `delegate_task` task in Hermes Agent.
@@ -19,9 +19,9 @@ It takes the values below, and `typesafe` is the default:
 | `provider` | The model that scores |
 | :-- | :-- |
 | `typesafe`, the default | Jev from TypeSafe, the model the plugin's questions are fitted to |
-| `openai` | OpenAI's decision model; costs more than Jev and its answers are not fitted |
-| `google` | Google's decision model; costs more than Jev and its answers are not fitted; on a free-tier key Google may use the text |
-| `perplexity` | Perplexity's decision model; costs less than Jev, and nothing through OpenRouter's `:free` variant; its answers are not fitted |
+| `openai` | OpenAI's model; costs more than Jev and its answers are not fitted |
+| `google` | Google's model; costs more than Jev and its answers are not fitted; on a free-tier key Google may use the text |
+| `perplexity` | Perplexity's model; costs less than Jev, and nothing through OpenRouter's `:free` variant; its answers are not fitted |
 
 The `gateway` setting says how OpenRouter is used to reach the provider:
 
@@ -43,7 +43,7 @@ A 2xx reply whose body cannot be read is a `network error`.
 A bad key gets HTTP 401 from OpenAI and OpenRouter, and HTTP 400 from Google's own API.
 400 is no fallback status, so under `auto` a bad Google key skips the task with `HTTP 400`.
 
-Under `perplexity`, the OpenRouter path asks the `:free` variant of the decision model by default.
+Under `perplexity`, the OpenRouter path asks the `:free` variant of the scoring model by default.
 OpenRouter rate limits every `:free` variant.
 A 429 from that limit counts as a failure, so under `auto` or `openrouter-first` the task reaches the second path.
 [OpenRouter's limits page](https://openrouter.ai/docs/api-reference/limits) holds the figures.
@@ -60,15 +60,15 @@ The `models` setting has no list.
 While a setting is not valid, the plugin routes no task.
 Each task runs as it would without the plugin.
 The plugin reads no key and sends no request.
-The skip line gives the reason `<setting> not valid: run setup`, for example `provider not valid: run setup`.
+The skipped line gives the reason `<setting> not valid: run setup`, for example `provider not valid: run setup`.
 Where more than one setting is not valid, the reason names the first of `provider`, `gateway`, `scope` and `models`.
 In Oh My Pi two gates stand before this check, as [Gate reasons](../plugins/model-router-omp/README.md#gate-reasons) lists.
 In Hermes Agent a task with no level meets the `models` check in its Node step, after [the gates in Hermes Agent](../plugins/model-router-hermes/README.md#the-gates). By then the plugin has read its keys.
 
-The skip line shows for these tasks:
+The skipped line shows for these tasks:
 
-- In Oh My Pi, the calls the stored `scope` covers.
-  When `scope` itself is not valid, they are the calls of the default scope.
+- In Oh My Pi, the tasks the stored `scope` covers.
+  When `scope` itself is not valid, they are the tasks of the default scope.
 - In OpenClaw, every spawn that does not pass through unchanged.
 - In Hermes Agent, every task.
 
@@ -77,7 +77,7 @@ So in Claude Code the plugin routes by the default, and no setup line shows.
 `models` is a free string with no list, so Claude Code hands it on as stored and the setup line shows.
 [A stored value outside an option's list](../plugins/model-router/README.md#a-stored-value-outside-an-options-list) says what that changes after an update.
 
-Code migrates stored settings through [the ladder](#the-migration-ladder).
+Code migrates stored settings through [the migration ladder](#the-migration-ladder).
 A value that no step can read still skips with the setup line.
 To set a valid value, run the `model-router-setup` skill of your plugin, or give the setting's command a value.
 
@@ -126,7 +126,7 @@ A value is not valid for any of these:
 - a text that is neither form.
 
 While `models` is not valid, the plugin routes no task.
-The skip line reads `models not valid: run setup`, unless an earlier gate skips the task first, as [the Hermes Agent order](#a-setting-that-is-not-valid) says.
+The skipped line reads `models not valid: run setup`, unless an earlier gate skips the task first, as [the Hermes Agent order](#a-setting-that-is-not-valid) says.
 The config tool names the failing entry.
 A slash is never valid, so `models` never sends the task text to a company other than the one `provider` names.
 
@@ -351,19 +351,19 @@ The flag rule also masks `--sort-key name` and `--bypass on`.
 The `-p` rule also masks `mkdir -p dir` and `ssh -p 22`.
 The `-u` and `password` rules also mask `-u 1000:1000` and `password was reset`.
 Where one such name or flag follows another, as in `--askpass --password s3cret`, the mask goes to the last value.
-The agent's description and the call's one-line description pass through the same masking.
+The agent's description and the task's one-line description pass through the same masking.
 A text over 12,000 characters keeps its start and its end.
 
 ## The brief text
 
-Each plugin gives the main agent one fixed text on how to write a subagent brief:
+Each plugin gives the agent of the main session its brief text, one fixed text on how to write a subagent brief:
 
 ```text
 When model-router routes a subagent, it picks the model from this brief. Say what is already decided. If nothing is left to decide, say that nothing is; otherwise name what you leave to the subagent.
 ```
 
-The scoring model reads from the brief how much is left to decide, and that picks the tier.
-The text asks the main agent to say it.
+The scoring model reads from the brief how much is left to decide, and that picks the tier level.
+The text asks that agent to say it.
 This wording was measured on the Jev judge before the release, and [the record of the scoring-host runs](https://github.com/Akurganow/model-router/wiki/Runs-scoring-hosts) holds that measurement.
 The text is the same in every harness, and only its place differs:
 
@@ -429,10 +429,10 @@ Each company's own page sets what it does with the text:
 
 ## Descriptions and private names
 
-An agent's description and a call's one-line description can hold private names, such as a client, a product or a team.
+An agent's description and a task's one-line description can hold private names, such as a client, a product or a team.
 The plugin masks token-shaped strings only, so a private name in a description leaves your machine.
 
-## The option commands
+## The setting commands
 
 Each of `provider`, `gateway` and `scope` has a command, and each plugin README names it.
 `models` has no command: its plugin README says how the harness writes it.
@@ -445,7 +445,7 @@ A refused or failed write prints `<setting> unchanged: <reason>` and leaves the 
 OpenClaw and Hermes Agent add the setting's current line after a refusal.
 In Claude Code, a command typed at your own prompt always writes, and only the dialog of the config tool answers `already`.
 A Claude Code command from any other origin prints the setting's line and writes nothing.
-In Oh My Pi, a command writes your global setting, and a project value can change the reply, as [Change the options](../plugins/model-router-omp/README.md#change-the-options) says.
+In Oh My Pi, a command writes your global setting, and a project value can change the reply, as [Change the settings](../plugins/model-router-omp/README.md#change-the-settings) says.
 
 ## Your choices
 

@@ -100,7 +100,7 @@ jobs:
         run: npm test
 
   # A user installs the committed files, so this job runs no build. It proves
-  # that each client accepts the manifests and catalogues as they are checked in.
+  # that each harness accepts the manifests and catalogues as they are checked in.
   # It runs once per omp pin: the minimum omp the README names, and the latest
   # omp release.
   install:

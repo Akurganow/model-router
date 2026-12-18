@@ -111,7 +111,7 @@ function routable(spawn: AgentSpawn, scope: Scope): boolean {
 }
 
 /**
- * Only Claude Code's own default agents send the fixed role text. An agent a user defines under the same name sends its own description.
+ * Only Claude Code's own built-in agents send the fixed role text. An agent a user defines under the same name sends its own description.
  */
 function roleFor(agent: string): string {
 	const offer = offered.get(agent);

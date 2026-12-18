@@ -14,7 +14,7 @@ test("the calibrated data is three work texts", () => {
 	assert.equal(WORK_TEXTS.length, 3);
 });
 
-test("the work index stays at the middle unless an end is clearly more likely", () => {
+test("the work level stays at the middle unless an end is clearly more likely", () => {
 	const cases: [Probabilities, Level][] = [
 		[{ "0": 0.4, "1": 0.35, "2": 0.25 }, 1],
 		[{ "0": 0.7, "1": 0.25, "2": 0.05 }, 0],

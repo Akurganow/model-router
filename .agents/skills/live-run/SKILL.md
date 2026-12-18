@@ -15,20 +15,20 @@ The bans of [Live runs](../../../AGENTS.md#live-runs) in `AGENTS.md` hold at eve
 2. List the headings of `docs/clients.md` with `grep -n '^#' docs/clients.md`.
 3. Read only the sections whose headings match.
 4. Clone the wiki outside the repository: `wiki="$(mktemp -d)/wiki" && git clone https://github.com/Akurganow/model-router.wiki.git "$wiki"`.
-5. Search the client's page in that clone as "Before a run" in its `Home.md` says.
-6. Stop when a test, a section or an entry records the fact on the client version in use, and say where.
+5. Search the harness's page in that clone as "Before a run" in its `Home.md` says.
+6. Stop when a test, a section or a run record holds the fact on the harness version in use, and say where.
 7. When the maintainer asked for the run and the fact is recorded, ask whether to run it anyway.
 
 ## Plan the cost
 
 8. Plan one case.
 9. Pick the model: `haiku` in Claude Code, the omp case's model in `evals/cases.json`.
-10. For OpenClaw and Hermes, pick the models of that client's latest recorded run, unless the maintainer names others.
+10. For OpenClaw and Hermes, pick the models of that harness's latest recorded run, unless the maintainer names others.
 11. Cap the turns, for example with `--max-turns` in Claude Code.
 12. Run a harness that has no turn cap under a time limit.
 13. For Hermes under a fresh home, plan 20 minutes for the first command, because it builds the home's dependency environment, as [Hermes project skills and home](../../../docs/clients.md#hermes-project-skills-and-home) says.
-14. For Claude Code and omp, when the question is whether the first spawn routes after a change to `src/`, a plugin folder or a pinned client version, plan the evals workflow instead of a local run.
-15. Plan it for the clients the change touches: `gh workflow run evals.yml --ref <branch> -f harnesses=omp`.
+14. For Claude Code and omp, when the question is whether the first spawn routes after a change to `src/`, a plugin folder or a pinned harness version, plan the evals workflow instead of a local run.
+15. Plan it for the harnesses the change touches: `gh workflow run evals.yml --ref <branch> -f harnesses=omp`.
 16. Add `-f omp=minimum` to test the minimum omp pin.
 17. For any other question, plan a local run.
 
@@ -36,7 +36,7 @@ The bans of [Live runs](../../../AGENTS.md#live-runs) in `AGENTS.md` hold at eve
 
 No live run starts without the maintainer's word, paid or free, the evals workflow included.
 A request that already names the harness and its version, the model, the cap and the question is that word.
-The word covers the run and its entry on the wiki.
+The word covers the run and its run record on the wiki.
 For a Claude Code model turn, the word also names the real configuration folder, as the Claude Code recipe below says.
 [Paid runs](../../../CONTRIBUTING.md#paid-runs) says what needs no clearance.
 
@@ -48,7 +48,7 @@ For a Claude Code model turn, the word also names the real configuration folder,
 Install or update no harness.
 Never restore a settings file whole; when a run changed one by mistake, revert only the entries it set, after checking each.
 
-20. Use the installed harness, and note its version for the entry.
+20. Use the installed harness, and note its version for the run record.
 21. Ask the maintainer when the harness is absent or the question needs another version.
 22. Point the harness at a copy of its configuration folder or a fresh home, as its recipe below says.
 23. Stop at a login prompt, and hand the login to the maintainer.
@@ -58,7 +58,7 @@ Never restore a settings file whole; when a run changed one by mistake, revert o
 
 Never print or log a key, and never put one into a brief, a commit or a wiki entry.
 
-25. Take each key from the environment by the variable name its plugin README gives: [Claude Code](../../../plugins/model-router/README.md#what-this-mod-can-reach), [omp](../../../plugins/model-router-omp/README.md#keys), [OpenClaw](../../../plugins/model-router-openclaw/README.md#keys), [Hermes](../../../plugins/model-router-hermes/README.md#keys).
+25. Take each key from the environment by the variable name its plugin README gives: [Claude Code](../../../plugins/model-router/README.md#what-this-plugin-can-reach), [omp](../../../plugins/model-router-omp/README.md#keys), [OpenClaw](../../../plugins/model-router-openclaw/README.md#keys), [Hermes](../../../plugins/model-router-hermes/README.md#keys).
 26. Take the harness's own provider key from the environment the same way.
 27. Write a key only where the harness reads it, inside the isolated copy.
 28. Delete the copy after the run.
@@ -76,8 +76,8 @@ Run the harness yourself: in print mode where that shows the fact, and in an int
   A model turn under a copy ends in a sign-in error, as the same section says.
 - Isolate a check with a model turn: keep the real configuration folder, and add `--setting-sources project --strict-mcp-config`.
   With these flags the run reads no user settings and no MCP server of the user, and it is signed in, as the same section says.
-  The plugin's stored options stay out with the user settings, so each option takes its default, as [Manifest](../../../docs/clients.md#manifest) says.
-  A check of an option other than its default is outside this form: ask the maintainer.
+  The plugin's stored settings stay out with the user settings, so each setting takes its default, as [Manifest](../../../docs/clients.md#manifest) says.
+  A check of a setting other than its default is outside this form: ask the maintainer.
   Start `claude` from an empty folder, so that no project settings load, and give `--plugin-dir` an absolute path.
   Ask the maintainer's word for this form, and say that the run reads the real folder and writes its session history there.
   Change no file in that folder.
@@ -93,7 +93,7 @@ Run the harness yourself: in print mode where that shows the fact, and in an int
 - Isolate: `PI_CONFIG_DIR=<folder relative to home>` and `PI_CODING_AGENT_DIR=<copy>/agent`, as [omp project skills and folders](../../../docs/clients.md#omp-project-skills-and-folders) says.
   Add `PI_NATIVES_DIR=<absolute path in scratch>` when the real configuration folder must stay untouched, because a start can touch its `natives/<version>` entry, as the same section says.
 - Run: `omp -p --model <provider/model-id> "<prompt>"`, as the [omp tool_call cost and timeout](https://github.com/Akurganow/model-router/wiki/Evidence-omp#omp-tool_call-cost-and-timeout) run ran it, with the planned model, because [omp project skills and folders](../../../docs/clients.md#omp-project-skills-and-folders) puts an explicit model before the saved default.
-- Read the line: with no UI, omp prints it to standard error, as [The batch line](../../../plugins/model-router-omp/README.md#the-batch-line) says.
+- Read the line: with no UI, omp prints it to standard error, as [The routing line](../../../plugins/model-router-omp/README.md#the-routing-line) says.
 
 ### OpenClaw
 
@@ -103,7 +103,7 @@ Run the harness yourself: in print mode where that shows the fact, and in an int
   For a run with no channel and no model, set `OPENCLAW_DISABLE_BONJOUR=1`, `OPENCLAW_NO_RESPAWN=1`, `OPENCLAW_SKIP_CHANNELS=1`, `OPENCLAW_SKIP_CRON=1` and `OPENCLAW_NO_AUTO_UPDATE=1`; [OpenClaw runtime, logs and environment](../../../docs/clients.md#openclaw-runtime-logs-and-environment) says what each switches off.
   Start that run's Gateway with `--bind loopback --auth token` and the token in `OPENCLAW_GATEWAY_TOKEN`, as [OpenClaw project skills and the Gateway](../../../docs/clients.md#openclaw-project-skills-and-the-gateway) says.
 - Run: start the Gateway with `openclaw gateway run`, with `gateway.tools.allow` naming `sessions_spawn`, then send `POST /tools/invoke` with `tool` `sessions_spawn` and its `args`, as [OpenClaw project skills and the Gateway](../../../docs/clients.md#openclaw-project-skills-and-the-gateway) says and the [OpenClaw hook and spawn](https://github.com/Akurganow/model-router/wiki/Evidence-OpenClaw#openclaw-hook-and-spawn) runs ran it.
-- Read the line: `openclaw logs --follow --plain`, as [The log line](../../../plugins/model-router-openclaw/README.md#the-log-line) says.
+- Read the line: `openclaw logs --follow --plain`, as [The routing line](../../../plugins/model-router-openclaw/README.md#the-routing-line) says.
 - After the run: send `SIGINT` or `SIGTERM` to the Gateway process this run started, and wait for it to exit before you delete the copy, as [OpenClaw project skills and the Gateway](../../../docs/clients.md#openclaw-project-skills-and-the-gateway) says.
   Stop no Gateway the run did not start.
 
@@ -136,12 +136,12 @@ These steps add to the recipe of the script's harness.
 
 ## Record the run
 
-36. Write the entry in the wiki clone from the template under "Adding an entry" in its `Home.md`.
+36. Write the run record in the wiki clone from the template under "Adding an entry" in its `Home.md`.
 37. Give a run of the evals workflow the kind `evals`, and link no run.
-38. Put the entry at the top of the client's page.
-39. Check the entry against "What an entry never holds" in `Home.md`.
+38. Put the run record at the top of the harness's page.
+39. Check the run record against "What an entry never holds" in `Home.md`.
 40. Add a harness fact the run shows to `docs/clients.md` as one plain sentence, by the rules of [Adding evidence](https://github.com/Akurganow/model-router/wiki#adding-evidence).
-41. Put its evidence on the client's evidence page in the wiki clone, as "Adding evidence" in its `Home.md` says.
+41. Put its evidence on the harness's evidence page in the wiki clone, as "Adding evidence" in its `Home.md` says.
 42. Set the clone's author to the one its history holds, because the wiki is public and the commit must not carry the machine's identity:
 
     ```sh
@@ -149,5 +149,5 @@ These steps add to the recipe of the script's harness.
     git -C "$wiki" config user.email "$(git -C "$wiki" log -1 --format=%ae)"
     ```
 
-43. Make one commit with the entry and the evidence, and push once.
-44. Without push rights, put the text of the entry and the evidence into your report.
+43. Make one commit with the run record and the evidence, and push once.
+44. Without push rights, put the text of the run record and the evidence into your report.

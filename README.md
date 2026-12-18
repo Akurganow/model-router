@@ -12,9 +12,9 @@ work to a large one, each with a fitting effort. In Oh My Pi, OpenClaw and
 Hermes Agent, work with no model set keeps the harness's own model. There is a
 plugin for Claude Code, Oh My Pi, OpenClaw and Hermes Agent.
 
-For each task it scores, the plugin asks a decision model how much judgment
+For each task it scores, the plugin asks a scoring model how much judgment
 the task needs and how much work it takes. The answers pick the
-model and the effort. The decision model is [Jev](https://docs.typesafe.ai) from
+model and the effort. The scoring model is [Jev](https://docs.typesafe.ai) from
 TypeSafe by default, or OpenAI's, Google's or Perplexity's, on the provider's
 own API or through OpenRouter. The plugin routes subagents only. It never
 changes the model of your main session.
@@ -112,8 +112,8 @@ After an update, a line that ends in `not valid: run setup` means a stored setti
 
 ## How it works
 
-The plugin scores a task before its subagent starts. The decision model reads
-the task and a short text about the agent, and answers these questions:
+The plugin scores a task before its subagent starts. The scoring model reads
+the task and its role text, a short text about the agent, and answers these questions:
 
 - How much judgment the task needs. The answer is level 0 (lookup or
   transcription), 1 (bounded judgment) or 2 (open judgment). The level picks
@@ -121,11 +121,11 @@ the task and a short text about the agent, and answers these questions:
   can raise the level, as
   [the judgment and visible questions](plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions)
   explain.
-- How much work the task takes. The answer picks the effort from a fixed
-  ladder. [model-choice.md](plugins/model-router/docs/model-choice.md) says why
-  the levels and the ladder are what they are.
+- How much work the task takes. The answer picks the effort from the fixed
+  effort ladder. [model-choice.md](plugins/model-router/docs/model-choice.md) says why
+  the levels and the effort ladder are what they are.
 
-The `provider` setting names the decision model, and `typesafe`, which is Jev,
+The `provider` setting names the scoring model, and `typesafe`, which is Jev,
 is the default. Each guide lists the subagents its plugin routes and the models
 and efforts of yours that it keeps. The plugin
 [fails open](docs/providers.md#fails-open): a task it cannot score runs as it
@@ -181,8 +181,8 @@ of each path. Each privacy policy says what its plugin sends:
 | Hermes Agent: set up, models, routing, the Node step, update and skip reasons | [plugins/model-router-hermes/README.md](plugins/model-router-hermes/README.md) |
 | What one plugin sends, stores and reads | The `PRIVACY.md` beside that plugin's guide |
 | Why the model levels and the effort ladder are what they are | [plugins/model-router/docs/model-choice.md](plugins/model-router/docs/model-choice.md) |
-| What each client reads from a package | [docs/clients.md](docs/clients.md) |
-| The evidence of each client fact | [The wiki's evidence pages](https://github.com/Akurganow/model-router/wiki#evidence-pages) |
+| What each harness reads from a package | [docs/clients.md](docs/clients.md) |
+| The evidence of each harness fact | [The wiki's evidence pages](https://github.com/Akurganow/model-router/wiki#evidence-pages) |
 
 ## Contributing
 
@@ -202,5 +202,5 @@ MIT, as [LICENSE](LICENSE) states.
 
 ## To do
 
-- Score with more decision models.
+- Score with more models.
   Candidates not supported yet: Liquid D1, Microsoft Decision 1.1 and Nace.AI Drex.

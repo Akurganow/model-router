@@ -118,7 +118,7 @@ every commit as a [conventional commit](#commits).
   - `decision/`: `scoreWork`, the entry every adapter calls, which reads the
     tier and work levels; the effort ladder; the slots; `outcomeOf`, which
     gives the slot, its model, the effort to set and the routing line of a
-    scored call.
+    scored task.
   - `options/`: the settings and the scope, with their report and dialog
     texts. `models.ts` reads the `models` setting, and `migrate.ts` holds the
     [migration ladder](docs/providers.md#the-migration-ladder).
@@ -165,11 +165,11 @@ every commit as a [conventional commit](#commits).
   a manifest differ.
 - `scripts/scan-owner-setup.ts` scans for owner-setup facts. See
   [Continuous integration](#continuous-integration).
-- `docs/clients.md` states how each client loads a package, and the wiki's evidence pages hold the evidence.
+- `docs/clients.md` states how each harness loads a package, and the wiki's evidence pages hold the evidence.
   `docs/design.md` gives the reasons for the generated copies, the single
   version and the CI checks.
   `docs/providers.md` holds what the four plugins do the same way when they ask the scoring model.
-- `evals/` and `scripts/evals.ts` run real clients against the plugins.
+- `evals/` and `scripts/evals.ts` run real harnesses against the plugins.
 - `.agents/skills/` holds the project skills of the agents that work in this
   repository, and `.claude/skills` is a symbolic link to it. `.agents/rules/`
   holds their rule files, and `.claude/rules` is a symbolic link to it.
@@ -219,7 +219,7 @@ npm run check
   Node program `plugins/model-router-hermes/route.mjs`. Build before you
   validate or test.
 - `claude plugin validate --strict plugins/model-router` lists the hooks and
-  engine calls of the mod. `--strict` fails on warnings too.
+  engine calls of the plugin. `--strict` fails on warnings too.
 - `node scripts/check-surface.ts` compares that list with
   `tools/surface.json`.
 - `claude plugin test plugins/model-router` runs the tests in
@@ -268,7 +268,7 @@ use, so they need nothing else.
 `npm run check:plugin-types` runs `tsc -p .`, which type-checks the plugin
 tests. The hooks and tests check against the declarations that Claude Code
 writes into `plugins/model-router/.claude-plugin/types/` when it loads the
-mod. The root `tsconfig.json` extends the tsconfig written there.
+plugin. The root `tsconfig.json` extends the tsconfig written there.
 
 1. Run `claude --plugin-dir plugins/model-router` once in an interactive session.
 2. Quit the session.
@@ -315,7 +315,7 @@ only. A rule module default-exports a `Rule`. In `scripts/rules/`,
 the shipped pick on the score probabilities without the boost of the yes/no
 answers, so it compares like with like against the other rules, which see only
 those probabilities. It prints agreement, under-routing and over-routing for the
-tier and the work index.
+tier level and the work level.
 
 A label names the smallest model that should get the brief, judged from the
 brief alone. The tier texts do not decide a label: the labels are what tests
@@ -469,7 +469,7 @@ CI runs these checks:
 - the tests
 - `claude plugin validate --strict plugins/model-router`
 - `node scripts/check-surface.ts`, which checks that the hooks and engine
-  calls of the mod match `tools/surface.json`
+  calls of the plugin match `tools/surface.json`
 - `tsc -p src` and `tsc -p scripts`
 - `biome ci`
 - Anthropic's plugin policy scan, with the prompt in `.github/policy/`. It skips

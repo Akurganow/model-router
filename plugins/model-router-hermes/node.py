@@ -37,9 +37,9 @@ class Skip:
 
 @dataclass(frozen=True)
 class Route:
-    """slot names the model slot of the level; the router sets that slot's model when it has one.
+    """slot names the model slot of the level; `Router` sets that slot's model when it has one.
 
-    This module checks only the shape: whether a slot or an effort exists is the router's to say."""
+    This module checks only the shape: whether a slot or an effort exists is `Router`'s to say."""
 
     slot: str
     effort: object

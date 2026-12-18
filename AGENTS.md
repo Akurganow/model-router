@@ -84,7 +84,7 @@ avoid.
 ## What the plugins do and never do
 
 - They route subagents only. They never change the model of the main session.
-- They never override a model or an effort the user set for a call or for
+- They never override a model or an effort the user set for a task or for
   all subagents, with two exceptions that each plugin README lists. Under the
   `extended` scope the routed effort replaces one that an agent's definition
   or config entry sets, and in Claude Code the routed model replaces the
@@ -105,7 +105,7 @@ avoid.
 - The routing code is TypeScript in `src/`: the questions, the pick rule,
   the effort ladder, the slot choice and the routing line. The Python of the
   Hermes plugin reads Hermes's state, runs the gates that need it, and
-  applies the answer, or the model of a level the task sets. Add nothing
+  applies the answer, or the model of the tier level the task sets. Add nothing
   else to it.
 - The effort ladder is one table in the core.
   [model-choice.md](plugins/model-router/docs/model-choice.md) explains it.
@@ -116,8 +116,9 @@ avoid.
 
 ## Four harnesses, one behaviour
 
-- The Claude Code, omp, OpenClaw and Hermes plugins behave the same wherever
-  the harness allows: settings, defaults, wording and setup steps.
+- The Claude Code, omp, OpenClaw and Hermes plugins keep parity: they behave
+  the same wherever the harness allows, in settings, defaults, wording and
+  setup steps.
 - When you plan or make a change to one adapter, look at the other three.
   Change them in the same pull request, or say in its text why one differs.
   A test or a live run of the change covers each harness it touches.

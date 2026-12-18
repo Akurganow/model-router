@@ -46,8 +46,8 @@ Choose that name now, as the present variables are named: no README names one ye
 
 13. Ask the maintainer before the request, with the host, the model and the question, as [Ask first](../live-run/SKILL.md#ask-first) says.
 14. Send the request, and handle the key as [Keep keys secret](../live-run/SKILL.md#keep-keys-secret) says.
-15. Record it as an entry of the kind `hosts`, by [Adding an entry](https://github.com/Akurganow/model-router/wiki#adding-an-entry) on the wiki's Home page.
-16. Put the entry on the scoring hosts page, and push it as [Record the run](../live-run/SKILL.md#record-the-run) says.
+15. Record it as a run record of the kind `hosts`, by [Adding an entry](https://github.com/Akurganow/model-router/wiki#adding-an-entry) on the wiki's Home page.
+16. Put the run record on the scoring hosts page, and push it as [Record the run](../live-run/SKILL.md#record-the-run) says.
 
 The stop below holds with or without a request.
 
@@ -65,7 +65,7 @@ So the provider's name must be the id that omp gives it.
 21. State the omp id, or that omp has none, as one plain sentence under [omp model roles](../../../docs/clients.md#omp-model-roles).
 22. State what OpenClaw's list holds under [OpenClaw runtime, logs and environment](../../../docs/clients.md#openclaw-runtime-logs-and-environment), which says what OpenClaw does with a listed one.
 23. State whether a provider of Hermes's own reads the provider's usual key variable, under [Hermes registration and settings](../../../docs/clients.md#hermes-registration-and-settings).
-24. Put the source of each new sentence on the client's evidence page of the wiki, as [Adding evidence](https://github.com/Akurganow/model-router/wiki#adding-evidence) says.
+24. Put the source of each new sentence on the harness's evidence page of the wiki, as [Adding evidence](https://github.com/Akurganow/model-router/wiki#adding-evidence) says.
 25. Take the omp id as the name, or with no such id the provider's own name in lower case.
 26. Choose the key's setting name, and its variable if not yet chosen, after `KEY_VARIABLES` and `KEY_FIELDS` in `src/core/providers/provider.ts`.
     That name serves Claude Code, OpenClaw and Hermes.
@@ -248,7 +248,7 @@ The next three steps hold only when a provider of Hermes's own reads that variab
 
 ### Claude Code
 
-67. In [What this mod can reach](../../../plugins/model-router/README.md#what-this-mod-can-reach), add the variable and the provider to the rows of `$.env.get` and `$.http.fetch`.
+67. In [What this plugin can reach](../../../plugins/model-router/README.md#what-this-plugin-can-reach), add the variable and the provider to the rows of `$.env.get` and `$.http.fetch`.
 68. Name the key and the provider in the answers on secrets and on usage above the table.
 69. Run `claude plugin validate --strict plugins/model-router`, and compare the variables it prints with the row of `$.env.get`.
 
@@ -256,18 +256,18 @@ The next three steps hold only when a provider of Hermes's own reads that variab
 
 ### Evals
 
-No eval sets `provider` or `gateway` today, so each client asks the default provider, `typesafe`, on its own API.
+No eval sets `provider` or `gateway` today, so each harness asks the default provider, `typesafe`, on its own API.
 Claude Code keeps it under `pluginConfigs` in `settings.json`, as [Manifest](../../../docs/clients.md#manifest) says.
 omp keeps it in its lockfile, as [omp manifest and settings](../../../docs/clients.md#omp-manifest-and-settings) says, and a project never changes it.
-`MODEL_SEGMENT` in `scripts/evals/stream.ts` reads the decision line: it accepts any name of `KEY_HOLDERS` and keeps only the model.
+`MODEL_SEGMENT` in `scripts/evals/stream.ts` reads the routing line: it accepts any name of `KEY_HOLDERS` and keeps only the model.
 So a case passes whichever key holder answered.
 
 The next four steps hold only when the evals score through the new provider.
 
 70. Pass its key in `harnessEnv` in `scripts/evals/scrub.ts`, and require it in `missingKeys` in `scripts/evals/run.ts`.
 71. Name its secret in `.github/workflows/evals.yml`.
-72. In each client's job of that workflow, set `provider` to the new provider in the client's own store after the plugin's install.
-73. Make the eval read the key holder from the decision line, and fail a case that another key holder answered.
+72. In each harness's job of that workflow, set `provider` to the new provider in the harness's own store after the plugin's install.
+73. Make the eval read the key holder from the routing line, and fail a case that another key holder answered.
 
 ### Key shapes
 
@@ -326,7 +326,7 @@ A name that the catalog lacks stays out of `openrouterNames`, and OpenRouter ans
 ## Before the pull request
 
 89. For each file the change touched, name the check or the step of this skill that led you there.
-90. Key by `KeyHolder` or `Provider each place neither led to, or add it to this skill in the same pull request.
+90. Key by `KeyHolder` or `Provider` each place neither led to, or add it to this skill in the same pull request.
 91. Name the commit and the pull request `feat`, as [Commits and pull requests](../../../AGENTS.md#commits-and-pull-requests) says.
 92. Cite the page behind each API fact in the pull request text.
 93. List each harness whose path of the new key no test and no section of `docs/clients.md` proves.

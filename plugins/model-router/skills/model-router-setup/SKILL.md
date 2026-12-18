@@ -9,7 +9,7 @@ description: >
 
 # model-router setup for Claude Code
 
-model-router scores each routed Agent call with the decision model of the chosen provider, on the provider's own API or through OpenRouter. It sets the subagent's model, one of haiku, sonnet or opus, and its effort.
+model-router scores each routed Agent call with the scoring model of the chosen provider, on the provider's own API or through OpenRouter. It sets the subagent's model, one of haiku, sonnet or opus, and its effort.
 
 ## What set up means
 
@@ -80,7 +80,7 @@ When the person wants another scoring model for one provider, follow these steps
 - The tool is `mcp__model-router__config`. It takes two optional inputs, `setting` and `models`.
 - With no input it prints a `provider` line, a `gateway` line, a `scope` line, the `models` lines, and one key line for each path the `gateway` value allows, in order, as in `typesafe key: set` or `openrouter key: unset`.
 - A provider line looks like `provider: typesafe`. A gateway line looks like `gateway: auto (typesafe, then openrouter)`. A scope line looks like `scope: core`.
-- A key counts as set when its plugin option or its environment variable holds a non-blank value.
+- A key counts as set when its setting or its environment variable holds a non-blank value.
 - The tool never returns a key, its length or any part of it.
 - With `setting` set to `provider`, `gateway` or `scope`, the plugin opens its own dialog. The person picks a value, and the plugin writes it. The reply is the new setting line.
 - With `models` set to a string, the plugin writes that text at once, with no dialog.
@@ -96,9 +96,9 @@ When the person wants another scoring model for one provider, follow these steps
 
 - `provider` takes `typesafe` (the default), `openai`, `google` or `perplexity`.
   - `typesafe - Jev from TypeSafe`
-  - `openai - OpenAI's decision model`
-  - `google - Google's decision model`
-  - `perplexity - Perplexity's decision model`
+  - `openai - OpenAI's scoring model`
+  - `google - Google's scoring model`
+  - `perplexity - Perplexity's scoring model`
   - [What each company does with the text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#what-each-company-does-with-the-text) says more.
 - `gateway` takes `direct` (the default), `auto`, `openrouter-first` or `openrouter`.
   - `direct - the provider's own API only`
@@ -109,7 +109,7 @@ When the person wants another scoring model for one provider, follow these steps
   - Only some failures reach the second path: [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) lists them.
 - Claude Code hands the plugin an option's default in place of a stored value outside the option's list. So the tool then prints the default, and no setup line shows.
 - `scope` takes `core` (the default) or `extended`.
-  - `core - the default agents only`
+  - `core - the narrow set of agents, as the README lists`
   - `extended - also other agents, as the README lists`
   - Under `core`, the plugin routes a call to the built-in agents `general-purpose`, `claude`, `Explore` and `Plan`. A call with no `subagent_type` counts as `general-purpose`.
   - Under `extended`, it routes every Agent call that passes no `model` and no `name`, a fork excepted. That includes user, project and plugin agents.
@@ -122,12 +122,12 @@ When the person wants another scoring model for one provider, follow these steps
 
 ### Keys
 
-- Each key is a plugin option or a variable. The option wins when both exist.
-  - The TypeSafe key: the option `api_key` or the variable `TYPESAFE_API_KEY`. Get it at https://console.typesafe.ai/keys.
-  - The OpenAI key: the option `openai_api_key` or the variable `OPENAI_API_KEY`. Get it at https://platform.openai.com/api-keys.
-  - The Google key: the option `google_api_key` or the variable `GEMINI_API_KEY`. Get it at https://aistudio.google.com/docs/api-key. The plugin does not read `GOOGLE_API_KEY`.
-  - The Perplexity key: the option `perplexity_api_key` or the variable `PERPLEXITY_API_KEY`. Get it at https://console.perplexity.ai.
-  - The OpenRouter key: the option `openrouter_api_key` or the variable `OPENROUTER_API_KEY`. Get it at https://openrouter.ai.
+- Each key is a setting or a variable. The setting wins when both exist.
+  - The TypeSafe key: the setting `api_key` or the variable `TYPESAFE_API_KEY`. Get it at https://console.typesafe.ai/keys.
+  - The OpenAI key: the setting `openai_api_key` or the variable `OPENAI_API_KEY`. Get it at https://platform.openai.com/api-keys.
+  - The Google key: the setting `google_api_key` or the variable `GEMINI_API_KEY`. Get it at https://aistudio.google.com/docs/api-key. The plugin does not read `GOOGLE_API_KEY`.
+  - The Perplexity key: the setting `perplexity_api_key` or the variable `PERPLEXITY_API_KEY`. Get it at https://console.perplexity.ai.
+  - The OpenRouter key: the setting `openrouter_api_key` or the variable `OPENROUTER_API_KEY`. Get it at https://openrouter.ai.
 - The key of the chosen provider serves the direct path, and the OpenRouter key serves the gateway path.
 - The plugin reads a key only for a holder the `provider` and `gateway` values allow. Each key goes only to the company that issued it.
 - The desktop app cannot set a plugin's key yet, and a saved key can read back as empty after a restart. The workaround is the variable in the `env` block of the user settings file, `~/.claude/settings.json`.
@@ -149,7 +149,7 @@ More than one can hold. Report every one that holds.
 - The person's organization `availableModels` list can replace the pick with another model.
 - The call passes `effort`. The plugin keeps it, and the line shows `caller effort`.
 - `models` is not valid. A call the scope routes skips with `models not valid: run setup`.
-- A routed call skips and logs `skipped, <reason>`. The reasons are below.
+- A call the scope routes skips and logs `skipped, <reason>`. The reasons are below.
 
 ### The routed line
 
@@ -195,7 +195,7 @@ Earlier versions took `auto`, `openrouter-first` and `openrouter` as values of `
 - A good result is a line that names a level, a model and an effort.
 - No line means a reason above holds. A `skipped` line names the reason.
 
-For the person: the plugin README at plugins/model-router/README.md has the same options, routing rules and troubleshooting.
+For the person: the plugin README at plugins/model-router/README.md has the same settings, routing rules and troubleshooting.
 
 ## Limits
 

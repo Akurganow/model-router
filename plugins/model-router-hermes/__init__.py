@@ -3,7 +3,7 @@
 import logging
 from functools import partial
 
-# What Python names when the core has no delegation provider support.
+# What Python names when Hermes's own code has no delegation provider support.
 OLD_CORE_MODULES = ("agent", "agent.delegation_provider")
 
 

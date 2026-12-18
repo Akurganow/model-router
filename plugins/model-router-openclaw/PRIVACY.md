@@ -6,10 +6,10 @@ what the plugin sends, where it goes, and what the plugin keeps. Effective
 
 ## Where requests go
 
-Each `sessions_spawn` call the plugin routes goes to a decision model for
+Each `sessions_spawn` call the plugin routes goes to a scoring model for
 scoring. Under the default `core` scope, only [the spawn of the requesting
 agent itself](README.md#the-spawn-of-the-requesting-agent-itself) routes, and
-[the extended scope](#the-extended-scope) adds the other configured agents. The
+[the `extended` scope](#the-extended-scope) adds the other configured agents. The
 model answers on one or two paths:
 
 - the direct path: the provider's own API, with the provider's key
@@ -64,7 +64,7 @@ JSON body holds:
 - the spawn's `task` text, prepared as
   [The task text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-task-text)
   says
-- the agent's role:
+- the role text:
   - [the spawn of the requesting agent itself](README.md#the-spawn-of-the-requesting-agent-itself)
     sends that agent's `description` from OpenClaw's configuration when one is
     set. The plugin masks the token-shaped strings that
@@ -75,13 +75,13 @@ JSON body holds:
   - under `extended`, a spawn of another configured agent sends that agent's
     own description, prepared the same way. A missing or blank description
     sends `An agent with no description.`
-  - [The role of the default agent](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-role-of-the-default-agent)
+  - [The fixed role text](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text)
     says why the other plugins always send the fixed text
 - the spawn's `label` as the description, else its `taskName`, or an empty
   description when it has neither. The plugin reads `label` and `taskName` as
   [How the plugin reads a spawn](README.md#how-the-plugin-reads-a-spawn) says.
   The plugin masks, collapses and cuts the value like the agent's
-  description, as the other plugins do with the description of a call. A
+  description, as the other plugins do with the description of a task. A
   private name in a label still leaves your machine, as
   [Descriptions and private names](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#descriptions-and-private-names)
   says
@@ -121,7 +121,7 @@ One routing limit covers the whole spawn, both attempts and all retries
 included. [Hook timeout](README.md#hook-timeout) gives the limit.
 [The routing limit and billing](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-limit-and-billing)
 says what a request in flight can cost. Many parallel spawns make as many
-requests, so a company's rate limit can leave later spawns unrouted. The plugin
+requests, so a company's rate limit can skip later spawns. The plugin
 sends no other request.
 
 ## What each company does with the text
@@ -181,7 +181,7 @@ The plugin reads no credential of a model's provider except the keys that
 OpenRouter provider shares.
 
 The plugin writes one line per routed or skipped spawn to the Gateway log and
-nowhere else. [The log line](README.md#the-log-line) lists its fields. It holds
+nowhere else. [The routing line](README.md#the-routing-line) lists its fields. It holds
 no task text, no description and no key.
 
 ## Fails open

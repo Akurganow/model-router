@@ -25,7 +25,7 @@ import {
 } from "#core/output/reasons.ts";
 import type { Fetch } from "#core/scoring/transport/send.ts";
 
-// The `DECISION_LINE` pattern of scripts/evals/claude.ts, which the evals read the decision line with.
+// The `DECISION_LINE` pattern of scripts/evals/claude.ts, which the evals read the routing line with.
 const DECISION_LINE =
 	/^(?:model-router )?L(?<tier>[012]) (?<target>\S+) · (?<effort>caller effort|[^\s·]+) · p=\d+(?:\.\d+)?\/\d+(?:\.\d+)?/;
 
@@ -394,7 +394,7 @@ describe("what Jev is asked", () => {
 	});
 });
 
-// The gate tests check each reason. These tests check that the router reaches the gate and logs its reason.
+// The gate tests check each reason. These tests check that the plugin reaches the gate and logs its reason.
 const skippedLog = (reason: string) => [LINE_PREFIX + skippedLine(reason)];
 
 describe("gates and skips", () => {

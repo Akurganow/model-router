@@ -44,7 +44,7 @@ KEPT_BY_CALLER = "caller"
 
 
 def _kept_effort(section, caller_effort):
-    """Whose effort replaces the ladder's: the delegation section's, else the caller's, else None."""
+    """Whose effort replaces the effort ladder's: the delegation section's, else the caller's, else None."""
     if _effort_set(section.get("reasoning_effort")):
         return KEPT_BY_CONFIG
     return KEPT_BY_CALLER if caller_effort is not None else None
@@ -174,7 +174,7 @@ class Router:
         return self._apply(answer, base, slot_settings)
 
     def _in_protocol(self, answer):
-        """Whether a route names a slot and an effort the settings and the ladder hold."""
+        """Whether a route names a slot and an effort the settings and the effort ladder hold."""
         return answer.slot in self._constants["slots"] and (
             answer.effort is None or answer.effort in self._constants["efforts"]
         )

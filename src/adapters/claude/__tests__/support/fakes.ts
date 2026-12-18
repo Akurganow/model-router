@@ -128,7 +128,7 @@ export async function routedCall({
 		},
 		tool: { check: async () => ({ decision: "allow" }) },
 		ui: {
-			// The request bodies go to the debug log; the decision line goes to the default one.
+			// The request bodies go to the debug log; the routing line goes to the default one.
 			log: async (text: string, to?: { to: string }) => {
 				if (to === undefined) logs.push(text);
 			},

@@ -1,13 +1,13 @@
 # model-router for Hermes Agent
 
-A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin that picks a model and an effort for each `delegate_task` task. It asks a decision model, on the provider's own API or through OpenRouter, how much judgment the task needs and how much work it takes. It then gives the task's child that model and effort.
+A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin that picks a model and an effort for each `delegate_task` task. It asks a scoring model, on the provider's own API or through OpenRouter, how much judgment the task needs and how much work it takes. It then gives the task's child that model and effort.
 
 ## What it does
 
-- It is a delegation backend named `model-router`. It scores each `delegate_task` task through the decision model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the judgment level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
+- It is a delegation backend named `model-router`. It scores each `delegate_task` task through the scoring model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the tier level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
 - It routes the tasks of `delegate_task` only. The main turn is never routed.
 - Level 0 gives the task your `small_model`, level 1 your `middle_model` and level 2 your `large_model`. A slot can be unset. Its level then keeps Hermes's model and gets the effort alone, as [Models](#models) says.
-- It sets the effort from a fixed ladder, as [Effort](#effort) says.
+- It sets the effort from the effort ladder, as [Effort](#effort) says.
 - It sets only a model you assigned.
 - It never overrides a model you chose, nor an effort the `delegation` section sets. [Precedence](#precedence) gives the whole order for the model and the effort.
 - The delegating model can describe each task, and can set a task's effort or level to escalate it. [Parameters of `delegate_task`](#parameters-of-delegate_task) lists them.
@@ -19,7 +19,7 @@ A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin that picks
 
 The install commands are under [Hermes Agent in the root README](https://github.com/Akurganow/model-router/blob/main/README.md#hermes-agent). The notes below explain them.
 
-Hermes 0.22.6 or later is required. The manifest declares `requires_hermes: ">=0.22.6"`, and Hermes refuses an older version before it loads the plugin. A Hermes core that does not check that field and has no delegation providers loads the plugin, logs a warning and leaves it off.
+Hermes 0.22.6 or later is required. The manifest declares `requires_hermes: ">=0.22.6"`, and Hermes refuses an older version before it loads the plugin. A Hermes version that does not check that field and has no delegation providers loads the plugin, logs a warning and leaves it off.
 
 The install command takes the repository's subfolder, `Akurganow/model-router/plugins/model-router-hermes`. `--enable` enables the plugin without Hermes's prompt. The root README's install block also sets `delegation.backend` to `model-router`, so the plugin and its backend are both on after install. [The note under those commands](https://github.com/Akurganow/model-router/blob/main/README.md#hermes-agent) says what that setting replaces.
 
@@ -122,9 +122,9 @@ The plugin writes no setting when it loads. The setup skill checks the names of 
 
 Hermes Agent has no `scope` setting. The plugin considers every task of `delegate_task` and never the main turn. [Which tasks are routed](#which-tasks-are-routed) lists the tasks it skips.
 
-## Change the options
+## Change the settings
 
-`/model-router-provider [typesafe|openai|google|perplexity]` shows or changes the provider, and `/model-router-gateway [direct|auto|openrouter-first|openrouter]` shows or changes the gateway. [The option commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-option-commands) say what a bare command, an invalid value and a failed write print. Each command writes only from a local session: a Hermes CLI, TUI or Desktop session. From any other session, such as a messaging platform, a valid value prints `<setting> unchanged: only a local session can change it` and the current line.
+`/model-router-provider [typesafe|openai|google|perplexity]` shows or changes the provider, and `/model-router-gateway [direct|auto|openrouter-first|openrouter]` shows or changes the gateway. [The setting commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-setting-commands) say what a bare command, an invalid value and a failed write print. Each command writes only from a local session: a Hermes CLI, TUI or Desktop session. From any other session, such as a messaging platform, a valid value prints `<setting> unchanged: only a local session can change it` and the current line.
 
 The read-only `model_router_config` tool returns the `provider` line, the `gateway` line, the `models` lines, the slot lines and the key lines. The `models` lines come from the plugin's Node step, which reads the stored value. When Hermes has no Node or the step fails, they are the one line `models: unavailable, no answer from node`. While the `models` value is not valid, the tool prints no key lines, as it prints none while a setting is not valid. The example shows the model line of one provider, and [The report lines](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-report-lines) show one for each. A slot line shows the slot's provider and model as you set them, or `unset`. [The config tool](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-config-tool) says what the key lines show and what the tool prints while a setting is not valid. The tool sits in the `model_router` toolset, which is on once the plugin is enabled.
 
@@ -160,9 +160,9 @@ An unset slot keeps the route Hermes would give the task, and the line names the
 
 ## Routing
 
-The judgment question picks the level, and the level picks the slot, as [the table under A slot with no model](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-slot-with-no-model) lists.
+The tier question, how much judgment the task needs, picks the level, and the level picks the slot, as [the table under A slot with no model](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-slot-with-no-model) lists.
 
-The plugin stays at level 1 unless an end is clearly more likely. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-default-level) explains the factors. A level whose slot is unset runs the child on the route Hermes would give it, as [the rule of an unset slot](#models) says.
+The plugin stays at level 1 unless an end is clearly more likely. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-middle-level) explains the factors. A level whose slot is unset runs the child on the route Hermes would give it, as [the rule of an unset slot](#models) says.
 
 ### Precedence
 
@@ -172,8 +172,8 @@ Your `delegation` section outranks the delegating model, and both outrank the sc
 | --- | --- | --- |
 | 1 | `model`, `provider`, `base_url` or `api_key` set in the `delegation` section. The plugin changes no model, and the line shows `subagent model set`. | A non-empty `delegation.reasoning_effort`. The plugin sets no effort, and the line shows `config effort`. |
 | 2 | The task's `level`. The task takes that level's model, unscored, and carries no line while that model is set. | The task's `reasoning_effort`. Every route of the task carries it, a skipped one too, and a routed line shows `caller effort`. |
-| 3 | The level the scoring model picks. | The ladder's effort for that level. |
-| 4 | | None, for a task with a `level` and no effort above. Hermes gives it the parent's level. |
+| 3 | The level the scoring model picks. | That level's effort on the effort ladder. |
+| 4 | | None, for a task with a `level` and no effort above. Hermes gives it the parent's effort. |
 
 The route starts as the whole `delegation` section, as Hermes's default backend returns it. Two settings of that section, `api_mode` and `request_overrides`, therefore apply at every level. They also apply when the plugin changes the provider. That is a known limit: an `api_mode` set for one provider reaches a child on another.
 
@@ -197,7 +197,7 @@ A task that sets `level`:
 
 - Meets three gates: `<setting> not valid: run setup`, then `models not valid: run setup`, then `subagent model set`. It needs no key. Node answers the `models` verdict only, and scores nothing.
 - Gets its slot's model, as [the two fields of a slot](#models) give it. An unset slot runs the task on Hermes's own route, with the label `model-router L<level> <slot> model unset`.
-- Carries no `route.label` and writes no log line when it passes both gates and its model is set. The task's result still names the model and provider it ran on.
+- Carries no `route.label` and writes no routing line to the log when it passes both gates and its model is set. The task's result still names the model and provider it ran on.
 
 The delegating model should leave `reasoning_effort` and `level` unset on a first dispatch. The escalation skill, `model-router-hermes:model-router`, says when to set them. [The skill](skills/model-router/SKILL.md) follows the escalation steps of the other plugins.
 
@@ -221,9 +221,9 @@ Node reads the switch from 22.21.0 on the 22 line, and from 24.0.0. An older Nod
 
 ## Effort
 
-The work question picks the effort. The ladder is the one in the [Effort section of the Claude Code guide](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#effort), and the plugin sets `reasoning_effort` to one of `low`, `medium`, `high` or `xhigh`. It never sets `max`, `ultra`, `minimal` or `none`. The small model's row starts at `medium`. [model-choice.md on the work question](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-work-question-and-the-arch) gives the reasons. Hermes maps an effort that the child's model does not take to the nearest weaker one it takes.
+The tier level and the work level together pick the effort. The effort ladder is the one in the [Effort section of the Claude Code guide](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#effort), and the plugin sets `reasoning_effort` to one of `low`, `medium`, `high` or `xhigh`. It never sets `max`, `ultra`, `minimal` or `none`. The small model's row starts at `medium`. [model-choice.md on the work question](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-work-question-and-the-arch) gives the reasons. Hermes maps an effort that the child's model does not take to the nearest weaker one it takes.
 
-The routed effort replaces the effort of the calling session. Hermes ranks a route's effort above the parent's level.
+The routed effort replaces the effort of the calling session. Hermes ranks a route's effort above the parent's effort.
 
 ## Which tasks are routed
 
@@ -275,7 +275,7 @@ Hermes passes this backend a task's `goal`, `context` and index, and the paramet
 
 Hermes routes the tasks of one `delegate_task` call one after another, before any child starts. The wait is the sum over the tasks.
 
-One routing limit of 10 s covers a whole call. It holds the scoring of every task, both attempts and all retries included. The first task of a call opens a budget, and each later task gets what is left. A task that starts with no time left runs unrouted and reports `skipped, timeout`. The plugin ends a Node run 1 s after its share, as a guard for a stuck process.
+One routing limit of 10 s covers a whole call. It holds the scoring of every task, both attempts and all retries included. The first task of a call opens a budget, and each later task gets what is left. A task that starts with no time left is skipped, and its line reads `skipped, timeout`. The plugin ends a Node run 1 s after its share, as a guard for a stuck process.
 
 The budget record lives in the process that holds the plugin: the gateway, or the plugin host under `plugins.isolation: host`. It is not kept per call or per session. Concurrent sessions on one gateway share one record. Under host isolation the plugin host, one per profile, holds it. A call's first task, or a task that starts more than the limit after the last one ended, restarts it. Two calls that route at the same time can therefore shorten each other's share.
 

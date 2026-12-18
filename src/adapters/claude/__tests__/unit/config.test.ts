@@ -28,7 +28,7 @@ const typed = (args: string): CommandRun => ({
 });
 
 const CALL = { tool: "mcp__model-router__config" };
-const CORE = "core - the default agents only";
+const CORE = "core - the narrow set of agents, as the README lists";
 const EXTENDED = "extended - also other agents, as the README lists";
 const DIRECT = "direct - the provider's own API only";
 const AUTO = "auto - the provider's own API, then OpenRouter if it fails";
@@ -139,7 +139,7 @@ test("the scope dialog offers the current value first and writes a new pick", as
 		"check",
 		{
 			ask: [
-				"Which agent calls should the router route?",
+				"Which tasks should the plugin route?",
 				{ options: [CORE, EXTENDED], header: "scope" },
 			],
 		},
@@ -352,7 +352,7 @@ const MODELS_LINES = [
 	"perplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)",
 ].join("\n");
 const MODELS_KEY = "model-router.models";
-const OPENAI = "openai - OpenAI's decision model";
+const OPENAI = "openai - OpenAI's scoring model";
 
 const modelsCall = (models: unknown, setting?: unknown): ConfigCall => ({
 	...CALL,

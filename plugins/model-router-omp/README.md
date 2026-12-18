@@ -1,15 +1,15 @@
 # model-router for Oh My Pi
 
-An [Oh My Pi](https://github.com/can1357/oh-my-pi) (omp) plugin that picks a model role and an effort for the subagents it routes. It asks a decision model, on the provider's own API or through OpenRouter, how much judgment the task needs and how much work it takes. It then gives the agent the `smol`, `midl` or `slow` role for that spawn, and a thinking level from a fixed ladder.
+An [Oh My Pi](https://github.com/can1357/oh-my-pi) (omp) plugin that picks a model role and an effort for the subagents it routes. It asks a scoring model, on the provider's own API or through OpenRouter, how much judgment the task needs and how much work it takes. It then gives the agent the `smol`, `midl` or `slow` role for that spawn, and a thinking level from the effort ladder.
 
 ## What it does
 
-- It scores each eligible batch item through the decision model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the judgment level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
+- It scores each eligible batch item through the scoring model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the tier level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
 - At spawn, it returns `@smol` for level 0, `@midl` for level 1 and `@slow` for level 2. Each role carries the effort as a thinking suffix, such as `@smol:high`. Without a set role, the spawn keeps the agent's model and gets the effort alone, as [Models](#models) says.
 - The [`scope` setting](#scope) picks the agents. Under `core`, the default, only omp's bundled `task` agent is routed. Under `extended`, every agent whose model you did not set is routed.
-- It never overrides a model you set. It keeps the item's own `effort` and a thinking level on the role it picks. Without a set role, it keeps a thinking level on the spawn's model patterns. [Efforts the plugin keeps](#efforts-the-plugin-keeps) lists the rules, and [Effort](#effort) names the exception: a level that an agent sets gives way to the ladder. It never changes the tool input.
-- The routed effort replaces the level of a bundled agent: `auto` for `task`, where omp picks the effort for each prompt, and `medium` for `sonic`.
-- The plugin changes a setting only when you pick a value in its dialog, give it a command, or ask the agent to write `models`. [Change the options](#change-the-options) lists the three.
+- It never overrides a model you set. It keeps the item's own `effort` and a thinking level on the role it picks. Without a set role, it keeps a thinking level on the spawn's model patterns. [Efforts the plugin keeps](#efforts-the-plugin-keeps) lists the rules, and [Effort](#effort) names the exception: a thinking level that an agent sets gives way to the effort ladder. It never changes the tool input.
+- The routed effort replaces the thinking level of a bundled agent: `auto` for `task`, where omp picks the effort for each prompt, and `medium` for `sonic`.
+- The plugin changes a setting only when you pick a value in its dialog, give it a command, or ask the agent to write `models`. [Change the settings](#change-the-settings) lists the three.
 - An item is eligible when its `task` text is not empty. Under `core`, its `agent` must also be absent or `task`.
 
 ## Install
@@ -43,7 +43,7 @@ To change the provider, the gateway or the scope later, open `/settings` → Plu
 
 ## Verify
 
-Give omp any job that makes it spawn a `task` subagent. The plugin prints one line per batch. [The batch line](#the-batch-line) shows an example.
+Give omp any job that makes it spawn a `task` subagent. The plugin prints one routing line per batch. [The routing line](#the-routing-line) shows an example.
 
 An entry such as `L1 middle model unset` is no error: the level ran on the agent's model, as [the rule of an unset slot](#models) says. [Gate reasons](#gate-reasons) and [Item reasons](#item-reasons) explain each `skipped` entry. No line prints when `task.batch` is off or the batch has no eligible item.
 
@@ -113,7 +113,7 @@ A value outside this list is not valid, as [the rule for a value that is not val
 
 Under `extended`, the plugin judges each batch item on its own. Bundled agents route: `task`, `scout`, `sonic`, `reviewer` and `security-reviewer`, on omp 18.12.6 and 18.18.9. A bundled agent's default model is not your choice. The bundled `seance` agent is the exception: omp gives it no spawn hook, so the plugin skips it.
 
-The plugin skips an item, with the reason in [the line of the batch](#the-batch-line), when any of these holds:
+The plugin skips an item, with the reason in [the routing line](#the-routing-line), when any of these holds:
 
 - The item sets its own `model`.
 - You set the agent's model: `task.agentModelOverrides` has an entry for it, or the `task` model role is set and the agent is `task`.
@@ -126,15 +126,15 @@ Every routed agent gets the roles that [the role table](#models) lists, each whi
 
 A project's plugin settings may set `scope` to either value. A project value overrides your global one in both directions. `gateway` differs: a project may only narrow it. [The extended scope](PRIVACY.md#the-extended-scope) says what a project that sets `extended` changes.
 
-## Change the options
+## Change the settings
 
-Three commands show or change an option:
+Three commands show or change a setting:
 
 - `/model-router:provider [typesafe|openai|google|perplexity]`
 - `/model-router:gateway [direct|auto|openrouter-first|openrouter]`
 - `/model-router:scope [core|extended]`
 
-[The option commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-option-commands) say what a command prints. A command with a valid value writes it to your global plugin settings. When a project value wins over the new global one, the output says `A project value for <setting> overrides it.` Without a UI, a command prints to standard error.
+[The setting commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-setting-commands) say what a command prints. A command with a valid value writes it to your global plugin settings. When a project value wins over the new global one, the output says `A project value for <setting> overrides it.` Without a UI, a command prints to standard error.
 
 omp keys the plugin's settings by the name in the installed `package.json`. When the plugin cannot read that name, a change prints `<setting> unchanged: settings unreadable` and writes nothing, while showing a value still works.
 
@@ -188,7 +188,7 @@ What the line does not show:
 
 A level whose role is unset gives the agent's own model patterns, each with `:<effort>`.
 
-The plugin stays at level 1 unless an end passes its factor. Level 0 needs more than 1.19 times the probability of level 1, and level 2 needs more than 0.71 times. When both ends pass, the likelier end wins. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-default-level) explains the factors.
+The plugin stays at level 1 unless an end passes its factor. Level 0 needs more than 1.19 times the probability of level 1, and level 2 needs more than 0.71 times. When both ends pass, the likelier end wins. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-middle-level) explains the factors.
 
 At spawn, the plugin checks the item again and every batch-wide gate except the tool call timeout, as [the batch-wide gates](#gate-reasons) and [the item checks](#item-reasons) list them. It also reads the effort rules again, now with the spawn's model patterns. omp gives the spawn hook its own fixed 30 s. A stored decision binds only to the agent it was made for. The plugin returns the model for the item's level, as [the effort section](#effort) says. It returns nothing when:
 
@@ -198,15 +198,15 @@ At spawn, the plugin checks the item again and every batch-wide gate except the 
 - No decision matches the spawn.
 - The level has no set role, and the plugin keeps the effort.
 
-In the first three cases the plugin also prints `model-router task <n>: skipped, <reason>`, a second line for the same item, as [the format of the second line](#the-batch-line) says. A spawn that matches no decision prints nothing.
+In the first three cases the plugin also prints `model-router task <n>: skipped, <reason>`, a second line for the same item, as [the format of the second line](#the-routing-line) says. A spawn that matches no decision prints nothing.
 
 ## Effort
 
-The work question picks the effort from the ladder in [Effort of the Claude Code plugin](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#effort). Level 0 takes the Haiku column, and levels 1 and 2 take the Sonnet column: `medium`, `high` or `xhigh` at level 0, and `low`, `medium` or `high` at levels 1 and 2. The plugin never sets `max`, `auto`, `off`, `minimal` or `inherit`.
+The tier level and the work level together pick the effort from the effort ladder in [Effort of the Claude Code plugin](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#effort). Level 0 takes the Haiku column, and levels 1 and 2 take the Sonnet column: `medium`, `high` or `xhigh` at level 0, and `low`, `medium` or `high` at levels 1 and 2. The plugin never sets `max`, `auto`, `off`, `minimal` or `inherit`.
 
-The plugin returns the effort as omp's thinking suffix. With the level's role set, it returns the role with the suffix, such as `@slow:medium`. Without a set role, it returns the spawn's own model patterns, each with the suffix. The model then stays, and only the thinking level changes. omp clamps the level to the range the model supports. [omp thinking levels](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-thinking-levels) has the sources and the runs.
+The plugin returns the effort as omp's thinking suffix. With the level's role set, it returns the role with the suffix, such as `@slow:medium`. Without a set role, it returns the spawn's own model patterns, each with the suffix. The model then stays, and only the thinking level changes. omp clamps the thinking level to the range the model supports. [omp thinking levels](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-thinking-levels) has the sources and the runs.
 
-The routed effort replaces a level that omp's bundled agents set, such as `auto` for `task`. Under `extended` it also replaces a `thinking-level` that a user or project agent sets, as it replaces the bundled ones.
+The routed effort replaces a thinking level that omp's bundled agents set, such as `auto` for `task`. Under `extended` it also replaces a `thinking-level` that a user or project agent sets, as it replaces the bundled ones.
 
 ### Efforts the plugin keeps
 
@@ -215,11 +215,11 @@ The first rule that matches decides. The plugin then sets the model alone, and t
 1. The item carries `effort` and `task.enableEffort` is on, so omp applies it. The line shows `caller effort`. While the setting is off or unreadable, omp ignores the item's `effort`, and the plugin sets its own.
 2. The set role for the routed level carries a thinking level, such as `modelRoles.smol: provider/model:low`, directly or through a role it names. The line shows `config effort`.
 3. The routed level has no set role, and a model pattern of the spawn carries a thinking level. The line shows `config effort`. A set role replaces the patterns, so their thinking levels do not count.
-4. `task.maxEffort` is below `low`, or holds a value omp does not define. The plugin then sets no level, and the child runs at omp's own level, which omp does not hold under that ceiling. The line shows `config effort`.
+4. `task.maxEffort` is below `low`, or holds a value omp does not define. The plugin then sets no level, and the child runs at omp's own thinking level, which omp does not hold under that ceiling. The line shows `config effort`.
 5. The routed level has no set role, and the spawn has no model patterns, so there is no model to put the thinking level on. The line shows `no model patterns`.
-6. Otherwise the plugin sets the ladder effort, capped at `task.maxEffort`. omp does not apply that ceiling to a level the spawn hook sets, so the plugin applies it itself.
+6. Otherwise the plugin sets the effort from the effort ladder, capped at `task.maxEffort`. omp does not apply that ceiling to a level the spawn hook sets, so the plugin applies it itself.
 
-A level counts as carried when the text after the pattern's last colon is one omp reads as a level: a full name, `auto`, or a prefix of two letters or more that names one level only, such as `hi` or `med`. A colon that belongs to a model id, as in `:free` or `:8b`, carries no level.
+A thinking level counts as carried when the text after the pattern's last colon is one omp reads as a thinking level: a full name, `auto`, or a prefix of two letters or more that names one thinking level only, such as `hi` or `med`. A colon that belongs to a model id, as in `:free` or `:8b`, carries no level.
 
 With no set role and a kept effort, there is nothing to set. The plugin returns nothing.
 
@@ -266,23 +266,23 @@ The plugin calls `pi.pi.discoverAgents`, a typed omp API at omp 18.12.6 and 18.1
 
 - The source tells omp's bundled agents from a user, project or plugin agent with the same name.
 - The declared models decide whether a non-bundled agent keeps its own model under `extended`, and what the agent's own role is.
-- The description goes to the scoring model as the agent text (the request's `role` field). The bundled `task` agent sends a fixed text instead, as [What leaves the machine](#what-leaves-the-machine) says.
+- The description goes to the scoring model as the role text (the request's `role` field). The bundled `task` agent sends a fixed text instead, as [What leaves the machine](#what-leaves-the-machine) says.
 
-## The batch line
+## The routing line
 
-The plugin prints one line per batch. The line starts with `model-router`. It goes to omp's notice area, or to standard error when omp has no UI. Each routed or skipped item adds one entry, numbered by its position in the call. Under `core`, an item for another agent adds none. The label stays `task <n>`. Agent names appear only inside skip reasons.
+The plugin prints one routing line per batch. The line starts with `model-router`. It goes to omp's notice area, or to standard error when omp has no UI. Each routed or skipped item adds one entry, numbered by its position in the call. Under `core`, an item for another agent adds none. The label stays `task <n>`. Agent names appear only inside skip reasons.
 
 ```text
 model-router task 1: L0 @smol · high · p=0.91/0.84 · typesafe jev-1.14.0 · 812/9 tok | task 2: L1 @midl · medium · p=0.66/0.72 · typesafe jev-1.14.0 · 734/9 tok | task 3: L1 middle model unset · caller effort · p=0.62/0.70 · typesafe jev-1.14.0 · 640/9 tok | task 4: skipped, timeout
 ```
 
-A routed entry reads `L<level> <role or slot state> · <effort or kept label> · p=<tier>/<work>`. The slot state is `<slot> model unset`, as [the slot table](#models) says. The probabilities belong to the chosen level and the chosen work index. [The rules for kept efforts](#efforts-the-plugin-keeps) list the labels. [The routing line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line) says what else an entry holds and how it ends after a fallback.
+A routed entry reads `L<level> <role or slot state> · <effort or kept label> · p=<tier>/<work>`. The slot state is `<slot> model unset`, as [the slot table](#models) says. The probabilities belong to the chosen tier level and the chosen work level. [The rules for kept efforts](#efforts-the-plugin-keeps) list the labels. [The shared routing line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line) says what else an entry holds and how it ends after a fallback.
 
 omp's task view shows the same decision as the spawn's routing note, without the item number.
 
 A skipped entry reads `task <n>: skipped, <reason>`. The item then runs as omp would run it without the plugin.
 
-A routed item can still skip at spawn time, or get another line there. The batch knows no model patterns, and a setting or a role can change before the spawn. The plugin then prints one more line for that item alone, in the same format, after the batch line. For that item, the later line is the one that holds:
+A routed item can still skip at spawn time, or get another line there. The batch knows no model patterns, and a setting or a role can change before the spawn. The plugin then prints one more line for that item alone, in the same format, after the routing line. For that item, the later line is the one that holds:
 
 ```text
 model-router task 2: skipped, task model override set
@@ -297,7 +297,7 @@ model-router task 3: L2 large model unset · config effort · p=0.88/0.71 · typ
 - omp blocks the whole `task` call when a `tool_call` handler passes `extensionHandlers.toolCallTimeoutMs`, 30 s by default. The plugin reads the setting on every batch and keeps 2 s of it back as a margin. Under 3 s nothing is left to score: every item skips with `tool call timeout <n> ms leaves <m> ms to route`. Set it to 3000 ms or more, or keep the default.
 - The plugin registers a `tool_call` handler, because only that hook gives a plugin the `task` input before omp runs it. While any extension has such a handler, omp starts no work early. `task.speculativeLaunch`, on by default, then no longer starts each subagent while the `task` call streams: the subagents start once the whole call has arrived. The experimental early reads of `tools.speculativeExecution.enabled` stop too. omp 18.12.6 and 18.18.9 both do this ([omp tool_call cost and timeout](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-tool_call-cost-and-timeout)).
 
-Repeated task names, or same-name items in parallel calls in sync mode, may run unrouted, never misrouted. The plugin matches a spawn to its decision by name or by child id. When two decisions share a name, neither matches.
+Repeated task names, or same-name items in parallel calls in sync mode, may pass through, never be misrouted. The plugin matches a spawn to its decision by name or by child id. When two decisions share a name, neither matches.
 
 The plugin prints no line when the call has no eligible item. A call with `task.batch` off has no `tasks` list. The plugin then routes nothing and prints no line.
 
@@ -365,7 +365,7 @@ The request body holds:
 
 - The item's task text, its `solutionSpace` when it is text that is not blank, and the batch `context`. The solution space follows the task text and is masked with it. Together they stay within 12,000 characters, and the context takes at most 3,000 of them.
 - The item's name, masked like the task text and sent as the description.
-- The agent text: the bundled `task` agent sends one fixed text, and every other agent sends its description, masked and cut to 500 characters. [The privacy policy](PRIVACY.md) has the details, and [the role of the default agent](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-role-of-the-default-agent) says why.
+- The role text: the bundled `task` agent sends one fixed text, and every other agent sends its description, masked and cut to 500 characters. [The privacy policy](PRIVACY.md) has the details, and [the fixed role text](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text) says why.
 - The model of the endpoint and two fixed questions: one about judgment and one about work.
 
 Before sending, the plugin condenses the task text. It replaces each fenced code block with a line count, and it masks token-shaped strings, as [The task text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-task-text) lists.
