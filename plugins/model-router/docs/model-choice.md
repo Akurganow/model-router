@@ -1,4 +1,4 @@
-# Why the router chooses what it chooses
+# Why the plugin chooses what it chooses
 
 This page explains the plugin's three levels, its middle level, its effort
 ladder and its escalation rule. Each choice rests on an Anthropic source, named by
