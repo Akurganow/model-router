@@ -63,7 +63,7 @@ went wrong before.
 | core | The shared code in `src/core/`. | Not the `core` value of `scope`: the two have nothing in common. |
 | default | What a setting reads as when nothing is stored. It keeps the behaviour of a user who updates. | Not what setup recommends to a new user. |
 | parity | The same settings, defaults, wording and setup steps in every harness, as a user sees them. | Not the same mechanism: each adapter uses what its harness offers. No reason for tangled code, and no leave to differ without a harness fact. |
-| harness | Claude Code, omp, OpenClaw or Hermes. | Not this repository's code for it. The harness neither routes nor skips. |
+| harness | Claude Code, omp, OpenClaw or Hermes, as the place where a plugin runs. | Not this repository's code for it. The harness neither routes nor skips. Not the tool a contributor's agent works in on this repository, even when that tool is Claude Code or omp. |
 | adapter | This repository's code for one harness, in `src/adapters/`. | Not the harness's own source: "OpenClaw code" is OpenClaw's, never the adapter. |
 | plugin | What a user installs for one harness: its adapter bundled with the core. | Not the harness: the plugin routes and skips, and the harness does neither. |
 | skip | A task left to run as it would without the plugin. The skip line gives the reason. | Not an error: a skip fails no task. |

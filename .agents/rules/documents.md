@@ -21,6 +21,9 @@ globs:
   harness's evidence page of the wiki, in the form that
   [Adding evidence](https://github.com/Akurganow/model-router/wiki#adding-evidence)
   gives.
+- A document describes where a plugin runs, not where a contributor works.
+  How a contributor's tool loads the rule files and skills of this
+  repository is no harness fact, and no document records it.
 - A document cites no run of this repository's CI, and no commit hash or
   version number of a harness, as proof. Such a line is stale after the next
   run or release, and a document lives long.
