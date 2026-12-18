@@ -4,7 +4,7 @@ An [OpenClaw](https://github.com/openclaw/openclaw) plugin that picks a model an
 
 ## What it does
 
-- It scores each routed `sessions_spawn` call through the scoring model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the tier level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
+- It scores each routed `sessions_spawn` call through the scoring model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks the tier question, how much judgment the task needs, and the work question, how much work it takes, and two yes/no questions that can raise the tier level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
 - Level 0 sets your `small_model`, level 1 your `middle_model` and level 2 your `large_model`. A slot you leave unset keeps OpenClaw's model for its level, which then gets the effort alone, as [Models](#models) says.
 - It sets `thinking` from the effort ladder, as [Effort](#effort) says.
 - It sets only a model you assigned.
@@ -183,15 +183,15 @@ Check these when you choose a model:
 
 ## Routing
 
-The tier question, how much judgment the task needs, picks the level, and the level picks the slot, as [the table under A slot with no model](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-slot-with-no-model) lists.
+The tier question picks the level, and the level picks the slot, as [the table under A slot with no model](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-slot-with-no-model) lists.
 
-The plugin stays at level 1 unless an end is clearly more likely. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-middle-level) explains the factors.
+The plugin stays at level 1 unless an end is clearly more likely. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-pick-rule) explains the factors.
 
 ## Effort
 
 The tier level and the work level together pick the effort. The plugin sets `thinking` to one of these values and to no other:
 
-| Work level | Level 0 | Level 1 or 2 |
+| Work level | Tier level 0 | Tier level 1 or 2 |
 | --- | --- | --- |
 | 0, a short task | `medium` | `low` |
 | 1, an ordinary task | `high` | `medium` |
@@ -208,8 +208,8 @@ The first rule that matches decides. The later rules are not checked.
 1. The spawn sets `thinking`. The plugin routes the model and keeps your effort. The line shows `caller effort`.
 2. `agents.defaults.subagents.thinking` is set. It is your global effort for subagents. The plugin routes the model and sets no `thinking`. The line shows `config effort`.
 3. Under `core`, the requesting agent sets `subagents.thinking`. The plugin keeps it, and the line shows `config effort`.
-4. Under `extended`, the requesting agent or the target agent sets `subagents.thinking`. The effort from the effort ladder replaces it.
-5. Otherwise the plugin sets the effort from the effort ladder.
+4. Under `extended`, the requesting agent or the target agent sets `subagents.thinking`. The effort ladder's effort replaces it.
+5. Otherwise the effort ladder sets the effort.
 
 Under `extended` with both a global value and a per-agent value, rule 2 decides. The plugin sets no `thinking`, and OpenClaw's own precedence applies the per-agent value.
 

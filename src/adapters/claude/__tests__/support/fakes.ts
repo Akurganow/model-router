@@ -34,7 +34,7 @@ export const nextHook = (plugin = "engine") =>
 	});
 
 /**
- * Registers the mod against a hook collector and returns its hooks by event name.
+ * Registers the plugin against a hook collector and returns its hooks by event name.
  * A hook with a matcher is keyed by the event, a space and the matcher as JSON.
  */
 export function registered(
@@ -82,7 +82,7 @@ export type Call = {
 };
 
 /**
- * Registers the mod, makes the offers, then spawns `subagentType` as the engine does.
+ * Registers the plugin, makes the offers, then spawns `subagentType` as the engine does.
  * Returns the env names read, the requests Jev received with the role and description each carried,
  * their parsed bodies, the headers each carried, the lines logged to the default log, the spawn the engine received
  * and the effort the subagent's first model request carries.

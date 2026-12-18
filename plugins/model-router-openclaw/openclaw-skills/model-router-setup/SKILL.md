@@ -152,7 +152,7 @@ openrouter key: unset
 ### Scope
 
 - `scope` takes these values. `core` is the default.
-  - `core - the narrow set of agents, as the README lists`
+  - `core - only the agents the README lists for core`
   - `extended - also other agents, as the README lists`
 - `core` routes the spawn of the requesting agent itself: a spawn with no `agentId`, or with the requester's own id, and a `runtime` that is absent or `subagent`.
 - `extended` also routes the spawn of any other configured agent that does not set its own model.
@@ -187,7 +187,7 @@ openrouter key: unset
 
 - Level 0 sets `thinking` to `medium`, `high` or `xhigh`. Level 1 and 2 set `low`, `medium` or `high`. The work question picks the value. The plugin never sets `max`, `ultra`, `adaptive`, `minimal` or `off`.
 - The plugin keeps an effort the person set: the spawn's own `thinking` (the line shows `caller effort`), `agents.defaults.subagents.thinking`, or under `core` the requester's `subagents.thinking` (the line shows `config effort`).
-- Under `extended`, the effort from the effort ladder replaces a `subagents.thinking` set on the requesting or target agent. A global `agents.defaults.subagents.thinking` still wins.
+- Under `extended`, the effort ladder's effort replaces a `subagents.thinking` set on the requesting or target agent. A global `agents.defaults.subagents.thinking` still wins.
 
 ### The routing line
 

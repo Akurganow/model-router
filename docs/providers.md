@@ -356,7 +356,7 @@ A text over 12,000 characters keeps its start and its end.
 
 ## The brief text
 
-Each plugin gives the agent of the main session its brief text, one fixed text on how to write a subagent brief:
+Each plugin gives the agent that writes briefs its brief text, one fixed text on how to write a subagent brief:
 
 ```text
 When model-router routes a subagent, it picks the model from this brief. Say what is already decided. If nothing is left to decide, say that nothing is; otherwise name what you leave to the subagent.

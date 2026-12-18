@@ -224,7 +224,7 @@ test("labels carry the consequences of each value", () => {
 		"openrouter - OpenRouter only",
 	]);
 	assert.deepEqual(ask("scope", "core").options, [
-		"core - the narrow set of agents, as the README lists",
+		"core - only the agents the README lists for core",
 		"extended - also other agents, as the README lists",
 	]);
 });

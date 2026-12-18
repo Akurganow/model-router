@@ -898,7 +898,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Hermes#
   Hermes keeps its home under the runner's temp folder, and no key is set.
 - The `setup-hermes` action clones the release tag, checks that `HEAD` equals the pinned commit, and runs `uv sync` frozen, without development dependencies and without builds, so only the wheels that Hermes's own `uv.lock` locks install. It then checks that `hermes --version` names the tag.
   It pins a release tag and the commit of that tag. A Renovate rule raises the tag and the commit together with no age delay (see [CONTRIBUTING.md, Dependencies](../CONTRIBUTING.md#dependencies)).
-- The tests of the plugin call each handler and the router directly with a fake Hermes API. One test file, `plugins/model-router-hermes/tests/test_real_hermes.py`, runs only under Hermes's interpreter. It calls each Hermes function the shim uses, and compares the default route with Hermes's bundled default backend.
+- The tests of the plugin call each handler and the `Router` directly with a fake Hermes API. One test file, `plugins/model-router-hermes/tests/test_real_hermes.py`, runs only under Hermes's interpreter. It calls each Hermes function the shim uses, and compares the default route with Hermes's bundled default backend.
   It also registers the provider with Hermes's delegation registry, reads the `delegate_task` schema, and routes tasks through `resolve_task_routes`, so a pin raise that changes the parameter seam fails CI. Those tests use Hermes's private name `_registry`. They read the schema through `tools.registry.registry.get_definitions` with a temporary `HERMES_HOME`, as Hermes documents.
 
 ### Hermes project skills and home

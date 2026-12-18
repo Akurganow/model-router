@@ -28,7 +28,7 @@ const typed = (args: string): CommandRun => ({
 });
 
 const CALL = { tool: "mcp__model-router__config" };
-const CORE = "core - the narrow set of agents, as the README lists";
+const CORE = "core - only the agents the README lists for core";
 const EXTENDED = "extended - also other agents, as the README lists";
 const DIRECT = "direct - the provider's own API only";
 const AUTO = "auto - the provider's own API, then OpenRouter if it fails";

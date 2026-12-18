@@ -202,7 +202,7 @@ test("the scope dialog lists a stored extended first, then core", async () => {
 			title: "Which tasks should the plugin route?",
 			options: [
 				"extended - also other agents, as the README lists",
-				"core - the narrow set of agents, as the README lists",
+				"core - only the agents the README lists for core",
 			],
 		},
 	]);

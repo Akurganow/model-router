@@ -121,7 +121,7 @@ One routing limit covers the whole spawn, both attempts and all retries
 included. [Hook timeout](README.md#hook-timeout) gives the limit.
 [The routing limit and billing](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-limit-and-billing)
 says what a request in flight can cost. Many parallel spawns make as many
-requests, so a company's rate limit can skip later spawns. The plugin
+requests, so a company's rate limit can make the plugin skip later spawns. The plugin
 sends no other request.
 
 ## What each company does with the text

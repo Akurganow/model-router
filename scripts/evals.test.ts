@@ -106,7 +106,7 @@ test("omp: the routed line on stderr shows the routing", () => {
 	});
 });
 
-test("omp: a routing line gives the first decision entry, and a slot with no model has no target", () => {
+test("omp: a routing line gives the first routed entry, and a slot with no model has no target", () => {
 	const stderr = `model-router task 1: skipped, HTTP 401 | task 2: L1 middle model unset · medium · p=0.80/0.55 | task 3: L2 @slow · low · p=0.90/0.70\n`;
 	const observed = omp.parse({ stdout: jsonl(ompTask), stderr });
 	assert.equal(

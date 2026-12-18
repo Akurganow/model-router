@@ -119,8 +119,8 @@ function createRouter(omp: OmpImports, pi: Pi) {
 	 * role returned here resolved in this call. Returns nothing when the spawn
 	 * is not a task spawn, no routed decision matches, or a slot with no model
 	 * sets no effort. When a gate closes since the batch, it reports a skipped line
-	 * for the item and returns nothing. When the line differs from the batch
-	 * line, it reports the new line for the item.
+	 * for the item and returns nothing. When the line differs from the batch's
+	 * routing line, it reports the new line for the item.
 	 */
 	async function onSpawn(
 		event: SpawnEvent,

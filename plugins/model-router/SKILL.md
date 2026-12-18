@@ -13,18 +13,18 @@ The plugin in this folder hooks the Agent tool call. For each call it routes, it
 asks the scoring model of the `provider` setting, on the provider's own API
 or through OpenRouter as the `gateway` setting allows, how much
 judgment and work the task needs. It then sets the subagent's model and
-effort. The model is `haiku` for lookup or transcription,
-`sonnet` for bounded judgment and `opus` for open judgment. One dim routing line per
+effort. The model is `haiku`, the small slot, for lookup or transcription,
+`sonnet`, the middle slot, for bounded judgment and `opus`, the large slot, for open judgment. One dim routing line per
 routed call appears in the transcript. To turn routing off, disable the
 plugin in `/plugin`.
 
 The `scope` setting decides which Agent calls the plugin routes. A call that sets
 a `model`, is a fork or has a `name` always passes through.
 
-Under `core`, the default, the mod routes `general-purpose`, `claude`,
+Under `core`, the default, the plugin routes `general-purpose`, `claude`,
 `Explore` and `Plan`, as Claude Code ships them. A call with no
 `subagent_type` counts as `general-purpose`. A user, project or plugin agent
-keeps its own choices, even under a built-in name. Under `extended`, the mod
+keeps its own choices, even under a built-in name. Under `extended`, the plugin
 routes every call with no `model`, no `name` and no fork. That adds plugin,
 user and project agents, `statusline-setup` and `claude-code-guide`. Claude
 Code does not expose the model or effort an agent definition sets. So under

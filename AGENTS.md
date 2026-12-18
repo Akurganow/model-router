@@ -64,6 +64,7 @@ avoid.
 | slot | `small`, `middle` or `large`: where a tier level takes its model. A slot holds a fixed model in Claude Code, a model the user set in OpenClaw and Hermes, and a model role in omp. | Not a model: a task at a slot with no model runs on the model the harness gives it. Not a model role, though the slot `middle` maps to the role `midl`. |
 | effort ladder | The one table in the core that gives the effort for a tier level and a work level. | Not the migration ladder, which migrates a stored setting. |
 | model role | A name that omp resolves to a model. omp finds a model for some roles by itself, as for `smol` and `slow`; `midl` has one only when the user sets it under `modelRoles`. | Not a model: in omp the plugin picks a model role and never a model. Not a role text. |
+| setting | A value that a user stores for a plugin, such as `provider`, `gateway`, `scope` or `models`. | Not Claude Code's `userConfig` option, which is where that harness keeps a setting. Not a harness's own configuration, such as omp's `modelRoles`. |
 | scope | The setting that says which tasks a plugin routes: `core`, the default, or the wider `extended`. Each plugin README lists both sets, and what `extended` replaces. | No value routes a task whose own call names a model. Hermes has no scope. |
 | default | The value a setting reads as when none is stored, or a blank or non-text one. | Not what setup recommends to a new user: a default keeps the behaviour of a user who updates. |
 | parity | The same settings, defaults, wording and setup steps in every harness that allows them, as a user sees them. | Not the same mechanism: each adapter uses what its harness offers, and parity never justifies tangled code. |
@@ -178,8 +179,8 @@ avoid.
 - Start no live run without the maintainer's word.
 - With that word, run the live run yourself. Hand over only a step that
   needs the maintainer's own hands, such as a login.
-- Never change a user's settings, auto-update choice or installed plugin
-  versions.
+- Never change a user's settings of a plugin or of a harness, their
+  auto-update choice or installed plugin versions.
 
 ## Writing
 

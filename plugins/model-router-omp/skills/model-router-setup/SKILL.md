@@ -165,7 +165,7 @@ To move a retired value, follow these steps in order:
 ### Scope
 
 - `scope` takes these values. `core` is the default.
-  - `core - the narrow set of agents, as the README lists`
+  - `core - only the agents the README lists for core`
   - `extended - also other agents, as the README lists`
 - `core` is the default and routes the bundled `task` agent only.
 - `extended` routes every agent whose model the person did not set, bundled agents included.

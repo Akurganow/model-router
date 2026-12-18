@@ -4,7 +4,7 @@ An [Oh My Pi](https://github.com/can1357/oh-my-pi) (omp) plugin that picks a mod
 
 ## What it does
 
-- It scores each eligible batch item through the scoring model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the tier level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
+- It scores each eligible batch item through the scoring model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks the tier question, how much judgment the task needs, and the work question, how much work it takes, and two yes/no questions that can raise the tier level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
 - At spawn, it returns `@smol` for level 0, `@midl` for level 1 and `@slow` for level 2. Each role carries the effort as a thinking suffix, such as `@smol:high`. Without a set role, the spawn keeps the agent's model and gets the effort alone, as [Models](#models) says.
 - The [`scope` setting](#scope) picks the agents. Under `core`, the default, only omp's bundled `task` agent is routed. Under `extended`, every agent whose model you did not set is routed.
 - It never overrides a model you set. It keeps the item's own `effort` and a thinking level on the role it picks. Without a set role, it keeps a thinking level on the spawn's model patterns. [Efforts the plugin keeps](#efforts-the-plugin-keeps) lists the rules, and [Effort](#effort) names the exception: a thinking level that an agent sets gives way to the effort ladder. It never changes the tool input.
@@ -188,7 +188,7 @@ What the line does not show:
 
 A level whose role is unset gives the agent's own model patterns, each with `:<effort>`.
 
-The plugin stays at level 1 unless an end passes its factor. Level 0 needs more than 1.19 times the probability of level 1, and level 2 needs more than 0.71 times. When both ends pass, the likelier end wins. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-middle-level) explains the factors.
+The plugin stays at level 1 unless an end passes its factor. Level 0 needs more than 1.19 times the probability of level 1, and level 2 needs more than 0.71 times. When both ends pass, the likelier end wins. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-pick-rule) explains the factors.
 
 At spawn, the plugin checks the item again and every batch-wide gate except the tool call timeout, as [the batch-wide gates](#gate-reasons) and [the item checks](#item-reasons) list them. It also reads the effort rules again, now with the spawn's model patterns. omp gives the spawn hook its own fixed 30 s. A stored decision binds only to the agent it was made for. The plugin returns the model for the item's level, as [the effort section](#effort) says. It returns nothing when:
 
@@ -215,11 +215,11 @@ The first rule that matches decides. The plugin then sets the model alone, and t
 1. The item carries `effort` and `task.enableEffort` is on, so omp applies it. The line shows `caller effort`. While the setting is off or unreadable, omp ignores the item's `effort`, and the plugin sets its own.
 2. The set role for the routed level carries a thinking level, such as `modelRoles.smol: provider/model:low`, directly or through a role it names. The line shows `config effort`.
 3. The routed level has no set role, and a model pattern of the spawn carries a thinking level. The line shows `config effort`. A set role replaces the patterns, so their thinking levels do not count.
-4. `task.maxEffort` is below `low`, or holds a value omp does not define. The plugin then sets no level, and the child runs at omp's own thinking level, which omp does not hold under that ceiling. The line shows `config effort`.
+4. `task.maxEffort` is below `low`, or holds a value omp does not define. The plugin then sets no thinking level, and the child runs at omp's own thinking level, which omp does not hold under that ceiling. The line shows `config effort`.
 5. The routed level has no set role, and the spawn has no model patterns, so there is no model to put the thinking level on. The line shows `no model patterns`.
-6. Otherwise the plugin sets the effort from the effort ladder, capped at `task.maxEffort`. omp does not apply that ceiling to a level the spawn hook sets, so the plugin applies it itself.
+6. Otherwise the effort ladder sets the effort, capped at `task.maxEffort`. omp does not apply that ceiling to a thinking level the spawn hook sets, so the plugin applies it itself.
 
-A thinking level counts as carried when the text after the pattern's last colon is one omp reads as a thinking level: a full name, `auto`, or a prefix of two letters or more that names one thinking level only, such as `hi` or `med`. A colon that belongs to a model id, as in `:free` or `:8b`, carries no level.
+A thinking level counts as carried when the text after the pattern's last colon is one omp reads as a thinking level: a full name, `auto`, or a prefix of two letters or more that names one thinking level only, such as `hi` or `med`. A colon that belongs to a model id, as in `:free` or `:8b`, carries no thinking level.
 
 With no set role and a kept effort, there is nothing to set. The plugin returns nothing.
 
@@ -297,7 +297,7 @@ model-router task 3: L2 large model unset · config effort · p=0.88/0.71 · typ
 - omp blocks the whole `task` call when a `tool_call` handler passes `extensionHandlers.toolCallTimeoutMs`, 30 s by default. The plugin reads the setting on every batch and keeps 2 s of it back as a margin. Under 3 s nothing is left to score: every item skips with `tool call timeout <n> ms leaves <m> ms to route`. Set it to 3000 ms or more, or keep the default.
 - The plugin registers a `tool_call` handler, because only that hook gives a plugin the `task` input before omp runs it. While any extension has such a handler, omp starts no work early. `task.speculativeLaunch`, on by default, then no longer starts each subagent while the `task` call streams: the subagents start once the whole call has arrived. The experimental early reads of `tools.speculativeExecution.enabled` stop too. omp 18.12.6 and 18.18.9 both do this ([omp tool_call cost and timeout](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-tool_call-cost-and-timeout)).
 
-Repeated task names, or same-name items in parallel calls in sync mode, may pass through, never be misrouted. The plugin matches a spawn to its decision by name or by child id. When two decisions share a name, neither matches.
+Repeated task names, or same-name items in parallel calls in sync mode, may run as omp would run them, never on another item's decision. The plugin matches a spawn to its decision by name or by child id. When two decisions share a name, neither matches.
 
 The plugin prints no line when the call has no eligible item. A call with `task.batch` off has no `tasks` list. The plugin then routes nothing and prints no line.
 

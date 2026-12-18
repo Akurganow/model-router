@@ -109,20 +109,20 @@ When the person wants another scoring model for one provider, follow these steps
   - Only some failures reach the second path: [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) lists them.
 - Claude Code hands the plugin an option's default in place of a stored value outside the option's list. So the tool then prints the default, and no setup line shows.
 - `scope` takes `core` (the default) or `extended`.
-  - `core - the narrow set of agents, as the README lists`
+  - `core - only the agents the README lists for core`
   - `extended - also other agents, as the README lists`
   - Under `core`, the plugin routes a call to the built-in agents `general-purpose`, `claude`, `Explore` and `Plan`. A call with no `subagent_type` counts as `general-purpose`.
   - Under `extended`, it routes every Agent call that passes no `model` and no `name`, a fork excepted. That includes user, project and plugin agents.
   - Under `extended`, the routed model and effort replace the ones an agent's definition sets, and the agent's description and task text go to the company that scores.
 - `models` takes the short form, such as `{typesafe:jev-latest, openai:gpt-6-luna}`, or a JSON object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
-- A `models` value that is not valid prints as `models: <text> (not valid: <entry>)`, and it stops routing. A call the scope routes skips with `models not valid: run setup`. A call that passes through, as [Which calls are routed](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#which-calls-are-routed) lists, shows no line.
+- A `models` value that is not valid prints as `models: <text> (not valid: <entry>)`, and it stops routing. A call the scope covers skips with `models not valid: run setup`. A call that passes through, as [Which calls are routed](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#which-calls-are-routed) lists, shows no line.
 - A model name goes as written on the provider's own API, and that API's documentation lists the names. [The model name on each path](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-model-name-on-each-path) says what OpenRouter does with a name.
 - Claude Code has no per-level model setting. The plugin picks haiku for level 0, sonnet for level 1 and opus for level 2.
 - Claude Code ignores plugin options in project and local settings. Only the user's own settings and commands change `provider`, `gateway` and `scope`.
 
 ### Keys
 
-- Each key is a setting or a variable. The setting wins when both exist.
+- Each key is a key setting or an environment variable. The key setting wins when both exist.
   - The TypeSafe key: the setting `api_key` or the variable `TYPESAFE_API_KEY`. Get it at https://console.typesafe.ai/keys.
   - The OpenAI key: the setting `openai_api_key` or the variable `OPENAI_API_KEY`. Get it at https://platform.openai.com/api-keys.
   - The Google key: the setting `google_api_key` or the variable `GEMINI_API_KEY`. Get it at https://aistudio.google.com/docs/api-key. The plugin does not read `GOOGLE_API_KEY`.
@@ -148,8 +148,8 @@ More than one can hold. Report every one that holds.
 - The environment variable `CLAUDE_CODE_EFFORT_LEVEL` is set. It outranks the plugin's effort, and the line shows `env effort`.
 - The person's organization `availableModels` list can replace the pick with another model.
 - The call passes `effort`. The plugin keeps it, and the line shows `caller effort`.
-- `models` is not valid. A call the scope routes skips with `models not valid: run setup`.
-- A call the scope routes skips and logs `skipped, <reason>`. The reasons are below.
+- `models` is not valid. A call the scope covers skips with `models not valid: run setup`.
+- A call the scope covers skips and logs `skipped, <reason>`. The reasons are below.
 
 ### The routed line
 

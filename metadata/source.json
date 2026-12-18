@@ -54,7 +54,7 @@
 		},
 		"scope": {
 			"title": "Routing scope",
-			"description": "Which subagents are routed: core (the narrow set of agents, as the README lists) or extended (also other agents, as the README lists)."
+			"description": "Which subagents are routed: core (only the agents the README lists for core) or extended (also other agents, as the README lists)."
 		}
 	},
 	"models": {

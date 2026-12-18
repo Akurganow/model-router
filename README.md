@@ -121,8 +121,8 @@ the task and its role text, a short text about the agent, and answers these ques
   can raise the level, as
   [the judgment and visible questions](plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions)
   explain.
-- How much work the task takes. The answer picks the effort from the fixed
-  effort ladder. [model-choice.md](plugins/model-router/docs/model-choice.md) says why
+- How much work the task takes. This answer and the level together pick the
+  effort from the effort ladder. [model-choice.md](plugins/model-router/docs/model-choice.md) says why
   the levels and the effort ladder are what they are.
 
 The `provider` setting names the scoring model, and `typesafe`, which is Jev,
@@ -202,5 +202,5 @@ MIT, as [LICENSE](LICENSE) states.
 
 ## To do
 
-- Score with more models.
+- Score with the models of more providers.
   Candidates not supported yet: Liquid D1, Microsoft Decision 1.1 and Nace.AI Drex.

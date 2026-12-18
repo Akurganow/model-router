@@ -4,7 +4,7 @@ import logging
 from functools import partial
 
 # What Python names when Hermes's own code has no delegation provider support.
-OLD_CORE_MODULES = ("agent", "agent.delegation_provider")
+OLD_HERMES_MODULES = ("agent", "agent.delegation_provider")
 
 
 def _load_provider():
@@ -17,7 +17,7 @@ def register(ctx):
     try:
         provider_class = _load_provider()
     except ModuleNotFoundError as error:
-        if error.name not in OLD_CORE_MODULES:
+        if error.name not in OLD_HERMES_MODULES:
             raise
         logging.getLogger(__name__).warning(
             "This Hermes core has no delegation providers (agent.delegation_provider is missing). "

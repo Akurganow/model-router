@@ -12,8 +12,8 @@ This plugin is a mod: a plugin whose `hooks/hooks.json` has a
 
 - It scores each Agent call it routes through the scoring model of the
   `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default.
-  The model reads the task and the role text, the
-  request's `role` field. One request asks how much judgment the task needs and how much work
+  The model reads the task and the role text, a short text about the agent in the
+  request's `role` field. One request asks the tier question, how much judgment the task needs, and the work question, how much work
   it takes, and two yes/no questions that can raise the tier level, as
   [the judgment and visible questions](docs/model-choice.md#the-judgment-and-visible-questions)
   explain.
@@ -36,8 +36,8 @@ asks six questions. The answers for this plugin:
 - **Acts on your machine as you?** No. It reads no files, writes no files of
   its own and starts no program.
 - **Reads your secrets?** Only its own keys, which [Keys](#keys) lists.
-  Claude Code hands it each as a sensitive plugin option from secure storage.
-  When an option is empty, the plugin reads the key from its variable. It reads a
+  Claude Code hands it each key setting as a sensitive plugin option from secure storage.
+  When a key setting is empty, the plugin reads the key from its variable. It reads a
   key only for a holder the `provider` and `gateway` settings allow. It reads one more environment
   variable, `CLAUDE_CODE_EFFORT_LEVEL`, and only to see whether it is set. It
   never sends its value anywhere. It reads no file.
@@ -429,9 +429,9 @@ different setting.
 
 ## Routing
 
-The tier question, how much judgment the task needs, picks the level. The plugin stays at level 1 unless an end
+The tier question picks the level. The plugin stays at level 1 unless an end
 is clearly more likely.
-[model-choice.md](docs/model-choice.md#the-middle-level) explains the factors.
+[model-choice.md](docs/model-choice.md#the-pick-rule) explains the factors.
 
 ### Precedence
 
@@ -472,8 +472,8 @@ The scoring model answers another question: how much work the task takes once th
 judgment is settled, as a work level from 0 to 2. The level rests on the middle
 and moves to an end only when the model gives that end more than a fitted factor
 times the middle's probability: 2.38 for level 0 and 1.41 for level 2. The
-factors are fitted to Jev, and the other providers use them unfitted. The work level then maps to
-an effort per model:
+factors are fitted to Jev, and the other providers use them unfitted. The effort ladder then gives
+the effort for the model and the work level:
 
 | work level | haiku | sonnet | opus |
 | --- | --- | --- | --- |
@@ -496,8 +496,8 @@ that an agent definition sets, as
 
 ## Which calls are routed
 
-The `scope` setting decides which Agent calls the plugin routes. Each scope passes
-through a call that sets a `model` or a `name`, a fork, and a call your permission rules deny.
+The `scope` setting decides which Agent calls the plugin routes. Under each scope, a call that
+sets a `model` or a `name`, a fork, and a call your permission rules deny pass through with no routing line.
 
 Under `core`, the default, the plugin routes a call to one of the built-in agents
 `general-purpose`, `claude`, `Explore` and `Plan`, as Claude Code ships them. A
@@ -521,7 +521,7 @@ has offered.
 Claude Code does not expose the model or the effort an agent definition sets.
 So under `extended`, a routed call's model and effort replace the ones the
 definition sets. A plugin agent that pins a strong model can therefore run on
-the model of a smaller slot. A caller's own `effort` is kept, as under `core`. Keep `core`
+a smaller model. A caller's own `effort` is kept, as under `core`. Keep `core`
 for agents whose model or effort you chose on purpose.
 
 Under each scope, agents that a workflow script starts, teammates, resumed
@@ -547,7 +547,7 @@ model-router L0 haiku · medium · p=0.91/0.62 · typesafe jev-1.14.0 · 812/9 t
 ```
 
 A routed line reads `L<level> <model> · <effort or kept label> · p=<tier>/<work>`.
-The probabilities belong to the chosen level and the chosen work level.
+The probabilities belong to the chosen tier level and the chosen work level.
 [The routing line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line)
 says what the tail holds and how a fallback ends the line. A kept caller effort shows as
 `caller effort`, and a `CLAUDE_CODE_EFFORT_LEVEL` that is set shows as
@@ -561,7 +561,7 @@ Claude Code then refuses adds a second line, `denied`.
   that name a model pass through under each scope. Under `core`, agents other
   than the four built-ins pass through too. Run `/model-router:scope` to see
   the scope, and [the cases of each scope](#which-calls-are-routed) list them. Enable the plugin in `/plugin`.
-- A call the scope routes shows `skipped, <cause>` and runs unchanged. The causes are:
+- A call the scope covers shows `skipped, <cause>` and runs unchanged. The causes are:
   - `key unset`: no path the `gateway` setting allows has a key. [Keys](#keys)
     says where the plugin looks. Set one as [Set up](#set-up) says for your app,
     then run `/reload-plugins`. In the desktop app a saved key can read back as

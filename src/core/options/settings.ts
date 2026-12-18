@@ -75,7 +75,7 @@ const TEXTS: Readonly<Record<ValueSetting, ValueText<string>>> = {
 		about: "which tasks the plugin routes",
 		question: "Which tasks should the plugin route?",
 		consequences: {
-			core: "the narrow set of agents, as the README lists",
+			core: "only the agents the README lists for core",
 			extended: "also other agents, as the README lists",
 		},
 	} satisfies ValueText<Scope>,

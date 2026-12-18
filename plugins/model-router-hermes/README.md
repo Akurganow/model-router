@@ -4,7 +4,7 @@ A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin that picks
 
 ## What it does
 
-- It is a delegation backend named `model-router`. It scores each `delegate_task` task through the scoring model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks how much judgment the task needs and how much work it takes, and two yes/no questions that can raise the tier level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
+- It is a delegation backend named `model-router`. It scores each `delegate_task` task through the scoring model of the `provider` setting, [Jev](https://docs.typesafe.ai) from TypeSafe by default. One request asks the tier question, how much judgment the task needs, and the work question, how much work it takes, and two yes/no questions that can raise the tier level, as [the judgment and visible questions](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-judgment-and-visible-questions) explain.
 - It routes the tasks of `delegate_task` only. The main turn is never routed.
 - Level 0 gives the task your `small_model`, level 1 your `middle_model` and level 2 your `large_model`. A slot can be unset. Its level then keeps Hermes's model and gets the effort alone, as [Models](#models) says.
 - It sets the effort from the effort ladder, as [Effort](#effort) says.
@@ -160,9 +160,9 @@ An unset slot keeps the route Hermes would give the task, and the line names the
 
 ## Routing
 
-The tier question, how much judgment the task needs, picks the level, and the level picks the slot, as [the table under A slot with no model](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-slot-with-no-model) lists.
+The tier question picks the level, and the level picks the slot, as [the table under A slot with no model](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-slot-with-no-model) lists.
 
-The plugin stays at level 1 unless an end is clearly more likely. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-middle-level) explains the factors. A level whose slot is unset runs the child on the route Hermes would give it, as [the rule of an unset slot](#models) says.
+The plugin stays at level 1 unless an end is clearly more likely. [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-pick-rule) explains the factors. A level whose slot is unset runs the child on the route Hermes would give it, as [the rule of an unset slot](#models) says.
 
 ### Precedence
 
@@ -172,7 +172,7 @@ Your `delegation` section outranks the delegating model, and both outrank the sc
 | --- | --- | --- |
 | 1 | `model`, `provider`, `base_url` or `api_key` set in the `delegation` section. The plugin changes no model, and the line shows `subagent model set`. | A non-empty `delegation.reasoning_effort`. The plugin sets no effort, and the line shows `config effort`. |
 | 2 | The task's `level`. The task takes that level's model, unscored, and carries no line while that model is set. | The task's `reasoning_effort`. Every route of the task carries it, a skipped one too, and a routed line shows `caller effort`. |
-| 3 | The level the scoring model picks. | That level's effort on the effort ladder. |
+| 3 | The level the scoring model picks. | The effort ladder's effort for that level and the work level. |
 | 4 | | None, for a task with a `level` and no effort above. Hermes gives it the parent's effort. |
 
 The route starts as the whole `delegation` section, as Hermes's default backend returns it. Two settings of that section, `api_mode` and `request_overrides`, therefore apply at every level. They also apply when the plugin changes the provider. That is a known limit: an `api_mode` set for one provider reaches a child on another.
