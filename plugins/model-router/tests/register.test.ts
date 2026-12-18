@@ -103,7 +103,7 @@ test(
 		expect(h.request.init?.headers?.Authorization).toBe("Bearer test-key");
 		expect(h.request.init?.headers?.["Content-Type"]).toBe("application/json");
 		const body = JSON.parse(h.sent ?? "");
-		expect(body.model).toBe("jev-latest");
+		expect(body.model).toBe("jev-1.16.0");
 		expect(body.state.description).toBe("write hello");
 	},
 );
@@ -119,7 +119,7 @@ test(
 		};
 		const { h } = await callOnce($, on, {}, { env });
 		expect(h.request.url).toBe("https://api.typesafe.ai/v1/systemone");
-		expect(JSON.parse(h.sent ?? "").model).toBe("jev-latest");
+		expect(JSON.parse(h.sent ?? "").model).toBe("jev-1.16.0");
 		expect(h.debug.length).toBe(1);
 	},
 );

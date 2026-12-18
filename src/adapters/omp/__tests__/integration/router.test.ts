@@ -43,7 +43,7 @@ test("a request carries the tier and work questions, and the key goes in the hea
 	await world.toolCall("c", { tasks: [{ task: "level0 Do it", name: "Foo" }] });
 	assert.equal(world.sent.length, 1);
 	assert.deepEqual(world.sent[0]?.body, {
-		model: "jev-latest",
+		model: "jev-1.16.0",
 		state: {
 			role: DEFAULT_ROLE,
 			description: "Foo",

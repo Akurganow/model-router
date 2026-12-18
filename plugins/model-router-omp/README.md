@@ -74,7 +74,7 @@ Scoring takes an API key. From omp 18.13.2, a stored login for the id is skipped
 
 The `provider` and `gateway` settings decide who receives each task. By default, `provider` is `typesafe` and `gateway` is `direct`. [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) lists the other values, says which of them cost more and tells where each sends the task. Who receives a batch item under each value: [PRIVACY.md](PRIVACY.md).
 
-[The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says when the `jev-latest` alias moves.
+[The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says which Jev release the plugin asks for.
 
 Switch them with `/model-router:provider` or `/model-router:gateway`, or in omp's `/settings` → Plugins, under the name omp installed it with: `model-router-omp` from the git catalogue, `@akurganow/model-router` from npm. The plugin reads these settings on every batch, so a change reaches the next batch with no reload.
 

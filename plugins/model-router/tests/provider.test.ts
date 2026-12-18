@@ -55,7 +55,7 @@ test(
 );
 
 test(
-	"after a 503 the call falls back, each request with its own host, key and jev-latest",
+	"after a 503 the call falls back, each request with its own host, key and model name",
 	{ options: { ...BOTH_KEYS, gateway: "auto" } },
 	async ($, on) => {
 		const { h } = await callOnce(
@@ -73,7 +73,7 @@ test(
 			"Bearer openrouter-key",
 		]);
 		expect(h.requests.map((r) => JSON.parse(r.init?.body ?? "").model)).toEqual(
-			["jev-latest", "jev-latest"],
+			["jev-1.16.0", "typesafe/jev-1.16"],
 		);
 		expect(h.received.model).toBe("haiku");
 		expect(h.logs).toEqual([
@@ -230,7 +230,7 @@ for (const models of ["", "   "])
 		{ options: { api_key: "typesafe-key", models } },
 		async ($, on) => {
 			const { h } = await callOnce($, on);
-			expect(JSON.parse(h.sent ?? "").model).toBe("jev-latest");
+			expect(JSON.parse(h.sent ?? "").model).toBe("jev-1.16.0");
 		},
 	);
 

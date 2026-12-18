@@ -301,8 +301,8 @@ values, says which of them cost more and tells where each sends the task.
 [PRIVACY.md](PRIVACY.md) says which company receives the task under each
 value.
 
-[The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says when the
-`jev-latest` alias moves.
+[The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says which
+Jev release the plugin asks for.
 
 ### The scoring model of each provider
 

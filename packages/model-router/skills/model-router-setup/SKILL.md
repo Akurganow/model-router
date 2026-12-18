@@ -83,7 +83,7 @@ When the person wants another scoring model for one provider, follow these steps
   gateway: auto (typesafe, then openrouter)
   scope: core
   models: unset
-  typesafe model: jev-latest (OpenRouter: jev-latest)
+  typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)
   typesafe key: set
   openrouter key: unset
   ```

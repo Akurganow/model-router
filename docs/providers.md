@@ -156,7 +156,7 @@ provider: typesafe
 gateway: direct (typesafe)
 scope: core
 models: {openai:gpt-6-luna}
-typesafe model: jev-latest (OpenRouter: jev-latest)
+typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)
 openai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)
 google model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)
 perplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)
@@ -291,8 +291,8 @@ Each provider and path has its own address and model:
 
 | `provider` | Path | Address | Model |
 | :-- | :-- | :-- | :-- |
-| `typesafe` | direct | `https://api.typesafe.ai/v1/systemone` | `jev-latest` |
-| `typesafe` | OpenRouter | `https://openrouter.ai/api/v1/systemone` | `jev-latest` |
+| `typesafe` | direct | `https://api.typesafe.ai/v1/systemone` | `jev-1.16.0` |
+| `typesafe` | OpenRouter | `https://openrouter.ai/api/v1/systemone` | `typesafe/jev-1.16` |
 | `openai` | direct | `https://api.openai.com/v1/decisions` | `gpt-6-luna` |
 | `openai` | OpenRouter | `https://openrouter.ai/api/alpha/decisions` | `openai/gpt-6-luna-decisions` |
 | `google` | direct | `https://generativelanguage.googleapis.com/v1beta/decisions` | `gemini-decision-1` |
@@ -302,9 +302,11 @@ Each provider and path has its own address and model:
 
 [Perplexity's Decisions API reference](https://docs.perplexity.ai/api-reference/decisions-post.md) documents its direct path.
 
-Under `typesafe`, both paths get the alias `jev-latest`, which TypeSafe and OpenRouter point at the newest Jev release.
-The alias moves when a release ships, so the picks can shift with no change to the plugin.
-[TypeSafe's Models page](https://docs.typesafe.ai/models) says which version it points to, and the routing line names the model that answered.
+Under `typesafe`, the direct path asks `jev-1.16.0` and the OpenRouter path asks its slug, `typesafe/jev-1.16`.
+It is TypeSafe's long-term-support release: [TypeSafe's Models page](https://docs.typesafe.ai/models) guarantees it through 2028-12-16 and promises 12 months' notice before it retires.
+The name is pinned, so the picks do not shift when an alias moves.
+To follow an alias instead, set `models` to `{typesafe:jev-latest}`; the picks can then shift when a release ships.
+The routing line names the model that answered.
 
 The plugin sets exactly four request headers:
 

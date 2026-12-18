@@ -53,7 +53,7 @@ test(
 				"gateway: auto (typesafe, then openrouter)",
 				"scope: extended",
 				"models: unset",
-				"typesafe model: jev-latest (OpenRouter: jev-latest)",
+				"typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)",
 				"openai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)",
 				"google model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)",
 				"perplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)",
@@ -69,7 +69,7 @@ test(
 test("a key that is empty in both places reads as unset", async ($, on) => {
 	const h = harness(on, { env: { TYPESAFE_API_KEY: "" } });
 	expect((await configTool($)).result).toBe(
-		"provider: typesafe\ngateway: direct (typesafe)\nscope: core\nmodels: unset\ntypesafe model: jev-latest (OpenRouter: jev-latest)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\ntypesafe key: unset",
+		"provider: typesafe\ngateway: direct (typesafe)\nscope: core\nmodels: unset\ntypesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\ntypesafe key: unset",
 	);
 	expect(h.envReads).toEqual(["TYPESAFE_API_KEY"]);
 });
@@ -81,7 +81,7 @@ test(
 		const h = harness(on, { env: { TYPESAFE_API_KEY: "never-read" } });
 		const { result } = await configTool($);
 		expect(result).toBe(
-			"provider: typesafe\ngateway: openrouter (openrouter)\nscope: core\nmodels: unset\ntypesafe model: jev-latest (OpenRouter: jev-latest)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\nopenrouter key: unset",
+			"provider: typesafe\ngateway: openrouter (openrouter)\nscope: core\nmodels: unset\ntypesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\nopenrouter key: unset",
 		);
 		expect(h.envReads).toEqual(["OPENROUTER_API_KEY"]);
 	},
@@ -288,7 +288,7 @@ test("a models write needs no dialog", async ($, on) => {
 	expect((await modelsTool($, "{openai:gpt-6-luna}")).result).toBe(
 		[
 			"models: {openai:gpt-6-luna}",
-			"typesafe model: jev-latest (OpenRouter: jev-latest)",
+			"typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)",
 			"openai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)",
 			"google model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)",
 			"perplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)",

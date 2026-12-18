@@ -94,7 +94,7 @@ provider: typesafe
 gateway: auto (typesafe, then openrouter)
 scope: core
 models: unset
-typesafe model: jev-latest (OpenRouter: jev-latest)
+typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)
 small_model: acme/small
 middle_model: unset
 large_model: unset
