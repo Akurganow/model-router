@@ -18,7 +18,7 @@ Jev is the model the questions are fitted to, and only some paths serve it.
 Follow the steps in order.
 The type check and the tests name some of the places that change.
 No check names the rest, and most of this skill lists them.
-The change also follows [Build and check](../../../CONTRIBUTING.md#build-and-check), [Before you push](../../../AGENTS.md#before-you-push) and [Four harnesses, one behaviour](../../../AGENTS.md#four-harnesses-one-behaviour).
+The change also follows [Build and check](../../../CONTRIBUTING.md#build-and-check), [Before you push](../pull-request/SKILL.md#before-you-push) and [Four harnesses, one behaviour](../../../AGENTS.md#four-harnesses-one-behaviour).
 So every check runs again after the last edit.
 
 ## Check the provider's API first
@@ -146,7 +146,7 @@ The next step holds only when the maintainer sent a new status on to the next at
 47. Add the name to `MAKERS` in `src/core/providers/provider.ts`.
 
 The route test pins the address of a path only once its `ADDRESSES` row exists, and a wrong address sends the key and the task text to another host.
-So the provider's own address rows come first, as [Tests](../../../AGENTS.md#tests) asks.
+So the provider's own address rows come first, as [the rules for tests](../../rules/tests.md) asks.
 
 48. Give `ADDRESSES` in `src/core/__tests__/integration/route.test.ts` a row for each new path of the module. A row holds the address, the model name sent, the key header as a name and value pair, a reply in the endpoint's own format, and the model and token counts the decision then holds. Formats that read a map-shaped reply can differ only in the names of the token counts, so the row holds the reply and the counts.
 49. Add a test with a URL constant like `TYPESAFE_URL` in `plugins/model-router/tests/keys.test.ts`, one for each new address. A reply that the harness's default System One map does not satisfy needs a `text` of its own, as `OPENAI_ANSWER` is.
