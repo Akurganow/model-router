@@ -128,7 +128,103 @@ test("a setting that is not valid gives its setup reason, and no key is looked u
 	}
 });
 
+const NO_US = (provider: string) =>
+	`no US-only address for ${provider}: run setup`;
+
+test("direct-us with a provider that has no US-only address gives its setup reason, and no key is looked up", async () => {
+	for (const provider of ["google", "perplexity"]) {
+		const settings = settingsOf({ provider, gateway: "direct-us" });
+		assert.deepEqual(settings, { skipped: NO_US(provider) });
+		const looked: string[] = [];
+		await collectKeys(settings, async (holder) => {
+			looked.push(holder);
+			return "test-key";
+		});
+		assert.deepEqual(looked, []);
+	}
+});
+
+test("direct-us is valid with typesafe and openai, and openrouter-us with every provider", () => {
+	for (const provider of ["typesafe", "openai"])
+		assert.deepEqual(settingsOf({ provider, gateway: "direct-us" }), {
+			provider,
+			gateway: "direct-us",
+			scope: "core",
+			models: {},
+		});
+	for (const provider of MAKERS)
+		assert.deepEqual(settingsOf({ provider, gateway: "openrouter-us" }), {
+			provider,
+			gateway: "openrouter-us",
+			scope: "core",
+			models: {},
+		});
+	for (const provider of ["", "  ", null, undefined])
+		assert.equal(
+			"skipped" in settingsOf({ provider, gateway: "direct-us" }),
+			false,
+		);
+});
+
+test("the missing US-only address reports after a provider or gateway that is not valid and before scope and models", () => {
+	const pair = { provider: "google", gateway: "direct-us" };
+	assert.deepEqual(settingsOf({ ...pair, provider: "auto" }), {
+		skipped: "provider not valid: run setup",
+	});
+	assert.deepEqual(settingsOf({ provider: "google", gateway: "fast" }), {
+		skipped: "gateway not valid: run setup",
+	});
+	assert.deepEqual(settingsOf({ ...pair, scope: "wide", models: "{bad" }), {
+		skipped: NO_US("google"),
+	});
+});
+
+test("the provider and gateway lines of a pair with no US-only address carry the reason", () => {
+	const pair = { provider: "perplexity", gateway: "direct-us" };
+	assert.equal(
+		valueLine("gateway", pair),
+		"gateway: direct-us (no US-only address for perplexity: run setup)",
+	);
+	assert.equal(
+		valueLine("provider", pair),
+		"provider: perplexity (no US-only address for perplexity: run setup)",
+	);
+	assert.equal(valueLine("scope", pair), "scope: core");
+	assert.equal(
+		valueLine("gateway", { ...pair, scope: "wide" }),
+		"gateway: direct-us (no US-only address for perplexity: run setup)",
+	);
+	assert.equal(
+		valueLine("provider", { provider: "openai", gateway: "direct-us" }),
+		"provider: openai",
+	);
+});
+
+test("the report of a pair with no US-only address gives the reason and no key line", () => {
+	assert.equal(
+		settingsReport({ provider: "google", gateway: "direct-us" }, [], {
+			google: "key-1",
+			openrouter: "key-2",
+		}),
+		"provider: google (no US-only address for google: run setup)\n" +
+			"gateway: direct-us (no US-only address for google: run setup)\nscope: core\n" +
+			UNSET_MODELS,
+	);
+});
+
 test("the gateway line names the holders its value allows, in order", () => {
+	assert.equal(
+		valueLine("gateway", { gateway: "direct-us" }),
+		"gateway: direct-us (typesafe)",
+	);
+	assert.equal(
+		valueLine("gateway", { provider: "openai", gateway: "direct-us" }),
+		"gateway: direct-us (openai)",
+	);
+	assert.equal(
+		valueLine("gateway", { provider: "google", gateway: "openrouter-us" }),
+		"gateway: openrouter-us (openrouter)",
+	);
 	assert.equal(
 		valueLine("gateway", { gateway: "direct" }),
 		"gateway: direct (typesafe)",
@@ -222,6 +318,8 @@ test("labels carry the consequences of each value", () => {
 		"auto - the provider's own API, then OpenRouter if it fails",
 		"openrouter-first - OpenRouter, then the provider's own API if it fails",
 		"openrouter - OpenRouter only",
+		"direct-us - the provider's own US-only API; typesafe and openai only",
+		"openrouter-us - OpenRouter's US-only API; needs a plan with in-region routing",
 	]);
 	assert.deepEqual(ask("scope", "core").options, [
 		"core - the default agents only",
@@ -426,7 +524,7 @@ test("settingsReport gives key lines only when every setting is valid", () => {
 	);
 	assert.equal(
 		settingsReport({ gateway: "fast" }, [], KEY),
-		"provider: typesafe\ngateway: fast (not valid: use one of direct, auto, openrouter-first, openrouter)\nscope: core\n" +
+		"provider: typesafe\ngateway: fast (not valid: use one of direct, auto, openrouter-first, openrouter, direct-us, openrouter-us)\nscope: core\n" +
 			UNSET_MODELS,
 	);
 	assert.equal(

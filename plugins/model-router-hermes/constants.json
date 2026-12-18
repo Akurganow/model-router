@@ -42,29 +42,40 @@
 		},
 		{
 			"name": "gateway",
-			"values": ["direct", "auto", "openrouter-first", "openrouter"],
+			"values": [
+				"direct",
+				"auto",
+				"openrouter-first",
+				"openrouter",
+				"direct-us",
+				"openrouter-us"
+			],
 			"default": "direct",
 			"skip": "model-router skipped, gateway not valid: run setup",
-			"notValid": "gateway: {stored} (not valid: use one of direct, auto, openrouter-first, openrouter)",
+			"notValid": "gateway: {stored} (not valid: use one of direct, auto, openrouter-first, openrouter, direct-us, openrouter-us)",
 			"valueLines": {
 				"direct": "gateway: direct",
 				"auto": "gateway: auto",
 				"openrouter-first": "gateway: openrouter-first",
-				"openrouter": "gateway: openrouter"
+				"openrouter": "gateway: openrouter",
+				"direct-us": "gateway: direct-us",
+				"openrouter-us": "gateway: openrouter-us"
 			},
-			"useOneOf": "gateway: use one of direct, auto, openrouter-first, openrouter",
+			"useOneOf": "gateway: use one of direct, auto, openrouter-first, openrouter, direct-us, openrouter-us",
 			"already": {
 				"direct": "gateway unchanged: already direct",
 				"auto": "gateway unchanged: already auto",
 				"openrouter-first": "gateway unchanged: already openrouter-first",
-				"openrouter": "gateway unchanged: already openrouter"
+				"openrouter": "gateway unchanged: already openrouter",
+				"direct-us": "gateway unchanged: already direct-us",
+				"openrouter-us": "gateway unchanged: already openrouter-us"
 			},
 			"unchanged": "gateway unchanged: ",
 			"refused": "gateway unchanged: only a local session can change it",
 			"command": {
 				"name": "model-router-gateway",
-				"description": "Shows or changes how OpenRouter is used for the provider: direct, auto, openrouter-first, openrouter.",
-				"argsHint": "<direct|auto|openrouter-first|openrouter>"
+				"description": "Shows or changes how OpenRouter is used for the provider: direct, auto, openrouter-first, openrouter, direct-us, openrouter-us.",
+				"argsHint": "<direct|auto|openrouter-first|openrouter|direct-us|openrouter-us>"
 			}
 		}
 	],
@@ -92,6 +103,14 @@
 			"openrouter": {
 				"holders": ["openrouter"],
 				"lines": ["provider: typesafe", "gateway: openrouter (openrouter)"]
+			},
+			"direct-us": {
+				"holders": ["typesafe"],
+				"lines": ["provider: typesafe", "gateway: direct-us (typesafe)"]
+			},
+			"openrouter-us": {
+				"holders": ["openrouter"],
+				"lines": ["provider: typesafe", "gateway: openrouter-us (openrouter)"]
 			}
 		},
 		"openai": {
@@ -113,6 +132,14 @@
 			"openrouter": {
 				"holders": ["openrouter"],
 				"lines": ["provider: openai", "gateway: openrouter (openrouter)"]
+			},
+			"direct-us": {
+				"holders": ["openai"],
+				"lines": ["provider: openai", "gateway: direct-us (openai)"]
+			},
+			"openrouter-us": {
+				"holders": ["openrouter"],
+				"lines": ["provider: openai", "gateway: openrouter-us (openrouter)"]
 			}
 		},
 		"google": {
@@ -134,6 +161,18 @@
 			"openrouter": {
 				"holders": ["openrouter"],
 				"lines": ["provider: google", "gateway: openrouter (openrouter)"]
+			},
+			"direct-us": {
+				"holders": [],
+				"lines": [
+					"provider: google (no US-only address for google: run setup)",
+					"gateway: direct-us (no US-only address for google: run setup)"
+				],
+				"skip": "model-router skipped, no US-only address for google: run setup"
+			},
+			"openrouter-us": {
+				"holders": ["openrouter"],
+				"lines": ["provider: google", "gateway: openrouter-us (openrouter)"]
 			}
 		},
 		"perplexity": {
@@ -158,6 +197,18 @@
 			"openrouter": {
 				"holders": ["openrouter"],
 				"lines": ["provider: perplexity", "gateway: openrouter (openrouter)"]
+			},
+			"direct-us": {
+				"holders": [],
+				"lines": [
+					"provider: perplexity (no US-only address for perplexity: run setup)",
+					"gateway: direct-us (no US-only address for perplexity: run setup)"
+				],
+				"skip": "model-router skipped, no US-only address for perplexity: run setup"
+			},
+			"openrouter-us": {
+				"holders": ["openrouter"],
+				"lines": ["provider: perplexity", "gateway: openrouter-us (openrouter)"]
 			}
 		}
 	},

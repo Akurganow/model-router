@@ -1,7 +1,7 @@
 {
 	"name": "model-router",
 	"version": "0.31.0",
-	"description": "Routes each subagent to a Claude model and effort that fits its task, judged by Jev or the decision model the provider option names. For each routed Agent call it sends the task text, condensed to at most 12,000 characters, the agent's description, cut to 500 characters, and the call's one-line description, all with token-shaped strings such as keys masked, to the provider's own API (api.typesafe.ai, api.openai.com, generativelanguage.googleapis.com or api.perplexity.ai), to openrouter.ai or to both, as its provider and gateway options allow, each with its own key. The built-in general-purpose and claude agents send a fixed text in place of their description. The scope option picks the calls: core routes the four built-in agents, extended also routes user, project and plugin agents and sends their text. A config tool opens the plugin's own dialog to change the provider, gateway and scope options. A key set as an environment variable is visible to every process Claude Code starts.",
+	"description": "Routes each subagent to a Claude model and effort that fits its task, judged by Jev or the decision model the provider option names. For each routed Agent call it sends the task text, condensed to at most 12,000 characters, the agent's description, cut to 500 characters, and the call's one-line description, all with token-shaped strings such as keys masked, to the provider's own API (api.typesafe.ai, api.openai.com, generativelanguage.googleapis.com or api.perplexity.ai), to openrouter.ai or to both, or to a US-only host (api.us.typesafe.ai, us.api.openai.com or us.openrouter.ai), as its provider and gateway options allow, each with its own key. The built-in general-purpose and claude agents send a fixed text in place of their description. The scope option picks the calls: core routes the four built-in agents, extended also routes user, project and plugin agents and sends their text. A config tool opens the plugin's own dialog to change the provider, gateway and scope options. A key set as an environment variable is visible to every process Claude Code starts.",
 	"author": {
 		"name": "Akurganow",
 		"url": "https://github.com/Akurganow"
@@ -30,8 +30,8 @@
 			"content": "Call the tool mcp__model-router__config. With no setting it shows the router's settings. With the setting \"provider\" it asks the person whose model should score subagent calls and applies the answer. Pass no value, because the person chooses in the dialog. Show the tool's reply to the person. If the tool is missing, tell the person to open /config, find the model-router plugin, and set its provider option in the plugin's settings."
 		},
 		"gateway": {
-			"description": "Shows or changes how OpenRouter is used for the provider: direct, auto, openrouter-first, openrouter.",
-			"argumentHint": "[direct|auto|openrouter-first|openrouter]",
+			"description": "Shows or changes how OpenRouter is used for the provider: direct, auto, openrouter-first, openrouter, direct-us, openrouter-us.",
+			"argumentHint": "[direct|auto|openrouter-first|openrouter|direct-us|openrouter-us]",
 			"content": "Call the tool mcp__model-router__config. With no setting it shows the router's settings. With the setting \"gateway\" it asks the person how OpenRouter should be used for the provider and applies the answer. Pass no value, because the person chooses in the dialog. Show the tool's reply to the person. If the tool is missing, tell the person to open /config, find the model-router plugin, and set its gateway option in the plugin's settings."
 		},
 		"scope": {
@@ -51,8 +51,15 @@
 		"gateway": {
 			"type": "string",
 			"title": "OpenRouter gateway",
-			"description": "How the provider is reached: direct (its own API only), auto (its own API, then OpenRouter), openrouter-first (OpenRouter, then its own API) or openrouter (OpenRouter only).",
-			"options": ["direct", "auto", "openrouter-first", "openrouter"],
+			"description": "How the provider is reached: direct (its own API only), auto (its own API, then OpenRouter), openrouter-first (OpenRouter, then its own API), openrouter (OpenRouter only), direct-us (its own US-only API; typesafe and openai only) or openrouter-us (OpenRouter's US-only API).",
+			"options": [
+				"direct",
+				"auto",
+				"openrouter-first",
+				"openrouter",
+				"direct-us",
+				"openrouter-us"
+			],
 			"default": "direct"
 		},
 		"scope": {
@@ -71,31 +78,31 @@
 		"api_key": {
 			"type": "string",
 			"title": "TypeSafe API key",
-			"description": "The plugin sends it to TypeSafe when provider is typesafe and gateway is not openrouter.",
+			"description": "The plugin sends it to TypeSafe when provider is typesafe and gateway is direct, auto, openrouter-first or direct-us.",
 			"sensitive": true
 		},
 		"openai_api_key": {
 			"type": "string",
 			"title": "OpenAI API key",
-			"description": "The plugin sends it to OpenAI when provider is openai and gateway is not openrouter.",
+			"description": "The plugin sends it to OpenAI when provider is openai and gateway is direct, auto, openrouter-first or direct-us.",
 			"sensitive": true
 		},
 		"google_api_key": {
 			"type": "string",
 			"title": "Google API key",
-			"description": "The plugin sends it to Google when provider is google and gateway is not openrouter.",
+			"description": "The plugin sends it to Google when provider is google and gateway is direct, auto or openrouter-first.",
 			"sensitive": true
 		},
 		"perplexity_api_key": {
 			"type": "string",
 			"title": "Perplexity API key",
-			"description": "The plugin sends it to Perplexity when provider is perplexity and gateway is not openrouter.",
+			"description": "The plugin sends it to Perplexity when provider is perplexity and gateway is direct, auto or openrouter-first.",
 			"sensitive": true
 		},
 		"openrouter_api_key": {
 			"type": "string",
 			"title": "OpenRouter API key",
-			"description": "The plugin sends it to OpenRouter when gateway is not direct.",
+			"description": "The plugin sends it to OpenRouter when gateway is auto, openrouter-first, openrouter or openrouter-us.",
 			"sensitive": true
 		}
 	}

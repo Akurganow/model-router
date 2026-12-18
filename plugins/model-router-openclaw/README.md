@@ -138,7 +138,7 @@ The requester is the agent that makes the `sessions_spawn` call. The target agen
 Three commands show or change an option:
 
 - `/model-router-provider [typesafe|openai|google|perplexity]`
-- `/model-router-gateway [direct|auto|openrouter-first|openrouter]`
+- `/model-router-gateway [direct|auto|openrouter-first|openrouter|direct-us|openrouter-us]`
 - `/model-router-scope [core|extended]`
 
 [The option commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-option-commands) say what a command prints. A command from the owner with a valid value that differs from the stored text writes it to your OpenClaw config.
@@ -261,13 +261,14 @@ These spawns pass through unchanged, and the plugin logs nothing:
 For every other spawn, the gates run in this order. The first that fails skips the spawn with its reason, and OpenClaw runs the spawn as it would without the plugin. A tag says which spawns the gate can stop: "(every spawn)" includes [the requesting agent's own spawn](#the-spawn-of-the-requesting-agent-itself), "(another agent)" does not, and "(requesting agent)" stops only that spawn.
 
 1. (every spawn) `<setting> not valid: run setup`: a stored `provider`, `gateway` or `scope` holds a value outside its list, or `models` is not valid. [Not valid: run setup](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-setting-that-is-not-valid) says which setting the reason names and how to set a valid value.
-2. (every spawn) `key unset`: no path the `gateway` setting allows has a key.
-3. (another agent) `<id> is outside the core scope`: under `core`, the spawn names another agent.
-4. (every spawn) `subagent model set`: `agents.defaults.subagents.model`, or the target agent's `subagents.model`, is set. OpenClaw's own choice decides.
-5. (another agent) `<id> agent discovery failed`: under `extended`, the plugin cannot read OpenClaw's config.
-6. (another agent) `<id> agent unknown`: under `extended`, the agent is not in [the roster](#the-agent-roster).
-7. (another agent) `<id> sets its own model`: under `extended`, the agent's entry sets a `model`.
-8. (requesting agent) `settings unreadable`: the plugin cannot read OpenClaw's live config. A spawn of another agent stops at gate 3 or gate 5 first.
+2. (every spawn) `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. The reason shows before a `scope` or `models` value that is not valid. The plugin reads no key and sends nothing. [A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says what to set.
+3. (every spawn) `key unset`: no path the `gateway` setting allows has a key.
+4. (another agent) `<id> is outside the core scope`: under `core`, the spawn names another agent.
+5. (every spawn) `subagent model set`: `agents.defaults.subagents.model`, or the target agent's `subagents.model`, is set. OpenClaw's own choice decides.
+6. (another agent) `<id> agent discovery failed`: under `extended`, the plugin cannot read OpenClaw's config.
+7. (another agent) `<id> agent unknown`: under `extended`, the agent is not in [the roster](#the-agent-roster).
+8. (another agent) `<id> sets its own model`: under `extended`, the agent's entry sets a `model`.
+9. (requesting agent) `settings unreadable`: the plugin cannot read OpenClaw's live config. A spawn of another agent stops at gate 4 or gate 6 first.
 
 ### The agent roster
 

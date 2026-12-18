@@ -82,8 +82,10 @@ every commit as a [conventional commit](#commits).
     tier rule reads, their shared types and the pick rule. It imports only
     `parts/part.ts` and `utils/`.
   - `providers/`: the makers, the key holders, the paths, the values of the
-    `gateway` setting with the paths each allows, the key names and the plan
-    of attempts. An attempt names its maker, its path and its key holder, and
+    `gateway` setting with the paths each allows, the key names, `PATH_RULES`
+    and the plan of attempts. `PATH_RULES` says for each path whose key it
+    uses and which model name it takes. An attempt names its maker, its path
+    and its key holder, and
     carries that holder's key. `collectKeys` and
     `collectKeysSync` hold the one rule that collects the keys, for a lookup
     that waits and for one that answers at once; `found_keys` in the Hermes
@@ -92,14 +94,16 @@ every commit as a [conventional commit](#commits).
   - `scoring/`: the call. `route` asks the attempts in order and picks each
     part's level, `ask` sends one request. `makers/` holds only provider
     modules, one for each maker. Each exports one `MakerModule` constant
-    named after the maker, with an `Endpoint` for each path, `direct` and
-    `openrouter`. An `Endpoint` holds the `url`, the wire `format`, the
+    named after the maker, with an `Endpoint` for `direct`, `openrouter` and
+    `openrouter-us`, and for `direct-us` when the provider documents a
+    US-only host of its own. An `Endpoint` holds the `url`, the wire `format`, the
     `model` and the `keyHeader` of its path. Each module writes its own
     addresses as literals, its OpenRouter address included.
     `maker-module.ts` holds the `KeyHeader`, `Endpoint` and `MakerModule`
     types and `BEARER`, the key header that several modules use.
     `maker-registry.ts` holds `MODULES`, typed `Record<Maker, MakerModule>`
-    so that a maker without a module fails the type check, and `endpointOf`,
+    so that a maker without a module fails the type check, `hasOwnUsAddress`,
+    which says whether a maker has a `direct-us` endpoint, and `endpointOf`,
     which `ask.ts` and `scripts/calibrate.ts` read. `formats/` holds the
     wire formats, `transport/` the request and its retries. `limit.ts` holds
     the routing limit: its duration, the signal that the clock aborts when it
@@ -286,7 +290,8 @@ reads that holder's key from a masked prompt or from stdin. The prompt names
 the URL that gets the key, for example
 `openrouter API key for https://openrouter.ai/api/v1/systemone:`. The script sends
 the labelled cases of `calibration.jsonl` to the endpoint that the
-plugins use for that holder. Add `--cases <file>` to send the cases of
+plugins use for that holder on its `direct` or `openrouter` path. It asks
+neither US-only path. Add `--cases <file>` to send the cases of
 another JSONL file of the same shape instead. Its optional second argument names the Jev
 model and defaults to the plugin's default for the chosen path. It exits 1 when tier or work
 agreement falls below 85%. This script, `scripts/compare-rules.ts` and

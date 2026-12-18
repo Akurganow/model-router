@@ -68,6 +68,8 @@ class GateTest(RouterCase):
             "openrouter": {"TYPESAFE_API_KEY": "ts-secret-one"},
             "auto": {},
             "openrouter-first": {},
+            "direct-us": {"OPENROUTER_API_KEY": "or-secret-one"},
+            "openrouter-us": {"TYPESAFE_API_KEY": "ts-secret-one"},
         }
         for gateway, secrets in cases.items():
             with self.subTest(gateway):
@@ -79,7 +81,14 @@ class GateTest(RouterCase):
 
     def test_the_key_holders_are_looked_up_in_the_order_of_each_gateway_value(self):
         ts, orr = "TYPESAFE_API_KEY", "OPENROUTER_API_KEY"
-        cases = {"direct": [ts], "auto": [ts, orr], "openrouter-first": [orr, ts], "openrouter": [orr]}
+        cases = {
+            "direct": [ts],
+            "auto": [ts, orr],
+            "openrouter-first": [orr, ts],
+            "openrouter": [orr],
+            "direct-us": [ts],
+            "openrouter-us": [orr],
+        }
         for gateway, looked_up in cases.items():
             with self.subTest(gateway):
                 calls = []
@@ -104,6 +113,32 @@ class GateTest(RouterCase):
             self.assertEqual(route["label"], label)
             self.assertNodeNotRun(stub)
         self.assertEqual(calls, [])
+
+    def test_a_provider_with_no_us_only_address_skips_before_any_secret_or_node(self):
+        label = "model-router skipped, no US-only address for google: run setup"
+        settings = good_settings(provider="google", gateway="direct-us")
+        for level in (None, 1):
+            with self.subTest(level=level):
+                calls = []
+                api = fake_api(get_secret=calls.append, find_node=lambda: calls.append("node"))
+                stub = self.stub(reply=skip_reply())
+                router = make_router(script=stub.script, api=api, settings=settings)
+                route = router.route({**task(), "level": level} if level is not None else task(), {})
+                self.assertEqual(route, {"label": label})
+                self.assertNodeNotRun(stub)
+                self.assertEqual(calls, [])
+
+    def test_direct_us_reads_a_blank_provider_as_typesafe_and_looks_up_its_key(self):
+        for provider in ("", "   ", None):
+            with self.subTest(provider=provider):
+                calls = []
+                route, stub = self.route(
+                    api=fake_api(get_secret=calls.append),
+                    settings=good_settings(provider=provider, gateway="direct-us"),
+                )
+                self.assertEqual(route["label"], skipped_label("keyUnset"))
+                self.assertEqual(calls, ["TYPESAFE_API_KEY"])
+                self.assertNodeNotRun(stub)
 
     def test_a_setting_that_is_not_valid_skips_a_task_with_a_level_too(self):
         stub = self.stub(reply=skip_reply())

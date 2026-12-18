@@ -11,6 +11,7 @@ import {
 	httpStatus,
 	KEY_UNSET,
 	NETWORK_ERROR,
+	noUsAddress,
 	outsideCoreScope,
 	SUBAGENT_MODEL_SET,
 	setsOwnModel,
@@ -50,6 +51,11 @@ const BUILDERS: Builder[] = [
 	{ build: agentUnknown, arg: "scout", text: "scout agent unknown" },
 	{ build: setsOwnModel, arg: "scout", text: "scout sets its own model" },
 	{ build: httpStatus, arg: 503, text: "HTTP 503" },
+	{
+		build: noUsAddress,
+		arg: "google",
+		text: "no US-only address for google: run setup",
+	},
 ];
 
 test("the shared reasons keep the texts the harnesses print", () => {

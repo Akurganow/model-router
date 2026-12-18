@@ -2,7 +2,7 @@
 
 model-router for Hermes Agent is a plugin published by Akurganow. This policy
 says what the plugin sends, where it goes, and what the plugin keeps. Effective
-2026-11-21.
+2026-12-18.
 
 ## Where requests go
 
@@ -12,6 +12,15 @@ It never scores the main turn. The model answers on one or two paths:
 - the direct path: the provider's own API, with the provider's key
 - the gateway path: OpenRouter, with your OpenRouter key.
 
+Two more paths take no second attempt on another host. Each asks a US-only
+host, and a retry goes to the same host.
+[The US-only hosts](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-us-only-hosts)
+says what each host promises:
+
+- the provider's US path: the provider's own US-only host, with the provider's
+  key
+- OpenRouter's US path: OpenRouter's US-only host, with your OpenRouter key.
+
 The `provider` setting says whose model scores: `typesafe`, `openai`, `google` or
 `perplexity`. OpenRouter is a gateway that passes the request to that
 provider's model. These companies can receive the task text:
@@ -19,10 +28,13 @@ provider's model. These companies can receive the task text:
 | Company | Host | It receives the text when | Key it takes |
 | :-- | :-- | :-- | :-- |
 | TypeSafe | `api.typesafe.ai` | `provider` is `typesafe` and `gateway` allows the direct path | the TypeSafe key, as a bearer token |
+| TypeSafe | `api.us.typesafe.ai` | `provider` is `typesafe` and `gateway` is `direct-us` | the TypeSafe key, as a bearer token |
 | OpenAI | `api.openai.com` | `provider` is `openai` and `gateway` allows the direct path | the OpenAI key, as a bearer token |
+| OpenAI | `us.api.openai.com` | `provider` is `openai` and `gateway` is `direct-us` | the OpenAI key, as a bearer token |
 | Google | `generativelanguage.googleapis.com` | `provider` is `google` and `gateway` allows the direct path | the Google key, in the `x-goog-api-key` header |
 | Perplexity | `api.perplexity.ai` | `provider` is `perplexity` and `gateway` allows the direct path | the Perplexity key, as a bearer token |
 | OpenRouter | `openrouter.ai` | `gateway` allows its path, as the gateway to each provider | the OpenRouter key, as a bearer token |
+| OpenRouter | `us.openrouter.ai` | `gateway` is `openrouter-us` | the OpenRouter key, as a bearer token |
 
 The `gateway` setting decides which paths are open:
 
@@ -32,6 +44,13 @@ The `gateway` setting decides which paths are open:
 | `auto` | the provider, with its key | OpenRouter, with the OpenRouter key |
 | `openrouter-first` | OpenRouter, with the OpenRouter key | the provider, with its key |
 | `openrouter` | OpenRouter, with the OpenRouter key | none |
+| `direct-us` | the provider's US-only host, with its key | none |
+| `openrouter-us` | OpenRouter's US-only host, with the OpenRouter key | none |
+
+`direct-us` works with `typesafe` and `openai` only. With `google` or
+`perplexity` the plugin sends nothing, as
+[A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host)
+says.
 
 A path with no key is left out. With both keys under `auto` or `openrouter-first`, one task may reach both the provider and OpenRouter.
 A setting that is not valid sends nothing, as

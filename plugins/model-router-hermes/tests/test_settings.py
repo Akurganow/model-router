@@ -30,7 +30,7 @@ class SettingTextTest(unittest.TestCase):
                     )
 
     def test_every_listed_value_reads_as_itself(self):
-        for value in ("direct", "auto", "openrouter-first", "openrouter"):
+        for value in ("direct", "auto", "openrouter-first", "openrouter", "direct-us", "openrouter-us"):
             with self.subTest(value):
                 self.assertIsNone(not_valid({"gateway": value}))
                 self.assertEqual(stored_texts({"gateway": value})["gateway"], value)

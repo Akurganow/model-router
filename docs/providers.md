@@ -8,6 +8,7 @@ The word harness stands for Claude Code, Oh My Pi, OpenClaw or Hermes Agent.
 The word provider stands for the company whose model scores a task.
 The word gateway stands for OpenRouter, which passes a request on to the provider and is never a provider itself.
 A path is one way to the provider: the direct path is the provider's own API, and the gateway path goes through OpenRouter.
+Two more paths ask a host that processes requests only in the United States: the provider's US path is the provider's own US-only host, and OpenRouter's US path is OpenRouter's US-only host.
 
 ## The provider and the gateway
 
@@ -31,8 +32,11 @@ The `gateway` setting says how OpenRouter is used to reach the provider:
 | `auto` | the provider's own API | OpenRouter |
 | `openrouter-first` | OpenRouter | the provider's own API |
 | `openrouter` | OpenRouter | none |
+| `direct-us` | the provider's US-only host | none |
+| `openrouter-us` | OpenRouter's US-only host | none |
 
-The direct path takes the key of the provider you chose, and the gateway path takes the OpenRouter key.
+[The US-only hosts](#the-us-only-hosts) says what the last two values promise and what each needs.
+The direct path and the provider's US path take the key of the provider you chose, and the gateway path and OpenRouter's US path take the OpenRouter key.
 A path whose key is not set is left out, so with one key set the plugin uses that key's path alone.
 With both keys set, the second path gets the task only when the first fails.
 The failures that count are a `network error`, a timeout of the request (it prints `timeout`), and HTTP status 401, 402, 403, 404, 408, 429 or 5xx.
@@ -47,6 +51,38 @@ Under `perplexity`, the OpenRouter path asks the `:free` variant of the decision
 OpenRouter rate limits every `:free` variant.
 A 429 from that limit counts as a failure, so under `auto` or `openrouter-first` the task reaches the second path.
 [OpenRouter's limits page](https://openrouter.ai/docs/api-reference/limits) holds the figures.
+
+## The US-only hosts
+
+Under `direct-us` and `openrouter-us` the task text goes to a host that its company documents as US-only.
+[The address table](#the-request) lists the address of each.
+Each company's own page sets what the host promises and who may use it:
+
+- TypeSafe: its US endpoint, `api.us.typesafe.ai`, processes requests only in the United States, and TypeSafe charges more for it.
+  Its ordinary host, `api.typesafe.ai`, picks the processing region itself, by your location and its load.
+  Its page is [Regional endpoints](https://docs.typesafe.ai/api/regional-endpoints).
+- OpenAI: `us.api.openai.com` serves only an organization that OpenAI made eligible for data residency and that turned it on.
+  The page lists the Decisions API with regional processing in the United States, and it says that availability in a region does not imply that inference is performed there.
+  OpenAI charges more on this host for some models.
+  Its page is [Data residency](https://developers.openai.com/api/docs/guides/data-residency).
+- Google's Gemini API and Perplexity document no US-only host.
+  So `direct-us` works with `typesafe` and `openai` only, and [a provider with no US-only host](#a-provider-with-no-us-only-host) says what the plugin does for the other two.
+- OpenRouter: a request to `us.openrouter.ai` goes only to shared provider endpoints in the United States, and when none can serve it, OpenRouter answers with an error instead of sending it out of the region.
+  A request that a provider key of your own serves, which OpenRouter calls BYOK, goes to the region of your own deployment instead.
+  The host serves only an account on a Business or Enterprise plan, and only the models of [its US list](https://us.openrouter.ai/api/v1/models).
+  Its page is [In-Region Routing](https://openrouter.ai/docs/guides/features/in-region-routing).
+
+Neither value has a second attempt.
+A second attempt on another host would break the promise the value makes.
+
+The plugin sets no redirect rule of its own, so the harness's fetch decides what a redirect does.
+In Oh My Pi, in OpenClaw and in the Node step of Hermes Agent the plugin calls the runtime's global `fetch`, which follows a redirect by default.
+After a 307 or 308 answer [the Fetch standard](https://fetch.spec.whatwg.org/#http-redirect-fetch) repeats the POST with its body, so there a host that answers with one sends the task text on to the address it names.
+In Claude Code, `$.http.fetch` follows up to five redirects, as [the mod API page](https://code.claude.com/docs/en/plugins/mods/api) says; whether it sends the body again is not established.
+No host in the address table was seen to answer with a redirect.
+
+The plugin checks neither the OpenRouter plan nor the US list before it sends a request, because both change with no release of the plugin.
+A refusal reaches you as the skip line of a failed request, such as `skipped, HTTP 403`, and [A failed attempt](#a-failed-attempt) names the likely causes.
 
 ## A setting that is not valid
 
@@ -80,6 +116,18 @@ So in Claude Code the plugin routes by the default, and no setup line shows.
 Code migrates stored settings through [the ladder](#the-migration-ladder).
 A value that no step can read still skips with the setup line.
 To set a valid value, run the `model-router-setup` skill of your plugin, or give the setting's command a value.
+
+### A provider with no US-only host
+
+`google` and `perplexity` have no endpoint on the provider's US path, because [neither company documents a US-only host](#the-us-only-hosts).
+With `gateway` set to `direct-us` and `provider` set to one of them, both values are valid and the plugin still routes no task.
+The skip line gives the reason `no US-only address for <provider>: run setup`, for example `no US-only address for google: run setup`.
+The plugin reads no key and sends no request.
+The reason shows after a `provider` or `gateway` that is not valid, and before `scope` and `models`.
+
+In Oh My Pi, OpenClaw and Hermes Agent the line shows for the tasks listed above for a setting that is not valid.
+Claude Code shows this line too, for the tasks that show its `models` line, because both values are in their lists and reach the plugin.
+To route again, set `provider` to `typesafe` or `openai`, or set `gateway` to another value.
 
 ### Retired values of `provider`
 
@@ -132,8 +180,8 @@ A slash is never valid, so `models` never sends the task text to a company other
 
 ### The model name on each path
 
-The stored name goes as written to the provider's own API.
-The module of each provider holds its OpenRouter names.
+The stored name goes as written to the provider's own API, on the direct path and on the provider's US path.
+The module of each provider holds its OpenRouter names, and OpenRouter's US path takes the same name as the gateway path.
 The config tool prints each provider's OpenRouter model on its `<provider> model` line, as [The report lines](#the-report-lines) shows.
 `jev-preview` has no OpenRouter model.
 
@@ -176,6 +224,7 @@ The setup skill cleans up stored fields: it compares their names with the declar
 ## Keys
 
 Each provider has its own key, and OpenRouter has one for the gateway to all of them.
+A US-only host takes the key of its company's ordinary host, so the two US paths add no key.
 The plugin reads these keys, each from one variable:
 
 | Key holder | Variable | Get a key from |
@@ -190,7 +239,7 @@ The plugin does not read `GOOGLE_API_KEY`.
 A key counts as set when a place the plugin reads for it holds non-blank text.
 Each plugin README names where else a key can sit and, in a harness that has one, the setting that holds it.
 A plugin reads a key only for a holder that the `provider` and `gateway` settings allow.
-Each key goes only to the host of its holder, at the address that [The request](#the-request) lists for it, so no environment variable moves a key to another host.
+Each key goes only to a host of its holder, at an address that [The request](#the-request) lists for it, so no environment variable moves a key to another host.
 An environment variable can supply a key, and with it the account that receives the task text.
 Each key identifies your account to the company that issued it.
 With no key for any allowed path, each task the plugin would score reports `key unset`.
@@ -202,7 +251,7 @@ The config tool prints one line for each setting, then one line for each key:
 
 - The provider line reads `provider: <value>`, with a value from [the `provider` table](#the-provider-and-the-gateway).
 - The gateway line holds the value and, in order, who the plugin asks, as in `gateway: auto (typesafe, then openrouter)`.
-  The name is the provider's own on the direct path and `openrouter` on the gateway path.
+  The name is the provider's own on the direct path and on the provider's US path, and `openrouter` on the gateway path and on OpenRouter's US path.
 - The scope line reads `scope: core`, in a harness that has the setting.
 - A key line reads `<holder> key: set` or `<holder> key: unset`, with a holder from [Keys](#keys).
   The tool prints one for each path the `gateway` value allows, in the same order.
@@ -237,11 +286,20 @@ In this case the gateway line names nobody, and the tool prints no key line:
 
 ```text
 provider: typesafe
-gateway: fast (not valid: use one of direct, auto, openrouter-first, openrouter)
+gateway: fast (not valid: use one of direct, auto, openrouter-first, openrouter, direct-us, openrouter-us)
+scope: core
+```
+
+For [the pair that routes nothing](#a-provider-with-no-us-only-host), `direct-us` with `google` or `perplexity`, the provider line and the gateway line each carry the reason, and the tool prints no key line:
+
+```text
+provider: google (no US-only address for google: run setup)
+gateway: direct-us (no US-only address for google: run setup)
 scope: core
 ```
 
 In Claude Code no value setting prints as not valid, because [the plugin never gets such a value](../plugins/model-router/README.md#a-stored-value-outside-an-options-list).
+The two lines of a provider with no US-only host print in Claude Code too.
 `models` can print as not valid in every harness, as [The `models` setting](#the-models-setting) says.
 
 ## A slot with no model
@@ -283,7 +341,7 @@ A `predicate` has no field for the two descriptions, so its instructions carry t
 Each plugin's README lists the questions it asks.
 
 The System One format takes the routing state as an object.
-TypeSafe's two paths and Perplexity's direct path use it.
+Every path of TypeSafe and Perplexity's direct path use it.
 The Decisions formats carry the state as JSON text.
 OpenAI's and Google's own APIs and OpenRouter's Decisions route use them.
 
@@ -293,12 +351,20 @@ Each provider and path has its own address and model:
 | :-- | :-- | :-- | :-- |
 | `typesafe` | direct | `https://api.typesafe.ai/v1/systemone` | `jev-1.16.0` |
 | `typesafe` | OpenRouter | `https://openrouter.ai/api/v1/systemone` | `typesafe/jev-1.16` |
+| `typesafe` | the provider's US path | `https://api.us.typesafe.ai/v1/systemone` | `jev-1.16.0` |
+| `typesafe` | OpenRouter's US path | `https://us.openrouter.ai/api/v1/systemone` | `typesafe/jev-1.16` |
 | `openai` | direct | `https://api.openai.com/v1/decisions` | `gpt-6-luna` |
 | `openai` | OpenRouter | `https://openrouter.ai/api/alpha/decisions` | `openai/gpt-6-luna-decisions` |
+| `openai` | the provider's US path | `https://us.api.openai.com/v1/decisions` | `gpt-6-luna` |
+| `openai` | OpenRouter's US path | `https://us.openrouter.ai/api/v1/decisions` | `openai/gpt-6-luna-decisions` |
 | `google` | direct | `https://generativelanguage.googleapis.com/v1beta/decisions` | `gemini-decision-1` |
 | `google` | OpenRouter | `https://openrouter.ai/api/alpha/decisions` | `google/gemini-decision-1` |
+| `google` | OpenRouter's US path | `https://us.openrouter.ai/api/v1/decisions` | `google/gemini-decision-1` |
 | `perplexity` | direct | `https://api.perplexity.ai/v1/decisions` | `pplx-decider-latest` |
 | `perplexity` | OpenRouter | `https://openrouter.ai/api/alpha/decisions` | `perplexity/pplx-decider-v1.3:free` |
+| `perplexity` | OpenRouter's US path | `https://us.openrouter.ai/api/v1/decisions` | `perplexity/pplx-decider-v1.3:free` |
+
+Each US path asks the same model, in the same format, as the path to its company's ordinary host.
 
 [Perplexity's Decisions API reference](https://docs.perplexity.ai/api-reference/decisions-post.md) documents its direct path.
 
@@ -310,7 +376,7 @@ The routing line names the model that answered.
 
 The plugin sets exactly four request headers:
 
-- `Authorization: Bearer <key>`, with the key of the provider's holder on the direct path and the OpenRouter key on the gateway path; Google's own API takes `x-goog-api-key: <key>` in its place
+- `Authorization: Bearer <key>`, with the key of the provider's holder on the direct path and on the provider's US path, and the OpenRouter key on the gateway path and on OpenRouter's US path; Google's own API takes `x-goog-api-key: <key>` in its place
 - `Accept: application/json`
 - `Content-Type: application/json`
 - `User-Agent: model-router/<version> (+https://github.com/Akurganow/model-router)`, where `<version>` is the plugin version.
@@ -318,7 +384,8 @@ The plugin sets exactly four request headers:
 No header names the runtime, the operating system or the architecture.
 
 A task whose text quotes an image reference, `<image:` and 32 lowercase hexadecimal digits and `>`, goes out as text like any other text.
-Every endpoint in the table above accepts such a request.
+Every endpoint of an ordinary host in the table above accepts such a request.
+The US-only hosts were not tested with one.
 
 ## No telemetry
 
@@ -406,6 +473,7 @@ A first request the plugin gave up on may still be billed, on top of the second 
 ## What each company does with the text
 
 The `provider` and `gateway` settings pick the company that receives the text, as [the values of these settings](#the-provider-and-the-gateway) say.
+A US-only host belongs to the company of its ordinary host, and [the pages on the US-only hosts](#the-us-only-hosts) set where it processes the text.
 Each company processes the request to answer the scoring questions, and the plugin author has no access to those requests.
 Each company's own page sets what it does with the text:
 
@@ -452,7 +520,8 @@ In Oh My Pi, a command writes your global setting, and a project value can chang
 ## Your choices
 
 Set `provider` to the company you accept: it decides whose model receives each task, directly or through OpenRouter.
-Set `gateway` to `direct` or `openrouter` to send each task on one path only.
+Set `gateway` to `direct`, `openrouter`, `direct-us` or `openrouter-us` to send each task on one path only.
+Set it to `direct-us` or `openrouter-us` to ask only [a US-only host](#the-us-only-hosts); that section says what a redirect from such a host does.
 Under `auto` or `openrouter-first` with both keys set, one task can reach the provider and OpenRouter.
 Under `direct`, the default, each task reaches only the provider you chose.
 Remove the key of every path the `gateway` setting allows, and the plugin skips routing.
@@ -468,7 +537,7 @@ A routed line holds the chosen level as `L<level>`, then the model or role it se
 It then holds `p=` with the probability of each chosen level, one for each question the plugin asks.
 Each plugin's README gives the exact shape.
 
-The line then names who answered: the provider on the direct path, and `openrouter` on the gateway path.
+The line then names who answered: the provider on the direct path and on the provider's US path, and `openrouter` on the gateway path and on OpenRouter's US path.
 The model the reply names follows, and then the token counts, as in ` · typesafe jev-1.14.0 · 812/9 tok` or ` · openai gpt-6-luna · 506/0 tok`.
 A reply with no model name or no token counts leaves that part out, and the name stays.
 Google's reply names no model, so its line shows none, as in ` · google · 430/0 tok`.
@@ -486,6 +555,11 @@ An attempt that gives no score has one of these reasons:
   `HTTP 401` means the company refused the key.
   [The rule for a bad key](#the-provider-and-the-gateway) says what Google's own API answers to one.
   `HTTP 429` and `HTTP 503` mean the company refused or failed, so try again later.
+  `HTTP 403` under `openrouter-us` means that the account has no plan with in-region routing: OpenRouter's US-only host answers such an account with 403.
+  Set `gateway` to another value, or move the account to an OpenRouter plan with in-region routing.
+  `HTTP 404` under `openrouter-us` means that no endpoint in the United States serves the model, which is the case for a model outside OpenRouter's US list.
+  Set `models` to a model of that list for the provider, or set `gateway` to another value.
+  A refusal under `direct-us` with `openai` most likely means that the organization has no data residency.
 - `network error`: the request got no answer that could be read, after any retries.
   Check the network and try again.
 - `timeout`: the request got no answer in time, or the routing limit ran out.

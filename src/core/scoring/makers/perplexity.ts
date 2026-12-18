@@ -1,6 +1,24 @@
 import { OPENROUTER_DECISIONS } from "#core/scoring/formats/openrouter-decisions.ts";
 import { SYSTEM_ONE } from "#core/scoring/formats/system-one.ts";
-import { BEARER, type MakerModule } from "#core/scoring/maker-module.ts";
+import {
+	BEARER,
+	type Endpoint,
+	type MakerModule,
+} from "#core/scoring/maker-module.ts";
+
+// Each US-only endpoint below differs from the endpoint of its ordinary host in the address alone.
+const DIRECT: Endpoint = {
+	url: "https://api.perplexity.ai/v1/decisions",
+	format: SYSTEM_ONE,
+	model: "pplx-decider-latest",
+	keyHeader: BEARER,
+};
+const OPENROUTER: Endpoint = {
+	url: "https://openrouter.ai/api/alpha/decisions",
+	format: OPENROUTER_DECISIONS,
+	model: "perplexity/pplx-decider-v1.3:free",
+	keyHeader: BEARER,
+};
 
 export const perplexity: MakerModule = {
 	vendor: "perplexity",
@@ -15,17 +33,11 @@ export const perplexity: MakerModule = {
 		"pplx-decider-flash-v1.2": "perplexity/pplx-decider-flash-v1.2",
 	},
 	paths: {
-		direct: {
-			url: "https://api.perplexity.ai/v1/decisions",
-			format: SYSTEM_ONE,
-			model: "pplx-decider-latest",
-			keyHeader: BEARER,
-		},
-		openrouter: {
-			url: "https://openrouter.ai/api/alpha/decisions",
-			format: OPENROUTER_DECISIONS,
-			model: "perplexity/pplx-decider-v1.3:free",
-			keyHeader: BEARER,
+		direct: DIRECT,
+		openrouter: OPENROUTER,
+		"openrouter-us": {
+			...OPENROUTER,
+			url: "https://us.openrouter.ai/api/v1/decisions",
 		},
 	},
 };

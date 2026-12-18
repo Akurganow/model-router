@@ -102,7 +102,7 @@ test("a write opens the dialog with the current value first", async ($, on) => {
 		"direct",
 		"auto",
 		"openrouter-first",
-		"openrouter",
+		"more",
 	]);
 });
 
