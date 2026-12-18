@@ -116,17 +116,22 @@ const settingEntry = (setting: HermesSetting): JsonObject => ({
 });
 
 // The key holders and the lines of each combination of values, nested by the value of each setting in order.
+// A combination of valid values that routes nothing also holds `skip`, the finished line of its reason,
+// and no key holder.
 // The list `settings`, each leaf's `lines` and the command's index agree by position, because all three come from HARNESS_SETTINGS.hermes.
 function choices(
 	remaining: readonly HermesSetting[],
 	stored: Stored,
 ): JsonObject {
 	const [setting, ...rest] = remaining;
-	if (setting === undefined)
+	if (setting === undefined) {
+		const settings = settingsOf(stored);
 		return {
-			holders: [...holders(settingsOf(stored))],
+			holders: [...holders(settings)],
 			lines: HARNESS_SETTINGS.hermes.map((each) => valueLine(each, stored)),
+			...("skipped" in settings && { skip: skipLine(settings.skipped) }),
 		};
+	}
 	return Object.fromEntries(
 		SETTING_VALUES[setting].map((value) => [
 			value,

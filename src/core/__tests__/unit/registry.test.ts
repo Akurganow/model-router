@@ -20,8 +20,11 @@ test("endpointOf gives undefined for an inherited name and for an unknown provid
 });
 
 test("modelOf gives the default of the path when no name is stored", () => {
-	assert.equal(modelOf("typesafe", "direct", undefined), "jev-latest");
-	assert.equal(modelOf("typesafe", "openrouter", undefined), "jev-latest");
+	assert.equal(modelOf("typesafe", "direct", undefined), "jev-1.16.0");
+	assert.equal(
+		modelOf("typesafe", "openrouter", undefined),
+		"typesafe/jev-1.16",
+	);
 	assert.equal(modelOf("openai", "direct", undefined), "gpt-6-luna");
 	assert.equal(
 		modelOf("openai", "openrouter", undefined),
@@ -126,4 +129,71 @@ test("the model a module defaults to on the direct path maps to its OpenRouter d
 			modelOf(provider, "openrouter", undefined),
 			provider,
 		);
+});
+
+test("endpointOf gives undefined on the provider's US path for a provider with no US-only address", () => {
+	assert.equal(endpointOf(attemptOf("google", "direct-us")), undefined);
+	assert.equal(endpointOf(attemptOf("perplexity", "direct-us")), undefined);
+});
+
+test("endpointOf gives each US endpoint its address", () => {
+	const rows: [provider: string, path: string, url: string][] = [
+		["typesafe", "direct-us", "https://api.us.typesafe.ai/v1/systemone"],
+		["openai", "direct-us", "https://us.api.openai.com/v1/decisions"],
+		["typesafe", "openrouter-us", "https://us.openrouter.ai/api/v1/systemone"],
+		["openai", "openrouter-us", "https://us.openrouter.ai/api/v1/decisions"],
+		["google", "openrouter-us", "https://us.openrouter.ai/api/v1/decisions"],
+		[
+			"perplexity",
+			"openrouter-us",
+			"https://us.openrouter.ai/api/v1/decisions",
+		],
+	];
+	for (const [provider, path, url] of rows)
+		assert.equal(
+			endpointOf(attemptOf(provider, path))?.url,
+			url,
+			provider + path,
+		);
+});
+
+test("a US endpoint differs from the endpoint of its path without -us in the address only", () => {
+	for (const provider of PROVIDERS) {
+		const { paths } = MODULES[provider];
+		for (const [us, plain] of [
+			["direct-us", "direct"],
+			["openrouter-us", "openrouter"],
+		] as const) {
+			const endpoint = paths[us];
+			if (endpoint === undefined) continue;
+			assert.deepEqual(
+				{ ...endpoint, url: "" },
+				{ ...paths[plain], url: "" },
+				`${provider} ${us}`,
+			);
+		}
+	}
+});
+
+test("modelOf gives a stored name as written on the provider's US path and translated on OpenRouter's", () => {
+	const named = (provider: string, path: string, storedModel: string) =>
+		endpointOf({ ...attemptOf(provider, path), storedModel } as Attempt)?.model;
+	assert.equal(named("typesafe", "direct-us", "jev-1.14.0"), "jev-1.14.0");
+	assert.equal(named("openai", "direct-us", "gpt-7-sol"), "gpt-7-sol");
+	assert.equal(
+		modelOf("typesafe", "openrouter-us", "jev-1.14.0"),
+		"typesafe/jev-1.14",
+	);
+	assert.equal(
+		modelOf("openai", "openrouter-us", "gpt-6-luna"),
+		"openai/gpt-6-luna-decisions",
+	);
+	assert.equal(
+		modelOf("google", "openrouter-us", "gemini-decision-2"),
+		"google/gemini-decision-2",
+	);
+	assert.equal(
+		modelOf("perplexity", "openrouter-us", undefined),
+		"perplexity/pplx-decider-v1.3:free",
+	);
 });

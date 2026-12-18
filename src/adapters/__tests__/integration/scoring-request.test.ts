@@ -36,7 +36,7 @@ test("Claude Code sends one request with the role, the description, the task and
 	});
 	assert.deepEqual(bodies, [
 		{
-			model: "jev-latest",
+			model: "jev-1.16.0",
 			state: { role: FIXED_ROLE, description: DESCRIPTION, task: TASK },
 			questions: QUESTIONS,
 		},

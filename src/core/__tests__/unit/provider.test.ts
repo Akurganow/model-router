@@ -37,6 +37,8 @@ const AO = {
 	holder: "openrouter",
 	key: "or-key",
 };
+const TU = { ...T, path: "direct-us" };
+const OU = { ...O, path: "openrouter-us" };
 const FIRST = { timeout: 5000, retries: 0 };
 
 const NONE = {};
@@ -48,12 +50,14 @@ const via = (gateway: Gateway, provider: Provider = "typesafe"): Choice => ({
 	gateway,
 });
 
-test("exports four gateway values and a 5000 ms first attempt", () => {
+test("exports six gateway values and a 5000 ms first attempt", () => {
 	assert.deepEqual(GATEWAYS, [
 		"direct",
 		"auto",
 		"openrouter-first",
 		"openrouter",
+		"direct-us",
+		"openrouter-us",
 	]);
 	assert.equal(FIRST_ATTEMPT_TIMEOUT_MS, 5000);
 });
@@ -67,6 +71,8 @@ test("plan orders the attempts for each gateway and set of keys", () => {
 		],
 		["direct", { NONE: [], TS: [T], OR: [], BOTH: [T] }],
 		["openrouter", { NONE: [], TS: [], OR: [O], BOTH: [O] }],
+		["direct-us", { NONE: [], TS: [TU], OR: [], BOTH: [TU] }],
+		["openrouter-us", { NONE: [], TS: [], OR: [OU], BOTH: [OU] }],
 	];
 	const keys = { NONE, TS, OR, BOTH };
 	for (const [gateway, expected] of table)
@@ -171,6 +177,10 @@ test("collectKeysSync looks up only the holders of each gateway, in order", () =
 	assert.deepEqual(looked("openrouter-first"), ["openrouter", "typesafe"]);
 	assert.deepEqual(looked("openrouter"), ["openrouter"]);
 	assert.deepEqual(looked("auto", "openai"), ["openai", "openrouter"]);
+	assert.deepEqual(looked("direct-us"), ["typesafe"]);
+	assert.deepEqual(looked("direct-us", "openai"), ["openai"]);
+	assert.deepEqual(looked("openrouter-us"), ["openrouter"]);
+	assert.deepEqual(looked("openrouter-us", "google"), ["openrouter"]);
 });
 
 test("collectKeysSync never looks up a provider the value leaves out", () => {
@@ -217,6 +227,35 @@ test("narrowsGateway is true only when the narrowed value drops a path and adds 
 			`${wider} to ${narrowed}`,
 		);
 	}
+});
+
+test("a US-only value narrows no value, and no value narrows it", () => {
+	const all: Gateway[] = [
+		"direct",
+		"auto",
+		"openrouter-first",
+		"openrouter",
+		"direct-us",
+		"openrouter-us",
+	];
+	const usOnly: Gateway[] = ["direct-us", "openrouter-us"];
+	for (const us of usOnly)
+		for (const other of all) {
+			assert.equal(narrowsGateway(us, other), false, `${other} to ${us}`);
+			assert.equal(narrowsGateway(other, us), false, `${us} to ${other}`);
+		}
+});
+
+test("plan puts the provider's own key on its US path and OpenRouter's key on OpenRouter's US path", () => {
+	const keys = { openai: "oa-key", openrouter: "or-key", typesafe: "ts-key" };
+	assert.deepEqual(plan(via("direct-us", "openai"), keys), [
+		{ ...A, path: "direct-us" },
+	]);
+	assert.deepEqual(plan(via("openrouter-us", "openai"), keys), [
+		{ ...AO, path: "openrouter-us" },
+	]);
+	assert.deepEqual(plan(via("direct-us", "openai"), { openrouter: "k" }), []);
+	assert.deepEqual(plan(via("openrouter-us", "openai"), { openai: "k" }), []);
 });
 
 test("plan sets the model of the choice's provider on every attempt, on both paths", () => {

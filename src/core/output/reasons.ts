@@ -25,6 +25,9 @@ export const setsOwnModel = (id: string): string => `${id} sets its own model`;
 // The skip text for a stored setting that names no value of its setting.
 export const notValid = (setting: string): string =>
 	`${setting} not valid: run setup`;
+// The skip text for the gateway value `direct-us` with a provider that has no US-only address.
+export const noUsAddress = (provider: string): string =>
+	`no US-only address for ${provider}: run setup`;
 
 // A failed attempt as plain text, so this folder needs no type of the scoring code.
 export type PlainFailedAttempt = {

@@ -74,7 +74,7 @@ Scoring takes an API key. From omp 18.13.2, a stored login for the id is skipped
 
 The `provider` and `gateway` settings decide who receives each task. By default, `provider` is `typesafe` and `gateway` is `direct`. [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) lists the other values, says which of them cost more and tells where each sends the task. Who receives a batch item under each value: [PRIVACY.md](PRIVACY.md).
 
-[The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says when the `jev-latest` alias moves.
+[The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says which Jev release the plugin asks for.
 
 Switch them with `/model-router:provider` or `/model-router:gateway`, or in omp's `/settings` → Plugins, under the name omp installed it with: `model-router-omp` from the git catalogue, `@akurganow/model-router` from npm. The plugin reads these settings on every batch, so a change reaches the next batch with no reload.
 
@@ -131,7 +131,7 @@ A project's plugin settings may set `scope` to either value. A project value ove
 Three commands show or change a setting:
 
 - `/model-router:provider [typesafe|openai|google|perplexity]`
-- `/model-router:gateway [direct|auto|openrouter-first|openrouter]`
+- `/model-router:gateway [direct|auto|openrouter-first|openrouter|direct-us|openrouter-us]`
 - `/model-router:scope [core|extended]`
 
 [The setting commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-setting-commands) say what a command prints. A command with a valid value writes it to your global plugin settings. When a project value wins over the new global one, the output says `A project value for <setting> overrides it.` Without a UI, a command prints to standard error.
@@ -234,8 +234,9 @@ A closed gate skips every item the scope covers with the same reason. The gates 
 1. `tool call timeout <n> ms leaves <m> ms to route`: omp's tool call timeout leaves less than 1 s to score, as [Limits](#limits) says. The plugin reads no key and sends nothing.
 2. `settings unreadable`: the `provider`, `gateway` and `scope` settings or the plugins lockfile cannot be read. The plugin then cannot read `scope`, so it reports `task` items only.
 3. `<setting> not valid: run setup`: a stored `provider`, `gateway` or `scope` holds a value outside its list. The reason covers the items of the stored `scope`, or `task` items only when `scope` itself is not valid. [The rule for a stored value](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-setting-that-is-not-valid) says which setting the reason names.
-4. `key unset`: no path the `gateway` setting allows has a key.
-5. `settings unreadable`: omp's model roles, task model overrides or disabled agents cannot be read.
+4. `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. The reason covers the same items as gate 3, and it shows before a `scope` value that is not valid. The plugin reads no key and sends nothing. [A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says what to set.
+5. `key unset`: no path the `gateway` setting allows has a key.
+6. `settings unreadable`: omp's model roles, task model overrides or disabled agents cannot be read.
 
 ### Item reasons
 
@@ -358,8 +359,12 @@ For each routed item, the plugin sends an HTTPS POST to the first path of the `g
 
 - The provider's own API, on the direct path: `api.typesafe.ai`, `api.openai.com`, `generativelanguage.googleapis.com` or `api.perplexity.ai`, with the key of the provider you chose.
 - OpenRouter, on the gateway path: `openrouter.ai`, with your OpenRouter key.
+- The provider's own US-only host, on the provider's US path under `direct-us`: `api.us.typesafe.ai` for `typesafe` or `us.api.openai.com` for `openai`, with the key of the provider you chose.
+- OpenRouter's US-only host, on OpenRouter's US path under `openrouter-us`: `us.openrouter.ai`, with your OpenRouter key.
 
-[The request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) lists the address and the model of each path and the header that carries the key. The second attempt sends a request only after the first fails, as [the batch limit](#limits) says. No environment variable changes an endpoint.
+[The US-only hosts](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-us-only-hosts) says what each US-only host promises and who may use it.
+
+[The request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) lists the address and the model of each path and the header that carries the key. A second attempt exists only under `auto` and `openrouter-first`, and it sends a request only after the first fails, as [the batch limit](#limits) says. No environment variable changes an endpoint.
 
 The request body holds:
 

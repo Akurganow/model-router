@@ -115,7 +115,7 @@ function routable(spawn: AgentSpawn, scope: Scope): boolean {
  */
 function roleFor(agent: string): string {
 	const offer = offered.get(agent);
-	// The mod registers after Claude Code's offers, so an agent with no offer is the built-in.
+	// The plugin registers after Claude Code's offers, so an agent with no offer is the built-in.
 	const own = offer === undefined || offer.source === BUILT_IN;
 	return FIXED_ROLE_AGENTS.has(agent) && own
 		? FIXED_ROLE

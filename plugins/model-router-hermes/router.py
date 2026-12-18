@@ -101,6 +101,10 @@ class Router:
         not_valid = first_not_valid(self._constants, stored)
         if not_valid is not None:
             return {**base, "label": not_valid["skip"]}
+        # Valid values that route nothing together skip the same tasks, with the line the build wrote.
+        chosen = choice(self._constants, stored)
+        if "skip" in chosen:
+            return {**base, "label": chosen["skip"]}
         slot_settings = {
             name: read_slot(self._ctx, spec["setting"])
             for name, spec in self._constants["slots"].items()
@@ -112,7 +116,7 @@ class Router:
             if not self._models_valid(window):
                 return self._skip(base, "modelsNotValid")
             return self._pinned(level, config, base, slot_settings)
-        keys = found_keys(self._api, self._constants, choice(self._constants, stored)["holders"])
+        keys = found_keys(self._api, self._constants, chosen["holders"])
         # These gates read Hermes state, and a skipped task starts no Node.
         if not keys:
             return self._skip(base, "keyUnset")

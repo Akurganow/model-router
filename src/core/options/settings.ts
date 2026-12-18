@@ -1,4 +1,4 @@
-import { notValid } from "#core/output/reasons.ts";
+import { notValid, noUsAddress } from "#core/output/reasons.ts";
 import {
 	type Choice,
 	GATEWAYS,
@@ -11,7 +11,7 @@ import {
 	PROVIDERS,
 	type Provider,
 } from "#core/providers/provider.ts";
-import { modelOf } from "#core/scoring/provider-registry.ts";
+import { hasOwnUsAddress, modelOf } from "#core/scoring/provider-registry.ts";
 import { errorText } from "#utils/error.ts";
 import { textOf } from "#utils/text.ts";
 import { migrate, type StoredRecord } from "./migrate.ts";
@@ -68,6 +68,9 @@ const TEXTS: Readonly<Record<ValueSetting, ValueText<string>>> = {
 			auto: "the provider's own API, then OpenRouter if it fails",
 			"openrouter-first": "OpenRouter, then the provider's own API if it fails",
 			openrouter: "OpenRouter only",
+			"direct-us": "the provider's own US-only API; typesafe and openai only",
+			"openrouter-us":
+				"OpenRouter's US-only API; needs a plan with in-region routing",
 		},
 	} satisfies ValueText<Gateway>,
 	scope: {
@@ -112,6 +115,13 @@ const readGateway = (stored: unknown): Gateway | undefined =>
 const readScope = (stored: unknown): Scope | undefined =>
 	SCOPE_VALUES.find((scope) => scope === valueFor("scope", stored));
 
+// The reason a valid provider and a valid gateway route nothing together: `direct-us` with a
+// provider that has no US-only address of its own. Undefined for every other pair.
+const pairReason = (provider: Provider, via: Gateway): string | undefined =>
+	via === "direct-us" && !hasOwnUsAddress(provider)
+		? noUsAddress(provider)
+		: undefined;
+
 // The settings of a record the ladder already ran on.
 function settingsFrom(record: StoredRecord): Settings | NoChoice {
 	const { provider: stored, gateway, scope, models } = record;
@@ -119,6 +129,8 @@ function settingsFrom(record: StoredRecord): Settings | NoChoice {
 	if (provider === undefined) return { skipped: notValid("provider") };
 	const via = readGateway(gateway);
 	if (via === undefined) return { skipped: notValid("gateway") };
+	const unserved = pairReason(provider, via);
+	if (unserved !== undefined) return { skipped: unserved };
 	const routed = readScope(scope);
 	if (routed === undefined) return { skipped: notValid("scope") };
 	const read = readModels(models);
@@ -128,8 +140,9 @@ function settingsFrom(record: StoredRecord): Settings | NoChoice {
 
 /**
  * Returns the typed settings, or the skip reason of the first setting, in
- * VALUE_SETTINGS order and then `models`, whose stored text is not valid. The
- * migration ladder runs first on the whole record.
+ * VALUE_SETTINGS order and then `models`, whose stored text is not valid. A
+ * valid provider and gateway that route nothing together give their reason
+ * right after the gateway. The migration ladder runs first on the whole record.
  */
 export const settingsOf = (stored: Stored): Settings | NoChoice =>
 	settingsFrom(migrate(stored).stored);
@@ -266,6 +279,15 @@ const valueLineFrom = (setting: ValueSetting, record: StoredRecord): string => {
 	const value = valueFor(setting, shown);
 	if (value === undefined)
 		return `${setting}: ${String(shown)} (not valid: use one of ${TEXTS[setting].values.join(", ")})`;
+	const { provider: stored, gateway } = record;
+	const provider = readProvider(stored);
+	const via = readGateway(gateway);
+	const unserved =
+		provider === undefined || via === undefined
+			? undefined
+			: pairReason(provider, via);
+	if (unserved !== undefined && setting !== "scope")
+		return `${setting}: ${value} (${unserved})`;
 	const settings = settingsFrom(record);
 	if (setting === "gateway" && !("skipped" in settings))
 		return `gateway: ${value} (${holders(settings).join(", then ")})`;
@@ -274,8 +296,9 @@ const valueLineFrom = (setting: ValueSetting, record: StoredRecord): string => {
 
 /**
  * Returns the line of one setting. A setting that is not valid shows its stored
- * text and the values it takes. A gateway that is valid also names the key
- * holders it asks, but only when every setting is valid.
+ * text and the values it takes. A provider and a gateway that are valid and
+ * route nothing together each show the reason. A gateway that is valid also
+ * names the key holders it asks, but only when every setting is valid.
  */
 export const valueLine = (setting: ValueSetting, stored: Stored): string =>
 	valueLineFrom(setting, migrate(stored).stored);

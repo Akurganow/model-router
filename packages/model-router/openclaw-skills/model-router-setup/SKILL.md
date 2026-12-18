@@ -49,9 +49,10 @@ When the person wants to choose the provider, follow these steps in order:
 1. Call `model_router_config` with no input, and read the settings and the key lines.
 2. Ask which provider's model scores, and give the labels from the Provider and gateway facts.
 3. Ask how OpenRouter is used, before any write, and give the labels from the Provider and gateway facts.
-4. On the person's word, have the owner type `/model-router-gateway <value>` and `/model-router-provider <value>`, one command at a time. Set `gateway` first. When the stored `gateway` is `openrouter`, set `provider` first.
+4. On the person's word, have the owner type `/model-router-gateway <value>` and `/model-router-provider <value>`, one command at a time. Set `provider` first when the stored `gateway` is `openrouter`, `openrouter-us` or not valid, or when the stored pair is `direct-us` with `google` or `perplexity` and the new `gateway` is neither `openrouter` nor `openrouter-us`. Otherwise set `gateway` first.
+   - Before the writes, tell the person each warning that the Provider and gateway facts hold for the new pair. A warning never refuses a write: write on the person's word all the same.
    - Ask for the second command only after OpenClaw has replaced the plugin and `model_router_config` shows the agreed value of the first setting. If it does not, stop and tell the person.
-   - Between the two writes the plugin routes by the middle pair. This order uses no key that neither the old pair nor the new pair uses.
+   - Between the two writes the plugin routes by the middle pair. The middle pair uses no key that neither the old pair nor the new pair uses, and asks no ordinary host when both the old pair and the new pair ask only US-only hosts.
 5. Name the key the choice needs, and say where it comes from, as the Keys facts say.
 6. After OpenClaw replaces the plugin, call `model_router_config` again and confirm the lines.
 
@@ -94,7 +95,7 @@ provider: typesafe
 gateway: auto (typesafe, then openrouter)
 scope: core
 models: unset
-typesafe model: jev-latest (OpenRouter: jev-latest)
+typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)
 small_model: acme/small
 middle_model: unset
 large_model: unset
@@ -119,7 +120,13 @@ openrouter key: unset
   - `auto - the provider's own API, then OpenRouter if it fails`
   - `openrouter-first - OpenRouter, then the provider's own API if it fails`
   - `openrouter - OpenRouter only`
+  - `direct-us - the provider's own US-only API; typesafe and openai only`
+  - `openrouter-us - OpenRouter's US-only API; needs a plan with in-region routing`
 - Only some failures reach the second path: [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) lists them.
+- `direct-us` works with `typesafe` and `openai` only. With `google` or `perplexity` the pair is valid and routes nothing, because neither has a US-only host. [A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) gives the fix.
+- The provider may charge more for `direct-us`, and OpenAI serves it only to an organization it made eligible for data residency.
+- `openrouter-us` needs an OpenRouter plan with in-region routing, and OpenRouter's US host serves only the models of its US list. Without either, every task skips with an HTTP error.
+- [The US-only hosts](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-us-only-hosts) says what each of the two US values promises and what it needs.
 - The `gateway` setting is not OpenClaw's Gateway, the process that loads the plugin.
 - The person changes `provider` with the chat command `/model-router-provider <value>`, and `gateway` with `/model-router-gateway <value>`.
 - The `/model-router-provider` command replies with the new `provider` line. A value equal to the stored text gives `provider unchanged: already <value>`. A sender who is not the owner, with a valid value, gets `provider unchanged: only the owner can change it` and the current `provider` line.
@@ -166,7 +173,7 @@ openrouter key: unset
   - Google: the setting `google_api_key`, else `GEMINI_API_KEY`. Get a key at https://aistudio.google.com/docs/api-key.
   - Perplexity: the setting `perplexity_api_key`, else `PERPLEXITY_API_KEY`. Get a key at https://console.perplexity.ai.
   - OpenRouter: the setting `openrouter_api_key`, else `OPENROUTER_API_KEY`. Get a key at https://openrouter.ai.
-- The key of the chosen provider serves the direct path, and the OpenRouter key serves the gateway path.
+- The key of the chosen provider serves the direct path and the provider's US path, and the OpenRouter key serves the gateway path and OpenRouter's US path.
 - The person adds a key in the secret field of the plugin's page in the Control UI, or sets the variable in the Gateway's environment and restarts the Gateway.
 - A key counts as set when either place holds a non-blank value.
 - OpenClaw's own OpenRouter provider reads `OPENROUTER_API_KEY` too. A key already in any of these variables scores tasks when the `provider` and `gateway` settings allow its holder and the plugin's setting for that holder holds none.
@@ -217,6 +224,7 @@ A spawn with no `model-router` line at all has one of these causes:
 Skip reasons, checked in this order, with the fix:
 
 - `<setting> not valid: run setup`: the setting holds a value outside its list, or `models` is not valid. With more than one, the reason names the first of `provider`, `gateway`, `scope` and `models`. Set a valid value with that setting's command, or write `models` as the steps above say. For a retired `provider` value, follow the steps under "A retired provider value" above.
+- `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. Both values are valid. The tool prints the reason on the `provider` and `gateway` lines and prints no key line. Set `provider` to `typesafe` or `openai`, or `gateway` to another value. [The check of this pair](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says which tasks skip.
 - `key unset`: no path the `provider` and `gateway` settings allow has a key. Add a key.
 - `<id> is outside the core scope`: under `core`, the spawn names another agent. Set `scope` to `extended` to route it.
 - `subagent model set`: `agents.defaults.subagents.model`, or the target agent's `subagents.model`, is set. OpenClaw's own choice decides. Clear that setting to route the spawn.
@@ -226,7 +234,7 @@ Skip reasons, checked in this order, with the fix:
 - `settings unreadable`: the plugin cannot read OpenClaw's live config.
 - `timeout`: the first of two attempts got no answer in 5 s, or the 10 s routing limit expired. The limit shrinks to the hook timeout minus 2 s when that is smaller.
 - `cancelled`: OpenClaw cancelled the `sessions_spawn` call before routing finished.
-- `HTTP <status>`, `network error`, `bad reply` or `failed`: the attempt gave no score. Look at the company that failed, its key and the network. `HTTP 400` can also mean that OpenRouter does not know the model name in `models`. Google's own API answers a bad key with `HTTP 400`, as [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) says.
+- `HTTP <status>`, `network error`, `bad reply` or `failed`: the attempt gave no score. Look at the company that failed, its key and the network. `HTTP 400` can also mean that OpenRouter does not know the model name in `models`. Google's own API answers a bad key with `HTTP 400`, as [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway) says. Under `openrouter-us`, `HTTP 403` means that the account has no OpenRouter plan with in-region routing. The person sets `gateway` to another value, or moves the account to an OpenRouter plan with in-region routing. Under `openrouter-us`, `HTTP 404` means that no endpoint in the United States serves the model, as for a model outside OpenRouter's US list. The person sets `models` to a model of that list for the provider, or sets `gateway` to another value. A refusal under `direct-us` with `openai` most likely means that the organization has no data residency. [A failed attempt](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-failed-attempt) lists these causes.
 
 ### Checking routing
 

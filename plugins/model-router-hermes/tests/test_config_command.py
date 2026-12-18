@@ -62,7 +62,7 @@ class InvalidValueTest(unittest.TestCase):
                 ctx, handler = command()
                 self.assertEqual(
                     handler(raw, platform="local"),
-                    "gateway: use one of direct, auto, openrouter-first, openrouter",
+                    "gateway: use one of direct, auto, openrouter-first, openrouter, direct-us, openrouter-us",
                 )
                 self.assertEqual(ctx.written, [])
 
@@ -70,7 +70,7 @@ class InvalidValueTest(unittest.TestCase):
         _, handler = command()
         self.assertEqual(
             handler("bogus", platform="telegram"),
-            "gateway: use one of direct, auto, openrouter-first, openrouter",
+            "gateway: use one of direct, auto, openrouter-first, openrouter, direct-us, openrouter-us",
         )
 
 
@@ -156,8 +156,8 @@ class RegistrationTest(unittest.TestCase):
                 ("model-router-provider", provider, "<typesafe|openai|google|perplexity>"),
                 (
                     "model-router-gateway",
-                    gateway + "direct, auto, openrouter-first, openrouter.",
-                    "<direct|auto|openrouter-first|openrouter>",
+                    gateway + "direct, auto, openrouter-first, openrouter, direct-us, openrouter-us.",
+                    "<direct|auto|openrouter-first|openrouter|direct-us|openrouter-us>",
                 ),
             ],
         )

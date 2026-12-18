@@ -216,6 +216,34 @@ describe("the provider of a request", () => {
 		]);
 		assert.equal(response.outcome, "skip");
 	});
+
+	it("sends one request to the US-only TypeSafe address with the TypeSafe key under direct-us", async () => {
+		const { sent, fetchFn } = recordingFetch({});
+		await routeRequest(
+			{ ...REQUEST, provider: "typesafe", gateway: "direct-us", keys: KEYS },
+			{ fetchFn, clock: createFakeClock().clock },
+		);
+		assert.deepEqual(sent, [
+			{
+				url: "https://api.us.typesafe.ai/v1/systemone",
+				authorization: "Bearer typesafe-test-key",
+			},
+		]);
+	});
+
+	it("sends one request to the US-only OpenRouter address with the OpenRouter key for google under openrouter-us", async () => {
+		const { sent, fetchFn } = recordingFetch({});
+		await routeRequest(
+			{ ...REQUEST, provider: "google", gateway: "openrouter-us", keys: KEYS },
+			{ fetchFn, clock: createFakeClock().clock },
+		);
+		assert.deepEqual(sent, [
+			{
+				url: "https://us.openrouter.ai/api/v1/decisions",
+				authorization: "Bearer openrouter-test-key",
+			},
+		]);
+	});
 });
 
 describe("the kept effort", () => {
@@ -393,7 +421,7 @@ describe("the models setting of a request", () => {
 		["missing", undefined],
 	] as const)
 		it(`a models value that is ${name} sends the default model`, async () => {
-			assert.equal(await sentModel({ models }, TYPESAFE), "jev-latest");
+			assert.equal(await sentModel({ models }, TYPESAFE), "jev-1.16.0");
 		});
 
 	for (const [name, models] of [
@@ -460,7 +488,7 @@ describe("the models setting of a request", () => {
 
 describe("the models lines for the config tool", () => {
 	const DEFAULTS = [
-		"typesafe model: jev-latest (OpenRouter: jev-latest)",
+		"typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)",
 		"openai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)",
 		"google model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)",
 		"perplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)",

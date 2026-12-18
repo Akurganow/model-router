@@ -122,6 +122,15 @@ texts, factors and yes/no questions, a `scripts/calibrate.ts` run on
 88% work agreement, 175 cases. The bar of the script is 85%, which is 169
 cases.
 
+On 2026-12-17, 23 tier labels were raised, 7 from 0 to 1 and 16 from 1 to 2.
+Each was a case that Jev put above its label, and a reading of the brief
+found the label too low or in doubt. A label in doubt took the higher tier.
+Every other number in this document was measured against the labels as they
+stood before that date. One `scripts/calibrate.ts` run on `jev-1.16.0` on
+2026-12-18, with the factors unchanged, gave 94% tier agreement, 187 of the
+198 cases, and 89% work agreement, 176 cases, with 0 tier picks below the
+label and 11 above.
+
 One `scripts/calibrate.ts --record` run on `jev-1.14.0` wrote the probabilities
 for the fitting set. `scripts/compare-rules.ts` then scored
 each rule module in `scripts/rules/` offline, with 5-fold cross-validation.
@@ -157,8 +166,8 @@ The fit moves the downward factor to 2.38 and the upward factor to 1.41.
 Under-routing falls from 6% to 4%. Over-routing rises from 4% to 6%.
 Agreement stays at 90%.
 
-The factors depend on the model that scored the run. Measure again after a
-new Jev release.
+The factors depend on the model that scored the run. Measure again before the
+pinned model changes.
 
 ### The upward factor of the tier question
 
@@ -263,7 +272,7 @@ as the table shows. Six other candidate questions were measured and dropped.
 Two followed how the brief was written and not the task. Four added nothing to
 the tier answer.
 
-On the 198 calibration cases, the run that
+On the 198 calibration cases, the run on `jev-1.14.0` of 2026-12-11 that
 [How the factors were measured](#how-the-factors-were-measured) cites gave
 no tier pick too low and 24 too high. An offline count of the rule on recorded
 answers gave the same 174 agreements, 0 too low and 24 too high.

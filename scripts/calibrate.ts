@@ -39,7 +39,7 @@ function endpointFor(holder: KeyHolder, choice: Choice) {
 	if (!endpoint) throw new Error(`no endpoint for ${holder}`);
 	return endpoint;
 }
-const USAGE = `usage: node scripts/calibrate.ts <${ASKED.map(({ holder }) => holder).join("|")}> [model] [--record <file>] [--cases <file>]  (the cases go to: ${ASKED.map(({ holder, choice }) => `${holder} ${endpointFor(holder, choice).url}`).join(", ")}; enter that provider's API key at the prompt, or pipe it on stdin; model defaults to jev-latest; --record writes each case's labels, probabilities and yes/no answers to <file> as JSONL; --cases reads the cases from <file> in place of calibration.jsonl)`;
+const USAGE = `usage: node scripts/calibrate.ts <${ASKED.map(({ holder }) => holder).join("|")}> [model] [--record <file>] [--cases <file>]  (the cases go to: ${ASKED.map(({ holder, choice }) => `${holder} ${endpointFor(holder, choice).url}`).join(", ")}; enter that provider's API key at the prompt, or pipe it on stdin; model defaults to the plugin's default for the chosen path; --record writes each case's labels, probabilities and yes/no answers to <file> as JSONL; --cases reads the cases from <file> in place of calibration.jsonl)`;
 const DEFAULT_CASES = new URL("../calibration.jsonl", import.meta.url);
 
 export type Case = {
@@ -218,7 +218,7 @@ export async function main(
 	const attempts = plan(choice, { [holder]: key }).map((a) =>
 		model === undefined ? a : { ...a, storedModel: model },
 	);
-	// The alias resolves on the server, so the run records which model answered.
+	// A name given on the command line may be an alias, so the run records which model answered.
 	const answeredBy = new Set<string>();
 	let tierHits = 0;
 	let workHits = 0;
