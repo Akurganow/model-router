@@ -75,6 +75,12 @@ Each company's own page sets what the host promises and who may use it:
 Neither value has a second attempt.
 A second attempt on another host would break the promise the value makes.
 
+The plugin sets no redirect rule of its own, so the harness's fetch decides what a redirect does.
+In Oh My Pi, in OpenClaw and in the Node step of Hermes Agent the plugin calls the runtime's global `fetch`, which follows a redirect by default.
+After a 307 or 308 answer [the Fetch standard](https://fetch.spec.whatwg.org/#http-redirect-fetch) repeats the POST with its body, so there a host that answers with one sends the task text on to the address it names.
+In Claude Code, `$.http.fetch` follows up to five redirects, as [the mod API page](https://code.claude.com/docs/en/plugins/mods/api) says; whether it sends the body again is not established.
+No host in the address table was seen to answer with a redirect.
+
 The plugin checks neither the OpenRouter plan nor the US list before it sends a request, because both change with no release of the plugin.
 A refusal reaches you as the skip line of a failed request, such as `skipped, HTTP 403`, and [A failed attempt](#a-failed-attempt) names the likely causes.
 
@@ -515,7 +521,7 @@ In Oh My Pi, a command writes your global setting, and a project value can chang
 
 Set `provider` to the company you accept: it decides whose model receives each task, directly or through OpenRouter.
 Set `gateway` to `direct`, `openrouter`, `direct-us` or `openrouter-us` to send each task on one path only.
-Set it to `direct-us` or `openrouter-us` to send each task only to [a US-only host](#the-us-only-hosts).
+Set it to `direct-us` or `openrouter-us` to ask only [a US-only host](#the-us-only-hosts); that section says what a redirect from such a host does.
 Under `auto` or `openrouter-first` with both keys set, one task can reach the provider and OpenRouter.
 Under `direct`, the default, each task reaches only the provider you chose.
 Remove the key of every path the `gateway` setting allows, and the plugin skips routing.
