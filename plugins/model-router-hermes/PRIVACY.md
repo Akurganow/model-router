@@ -12,8 +12,8 @@ It never scores the main turn. The model answers on one or two paths:
 - the direct path: the provider's own API, with the provider's key
 - the gateway path: OpenRouter, with your OpenRouter key.
 
-Two more paths send one request and take no second attempt. Each asks a
-US-only host.
+Two more paths take no second attempt on another host. Each asks a US-only
+host, and a retry goes to the same host.
 [The US-only hosts](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-us-only-hosts)
 says what each host promises:
 

@@ -49,7 +49,7 @@ When the person wants to choose the provider, follow these steps in order:
 1. Call `model_router_config` with no input, and read the settings and the key lines.
 2. Ask which provider's model scores, and give the labels from the Provider and gateway facts.
 3. Ask how OpenRouter is used, before any write, and give the labels from the Provider and gateway facts.
-4. On the person's word, have the owner type `/model-router-gateway <value>` and `/model-router-provider <value>`, one command at a time. Set `provider` first when the stored `gateway` is `openrouter` or `openrouter-us`, or when the stored pair is `direct-us` with `google` or `perplexity` and the new `gateway` is neither `openrouter` nor `openrouter-us`. Otherwise set `gateway` first.
+4. On the person's word, have the owner type `/model-router-gateway <value>` and `/model-router-provider <value>`, one command at a time. Set `provider` first when the stored `gateway` is `openrouter`, `openrouter-us` or not valid, or when the stored pair is `direct-us` with `google` or `perplexity` and the new `gateway` is neither `openrouter` nor `openrouter-us`. Otherwise set `gateway` first.
    - Before the writes, tell the person each warning that the Provider and gateway facts hold for the new pair. A warning never refuses a write: write on the person's word all the same.
    - Ask for the second command only after OpenClaw has replaced the plugin and `model_router_config` shows the agreed value of the first setting. If it does not, stop and tell the person.
    - Between the two writes the plugin routes by the middle pair. The middle pair uses no key that neither the old pair nor the new pair uses, and asks no ordinary host when both the old pair and the new pair ask only US-only hosts.

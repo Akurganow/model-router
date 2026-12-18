@@ -67,7 +67,8 @@ Each company's own page sets what the host promises and who may use it:
   Its page is [Data residency](https://developers.openai.com/api/docs/guides/data-residency).
 - Google's Gemini API and Perplexity document no US-only host.
   So `direct-us` works with `typesafe` and `openai` only, and [a provider with no US-only host](#a-provider-with-no-us-only-host) says what the plugin does for the other two.
-- OpenRouter: a request to `us.openrouter.ai` goes only to provider endpoints in the United States, and when none can serve it, OpenRouter answers with an error instead of sending it out of the region.
+- OpenRouter: a request to `us.openrouter.ai` goes only to shared provider endpoints in the United States, and when none can serve it, OpenRouter answers with an error instead of sending it out of the region.
+  A request that a provider key of your own serves, which OpenRouter calls BYOK, goes to the region of your own deployment instead.
   The host serves only an account on a Business or Enterprise plan, and only the models of [its US list](https://us.openrouter.ai/api/v1/models).
   Its page is [In-Region Routing](https://openrouter.ai/docs/guides/features/in-region-routing).
 
