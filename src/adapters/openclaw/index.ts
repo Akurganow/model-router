@@ -8,7 +8,7 @@ import {
 import { ROUTING_LIMIT_MS } from "#core/scoring/limit.ts";
 import { realClock } from "#utils/clock.ts";
 import { isRecord } from "#utils/guards.ts";
-import { briefText, PROMPT_HOOK } from "./brief-text.ts";
+import { appendBriefText, PROMPT_HOOK } from "./brief-text.ts";
 import { registerConfigCommands, registerConfigTool } from "./config.ts";
 import {
 	createBeforeToolCall,
@@ -108,7 +108,7 @@ function registerBriefText(api: OpenClawApi): void {
 		hooks?.allowPromptInjection === false;
 	if (!granted || promptChangeRefused) return;
 	try {
-		api.on(PROMPT_HOOK, briefText);
+		api.on(PROMPT_HOOK, appendBriefText);
 	} catch {
 		warn(
 			api,

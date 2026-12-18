@@ -145,7 +145,7 @@ var BRIEF_TEXT = "When model-router routes a subagent, it picks the model from t
 // src/adapters/openclaw/brief-text.ts
 var PROMPT_HOOK = "before_prompt_build";
 var CHILD_KEY = /^(?:agent:[^:]*:)?(?:subagent|acp):/i;
-var briefText = async (_, ctx) => CHILD_KEY.test(ctx?.sessionKey ?? "") ? void 0 : { appendSystemContext: BRIEF_TEXT };
+var appendBriefText = async (_, ctx) => CHILD_KEY.test(ctx?.sessionKey ?? "") ? void 0 : { appendSystemContext: BRIEF_TEXT };
 
 // src/core/decision/slots.ts
 var SLOTS = ["small", "middle", "large"];
@@ -556,12 +556,12 @@ var MODULES = {
   perplexity
 };
 function modelOf(provider, path, stored) {
-  const made = MODULES[provider];
-  if (stored === void 0) return made.paths[path].model;
+  const providerModule = MODULES[provider];
+  if (stored === void 0) return providerModule.paths[path].model;
   if (path === "direct") return stored;
-  if (Object.hasOwn(made.openrouterNames, stored))
-    return made.openrouterNames[stored] ?? stored;
-  return made.openrouterRoute === "system-one" ? stored : `${made.vendor}/${stored}`;
+  if (Object.hasOwn(providerModule.openrouterNames, stored))
+    return providerModule.openrouterNames[stored] ?? stored;
+  return providerModule.openrouterRoute === "system-one" ? stored : `${providerModule.vendor}/${stored}`;
 }
 function endpointOf(attempt) {
   if (!Object.hasOwn(MODULES, attempt.provider)) return void 0;
@@ -603,10 +603,10 @@ function accept(named, written, model) {
 }
 function readObject(object) {
   const named = {};
-  for (const [provider, model] of Object.entries(object)) {
-    if (typeof model !== "string") return { invalid: provider.trim() };
-    if (!accept(named, provider, model))
-      return { invalid: `${provider.trim()}:${model.trim()}` };
+  for (const [written, model] of Object.entries(object)) {
+    if (typeof model !== "string") return { invalid: written.trim() };
+    if (!accept(named, written, model))
+      return { invalid: `${written.trim()}:${model.trim()}` };
   }
   return { models: named };
 }
@@ -1797,7 +1797,7 @@ function registerBriefText(api) {
   const promptChangeRefused = hooks?.allowPromptModification === false || hooks?.allowPromptInjection === false;
   if (!granted || promptChangeRefused) return;
   try {
-    api.on(PROMPT_HOOK, briefText);
+    api.on(PROMPT_HOOK, appendBriefText);
   } catch {
     warn(
       api,

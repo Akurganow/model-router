@@ -38,7 +38,7 @@ const FIXED_ROLE_AGENTS: ReadonlySet<string> = new Set([
 	GENERAL_PURPOSE,
 	CLAUDE_AGENT,
 ]);
-// Forks inherit their parent's model and the other built-ins are fixed-purpose, so only these four are scored.
+// Forks inherit their parent's model and the other built-ins each do one job, so only these four are scored.
 const ROUTED_AGENTS: ReadonlySet<string> = new Set([
 	...FIXED_ROLE_AGENTS,
 	"Explore",

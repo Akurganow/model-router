@@ -23,14 +23,14 @@ export function modelOf(
 	path: Path,
 	stored: string | undefined,
 ): string {
-	const made = MODULES[provider];
-	if (stored === undefined) return made.paths[path].model;
+	const providerModule = MODULES[provider];
+	if (stored === undefined) return providerModule.paths[path].model;
 	if (path === "direct") return stored;
-	if (Object.hasOwn(made.openrouterNames, stored))
-		return made.openrouterNames[stored] ?? stored;
-	return made.openrouterRoute === "system-one"
+	if (Object.hasOwn(providerModule.openrouterNames, stored))
+		return providerModule.openrouterNames[stored] ?? stored;
+	return providerModule.openrouterRoute === "system-one"
 		? stored
-		: `${made.vendor}/${stored}`;
+		: `${providerModule.vendor}/${stored}`;
 }
 
 /**

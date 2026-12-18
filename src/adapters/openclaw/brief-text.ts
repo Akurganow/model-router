@@ -14,7 +14,7 @@ const CHILD_KEY = /^(?:agent:[^:]*:)?(?:subagent|acp):/i;
  * subagent or an ACP session gets nothing. A session with no key gets the text.
  * It reads nothing from the event, which carries the conversation.
  */
-export const briefText: PromptBuildHandler = async (_, ctx) =>
+export const appendBriefText: PromptBuildHandler = async (_, ctx) =>
 	CHILD_KEY.test(ctx?.sessionKey ?? "")
 		? undefined
 		: { appendSystemContext: BRIEF_TEXT };

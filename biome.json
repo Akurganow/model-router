@@ -321,7 +321,7 @@
 		"./scripts/lint/tests-import.grit",
 		"./scripts/lint/core-adapter.grit",
 		"./scripts/lint/route-imports.grit",
-		"./scripts/lint/provider-module-imports.grit",
+		"./scripts/lint/provider-modules-inside.grit",
 		"./scripts/lint/provider-modules-outside.grit",
 		"./scripts/lint/core-node.grit",
 		"./scripts/lint/src-outside.grit"
