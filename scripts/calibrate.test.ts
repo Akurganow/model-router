@@ -227,8 +227,8 @@ test("main reports each miss with its probability and fails below the bar", asyn
 	assert.equal(code, 1);
 	const text = out.join("\n");
 	assert.match(text, /miss tier {2}expected 0 {2}got 2 {2}p=0\.70 {2}/);
-	assert.match(text, /tier agreement 31% \(61\/198\), bar 85%/);
-	assert.match(text, /jev-latest answered as jev-1\.14\.0/);
+	assert.match(text, /tier agreement 39% \(77\/198\), bar 85%/);
+	assert.match(text, /jev-1\.16\.0 answered as jev-1\.14\.0/);
 });
 
 test("main --record exits 2 before the key when the file cannot be written", async () => {

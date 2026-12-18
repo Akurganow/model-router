@@ -5,15 +5,19 @@ export type Maker = (typeof MAKERS)[number];
 // An attempt shows this name in every line.
 export const KEY_HOLDERS = [...MAKERS, "openrouter"] as const;
 export type KeyHolder = (typeof KEY_HOLDERS)[number];
-// How a maker is asked: its own API, or OpenRouter as the gateway.
-const PATHS = ["direct", "openrouter"] as const;
+// How a maker is asked: its own API or OpenRouter as the gateway, each on its ordinary host or on
+// its US-only host.
+const PATHS = ["direct", "openrouter", "direct-us", "openrouter-us"] as const;
 export type Path = (typeof PATHS)[number];
-// How OpenRouter is used for the maker, from its own API only to OpenRouter only. The first value is the default.
+// How OpenRouter is used for the maker, from its own API only to OpenRouter only, and then the two
+// values that ask a US-only host. The first value is the default.
 export const GATEWAYS = [
 	"direct",
 	"auto",
 	"openrouter-first",
 	"openrouter",
+	"direct-us",
+	"openrouter-us",
 ] as const;
 export type Gateway = (typeof GATEWAYS)[number];
 
@@ -46,6 +50,9 @@ const GATEWAY_PATHS: Readonly<Record<Gateway, readonly Path[]>> = {
 	auto: ["direct", "openrouter"],
 	"openrouter-first": ["openrouter", "direct"],
 	openrouter: ["openrouter"],
+	// A US-only value holds its one path: a second attempt on another host would break its promise.
+	"direct-us": ["direct-us"],
+	"openrouter-us": ["openrouter-us"],
 };
 
 // A narrowing may drop a path and never add one.
@@ -68,8 +75,8 @@ export type NoChoice = { readonly skipped: string };
 export type Attempt = {
 	readonly maker: Maker;
 	readonly path: Path;
-	// The attempt's identity in every line and fallback record: the maker on the direct path,
-	// openrouter on the gateway path.
+	// The attempt's identity in every line and fallback record: the maker on its own paths,
+	// openrouter on OpenRouter's.
 	readonly holder: KeyHolder;
 	// Reaches only the request's key header; never print it.
 	readonly key: string;
@@ -87,10 +94,25 @@ const modelOfChoice = (choice: Choice): { readonly storedModel?: string } => {
 	return typeof storedModel === "string" ? { storedModel } : {};
 };
 
-// A maker holds the key of its own API. Any other path is named after the holder of its key,
-// so a path with no key holder of its name fails the type check.
-const holderOf = (maker: Maker, path: Path): KeyHolder =>
-	path === "direct" ? maker : path;
+// What each path decides: whose key it uses, and which name a stored model name takes on it.
+type PathRule = {
+	// The maker's own key, or the key of one key holder whoever the maker is.
+	readonly key: "maker" | Exclude<KeyHolder, Maker>;
+	// The name as the user wrote it, or the name OpenRouter gives the model.
+	readonly names: "as-written" | "openrouter";
+};
+// A path with no entry fails the type check, so nobody adds a path without deciding both.
+export const PATH_RULES: Readonly<Record<Path, PathRule>> = {
+	direct: { key: "maker", names: "as-written" },
+	openrouter: { key: "openrouter", names: "openrouter" },
+	"direct-us": { key: "maker", names: "as-written" },
+	"openrouter-us": { key: "openrouter", names: "openrouter" },
+};
+
+const holderOf = (maker: Maker, path: Path): KeyHolder => {
+	const { key } = PATH_RULES[path];
+	return key === "maker" ? maker : key;
+};
 
 // The paths of the gateway, in order, each asked of the choice's maker.
 const steps = (choice: Choice): Step[] =>

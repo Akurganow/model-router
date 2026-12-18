@@ -68,7 +68,7 @@ asks six questions. The answers for this mod:
   and prompts decide every call. Every setting change waits for your choice in
   the mod's dialog, your own command or your request to write `models`.
 - **Spends your usage?** No model calls on your plan. Up to four requests per
-  routed call go to the provider you chose or to OpenRouter, each on its own key, as
+  routed call go to the provider you chose or to OpenRouter, each on its own key and on the host your `gateway` option allows, as
   [What leaves the machine](#what-leaves-the-machine) counts them. An
   OpenRouter key may also pay for your chat models, and the scoring requests
   spend the same credit.
@@ -93,7 +93,7 @@ This is the whole surface:
 | call | `$.clock.sleep` | Bounds the wait of a subagent's first request for the spawns in flight, 1 s at most. |
 | call | `$.config.set` | Writes the `provider`, `gateway` or `scope` option, after you pick a value in the dialog or give a command with a value at your own prompt. Writes the `models` option when the `config` tool gets a `models` text. |
 | call | `$.env.get` | Reads `TYPESAFE_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY` and `OPENROUTER_API_KEY`, and whether `CLAUDE_CODE_EFFORT_LEVEL` is set, the only variables the mod reads. |
-| call | `$.http.fetch` | Sends the request to `api.typesafe.ai`, `api.openai.com`, `generativelanguage.googleapis.com`, `api.perplexity.ai` or `openrouter.ai`. |
+| call | `$.http.fetch` | Sends the request to `api.typesafe.ai`, `api.us.typesafe.ai`, `api.openai.com`, `us.api.openai.com`, `generativelanguage.googleapis.com`, `api.perplexity.ai`, `openrouter.ai` or `us.openrouter.ai`. |
 | call | `$.tool.check` | Asks for the permission verdict of a call to the `config` tool. |
 | call | `$.tool.register` | Registers the `config` tool. |
 | call | `$.ui.ask` | Opens the mod's dialog for a setting. |
@@ -301,8 +301,8 @@ values, says which of them cost more and tells where each sends the task.
 [PRIVACY.md](PRIVACY.md) says which company receives the task under each
 value.
 
-[The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says when the
-`jev-latest` alias moves.
+[The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says which
+Jev release the plugin asks for.
 
 ### The scoring model of each provider
 
@@ -344,6 +344,10 @@ An install updated from an earlier version follows these rules:
   gives the pairs.
 - A missing `scope` counts as `core`, so an update changes no routing.
 
+An older installed version that meets a stored `direct-us` or `openrouter-us`
+gets the default `direct` from Claude Code, so it asks the provider's ordinary
+host, or skips with `key unset` when the provider's key is not set.
+
 ## Scope
 
 The `scope` option says which Agent calls the mod routes:
@@ -366,7 +370,7 @@ can set `provider`, `gateway` or `scope`.
 Three commands show or change an option:
 
 - `/model-router:provider [typesafe|openai|google|perplexity]`
-- `/model-router:gateway [direct|auto|openrouter-first|openrouter]`
+- `/model-router:gateway [direct|auto|openrouter-first|openrouter|direct-us|openrouter-us]`
 - `/model-router:scope [core|extended]`
 
 Run a command with no value to print the current value. The gateway line
@@ -571,11 +575,16 @@ Claude Code then refuses adds a second line, `denied`.
     not valid. The config tool names the failing entry. Write a valid text, as
     [The scoring model of each provider](#the-scoring-model-of-each-provider)
     says.
+  - `no US-only address for <provider>: run setup`: `gateway` is `direct-us`
+    and `provider` is `google` or `perplexity`, which have no US-only host.
+    [A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host)
+    says what to set.
   - `HTTP <status>`, `network error`, `bad reply` or `failed`: the attempt gave
     no score. [A failed attempt](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-failed-attempt) explains
     each. [The fallback rule of the line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line)
     says how the line names two of them. An organization fetch
-    policy that refuses openrouter.ai shows as `network error` too.
+    policy that refuses a host the mod asks shows as `network error` too.
+    [The hosts the mod asks](#what-leaves-the-machine) are listed there.
   - `timeout`: a first attempt got no answer in 5 s, or the call got no
     decision in the 10 s limit. Check the network and try again.
   - `cancelled`: Claude Code abandoned the call before the answer came, for
@@ -641,12 +650,20 @@ On each routed call the mod sends an HTTPS POST through Claude Code's own
   `generativelanguage.googleapis.com` or `api.perplexity.ai`, with the key of
   the provider you chose.
 - The gateway path, OpenRouter: `openrouter.ai`, with your OpenRouter key.
+- The provider's US path, under `direct-us`: `api.us.typesafe.ai` for
+  `typesafe` or `us.api.openai.com` for `openai`, with the key of the provider
+  you chose.
+- OpenRouter's US path, under `openrouter-us`: `us.openrouter.ai`, with your
+  OpenRouter key.
+
+[The US-only hosts](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-us-only-hosts)
+says what each US-only host promises and who may use it.
 
 [The request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request)
 lists the address and the model of each path and the header that carries the
 key.
 
-The second attempt runs only after the first fails, as below. Each key goes
+A second attempt runs only under `auto` and `openrouter-first`, and only after the first fails, as below. Each key goes
 only to the company that issued it. The body holds:
 
 - the task text, condensed and redacted as below

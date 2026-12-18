@@ -52,7 +52,7 @@ test("a models text of nothing routes with the defaults", async () => {
 		world.lockfile = lockfileWith({ models });
 		world.sent.length = 0;
 		await world.toolCall("c", { tasks: [{ task: "a" }] });
-		assert.deepEqual(sentModels(), ["jev-latest"], String(models));
+		assert.deepEqual(sentModels(), ["jev-1.16.0"], String(models));
 	}
 });
 

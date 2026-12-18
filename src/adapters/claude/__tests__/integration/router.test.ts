@@ -15,7 +15,11 @@ import {
 	routedCall,
 	SPAWN,
 } from "#adapters/claude/__tests__/support/fakes.ts";
-import { OPENAI_REPLY } from "#core/__tests__/support/replies.ts";
+import {
+	OPENAI_REPLY,
+	OPENROUTER_REPLY,
+	withNouls,
+} from "#core/__tests__/support/replies.ts";
 
 // Rows are the tier level, columns the work level. The values are written out, not read from the ladder.
 const LADDER = [
@@ -169,6 +173,62 @@ describe("the stored text of both settings reaches the core", () => {
 		});
 });
 
+describe("the US-only gateway values reach the core", () => {
+	test("direct-us sends one request to the US-only TypeSafe address with the TypeSafe key", async () => {
+		const { requests, headers } = await routedCall({
+			options: { api_key: "ts-key", gateway: "direct-us" },
+		});
+		assert.deepEqual(
+			requests.map((r) => r.url),
+			["https://api.us.typesafe.ai/v1/systemone"],
+		);
+		assert.deepEqual(
+			headers.map((h) => (h as { Authorization: string }).Authorization),
+			["Bearer ts-key"],
+		);
+	});
+
+	test("direct-us with google skips, reads no key and sends no request", async () => {
+		const { logs, reads, requests } = await routedCall({
+			options: {
+				google_api_key: "g-key",
+				provider: "google",
+				gateway: "direct-us",
+			},
+			env: { GEMINI_API_KEY: "g-key" },
+		});
+		assert.deepEqual(logs, [
+			"skipped, no US-only address for google: run setup",
+		]);
+		assert.deepEqual(reads, []);
+		assert.deepEqual(requests, []);
+	});
+
+	test("openrouter-us with google sends one request to the US-only OpenRouter address with the OpenRouter key", async () => {
+		const { requests, headers } = await routedCall({
+			options: {
+				openrouter_api_key: "or-key",
+				provider: "google",
+				gateway: "openrouter-us",
+			},
+			reply: () => ({
+				status: 200,
+				ok: true,
+				headers: {},
+				text: JSON.stringify(withNouls(OPENROUTER_REPLY)),
+			}),
+		});
+		assert.deepEqual(
+			requests.map((r) => r.url),
+			["https://us.openrouter.ai/api/v1/decisions"],
+		);
+		assert.deepEqual(
+			headers.map((h) => (h as { Authorization: string }).Authorization),
+			["Bearer or-key"],
+		);
+	});
+});
+
 describe("the models setting reaches the core", () => {
 	const MODELS = "{typesafe:jev-preview, openai:gpt-7-sol}";
 	const KEYS = { api_key: "ts-key", openai_api_key: "oa-key" };
@@ -198,7 +258,7 @@ describe("the models setting reaches the core", () => {
 
 	for (const models of ["", "   ", null])
 		test(`models ${JSON.stringify(models)} routes with the defaults`, async () => {
-			assert.deepEqual(await sent({ models }), ["jev-latest"]);
+			assert.deepEqual(await sent({ models }), ["jev-1.16.0"]);
 		});
 
 	for (const models of [

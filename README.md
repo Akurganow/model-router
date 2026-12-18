@@ -149,11 +149,17 @@ task it scores. The other three start none.
 >   `generativelanguage.googleapis.com` or `api.perplexity.ai`.
 > - `openrouter.ai` gets it under `openrouter`, and first under
 >   `openrouter-first`.
+> - Under `direct-us`, the provider's US-only host gets it:
+>   `api.us.typesafe.ai` for `typesafe` or `us.api.openai.com` for `openai`.
+>   `google` and `perplexity` have none, so nothing is sent.
+> - `us.openrouter.ai`, OpenRouter's US-only host, gets it under
+>   `openrouter-us`.
 >
 > With a key for each host, `auto` and `openrouter-first` send the same texts to
 > the second host after [some failures of the first](docs/providers.md#the-provider-and-the-gateway).
 > To keep each task with one company, leave `gateway` at `direct`, the
-> default: it never contacts OpenRouter.
+> default: it never contacts OpenRouter. [The US-only hosts](docs/providers.md#the-us-only-hosts)
+> says what `direct-us` and `openrouter-us` promise.
 >
 > In Claude Code, Oh My Pi and OpenClaw, the `scope` setting at `extended` also
 > sends your other agents' descriptions and task text, as each privacy policy

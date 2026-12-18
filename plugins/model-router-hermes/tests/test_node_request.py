@@ -54,6 +54,8 @@ class NodeRequestTest(RouterCase):
             "openrouter": {"openrouter": "or-secret-one"},
             "auto": {"typesafe": "ts-secret-one", "openrouter": "or-secret-one"},
             "openrouter-first": {"typesafe": "ts-secret-one", "openrouter": "or-secret-one"},
+            "direct-us": {"typesafe": "ts-secret-one"},
+            "openrouter-us": {"openrouter": "or-secret-one"},
         }
         for gateway, keys in cases.items():
             with self.subTest(gateway):

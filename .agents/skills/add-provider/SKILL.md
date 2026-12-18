@@ -7,8 +7,8 @@ description: Use when adding a provider that answers the scoring questions, whic
 
 A scoring provider is a maker: a company whose model answers the score questions `tier` and `work` and the yes/no questions `judgment` and `visible` for a task.
 The `provider` setting names the maker, and the `gateway` setting says whether OpenRouter is used.
-Every maker has both paths, its own API and OpenRouter.
-Its module in `src/core/scoring/makers/` holds one endpoint for each path.
+Every maker has its own API, OpenRouter and OpenRouter's US-only host as paths. A maker whose company documents a US-only host of its own has that path too.
+Its module in `src/core/scoring/makers/` holds one endpoint for each path it has.
 Each endpoint names the wire format that it speaks and the model it takes.
 `src/core/scoring/formats/` holds the formats.
 Jev is the model the questions are fitted to, and only some paths serve it.
@@ -96,7 +96,7 @@ The questions:
 ## The wire format
 
 A provider whose endpoint speaks a format that `src/core/scoring/formats/` holds reuses it and adds no format.
-An `Endpoint` names the format of its path, so the two paths of a maker can differ.
+An `Endpoint` names the format of its path, so the paths of a maker can differ.
 
 The next six steps hold only for another API.
 
@@ -112,7 +112,7 @@ The next six steps hold only for another API.
 Every provider takes the next seven steps.
 
 34. Create `src/core/scoring/makers/<maker>.ts` in the form of `openai.ts`, and export one `MakerModule` constant named after the maker.
-35. Give it an `Endpoint` for `direct` and `openrouter`, each with `url`, `format`, `model` and `keyHeader`.
+35. Give it an `Endpoint` for `direct`, `openrouter` and `openrouter-us`, and for `direct-us` when the company documents a US-only host, each with `url`, `format`, `model` and `keyHeader`. A US-only endpoint copies the endpoint of its ordinary host and changes the `url` alone.
 36. Give `MODULES` in `src/core/scoring/maker-registry.ts` its entry. The type check fails on it until `MAKERS` holds the name.
 37. Set `vendor` to the company that OpenRouter names in the slugs of this maker.
 38. Set `openrouterRoute` to `system-one` when OpenRouter's route takes a bare name, and to `decisions` when it takes `vendor/name`.
@@ -299,7 +299,7 @@ Each search below reads every Markdown file, `metadata/source.json` and `scripts
     - the table of [The request](../../../docs/providers.md#the-request), with a row for each path, and its sentences on the key header and on who accepts an image reference;
     - the example of [The report lines](../../../docs/providers.md#the-report-lines), which holds a line for each provider.
 83. Change the plugin descriptions under `descriptions` in `metadata/source.json`: they name the hosts of the providers' own APIs. In `scripts/build/npm.ts`, change the lead of the npm README: it names every provider.
-84. Write the key's text in `keys.<holder>` of `metadata/source.json` in the one shape of every maker: "The plugin sends it to <company> when provider is <maker> and gateway is not openrouter."
+84. Write the key's text in `keys.<holder>` of `metadata/source.json` in the one shape of every maker: "The plugin sends it to <company> when provider is <maker> and gateway is direct, auto or openrouter-first." Add `direct-us` to that list of values when the maker has that path.
 
 A line that counts providers, keys or variables names none of them, so the first search misses it.
 

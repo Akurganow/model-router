@@ -43,7 +43,7 @@ test("a request carries the tier and work questions, and the key goes in the hea
 	await world.toolCall("c", { tasks: [{ task: "level0 Do it", name: "Foo" }] });
 	assert.equal(world.sent.length, 1);
 	assert.deepEqual(world.sent[0]?.body, {
-		model: "jev-latest",
+		model: "jev-1.16.0",
 		state: {
 			role: DEFAULT_ROLE,
 			description: "Foo",
@@ -170,6 +170,40 @@ test("a project narrowing auto sends the request to its provider with that provi
 	assert.equal(
 		world.notes[0],
 		`${PREFIX}task 1: L0 @smol · high · p=0.90/0.90 · openrouter jev-1.14.0 · 812/9 tok`,
+	);
+});
+
+test("direct-us sends one request to the US-only TypeSafe address with the TypeSafe key", async () => {
+	install();
+	world.lockfile = lockfileWith({ gateway: "direct-us" });
+	await world.toolCall("c", { tasks: [{ task: "level0 a" }] });
+	assert.deepEqual(
+		world.sent.map((s) => [s.url, s.authorization]),
+		[["https://api.us.typesafe.ai/v1/systemone", `Bearer ${KEY}`]],
+	);
+});
+
+test("direct-us with google skips, looks up no key and sends nothing", async () => {
+	install();
+	world.lockfile = lockfileWith({ provider: "google", gateway: "direct-us" });
+	await world.toolCall("c", { tasks: [{ task: "level0 a" }] });
+	assert.equal(world.sent.length, 0);
+	assert.deepEqual(world.asked, []);
+	assert.deepEqual(world.notes, [
+		`${PREFIX}task 1: skipped, no US-only address for google: run setup`,
+	]);
+});
+
+test("openrouter-us with google sends one request to the US-only OpenRouter address with the OpenRouter key", async () => {
+	install();
+	world.lockfile = lockfileWith({
+		provider: "google",
+		gateway: "openrouter-us",
+	});
+	await world.toolCall("c", { tasks: [{ task: "level0 a" }] });
+	assert.deepEqual(
+		world.sent.map((s) => [s.url, s.authorization]),
+		[["https://us.openrouter.ai/api/v1/decisions", `Bearer ${OR_KEY}`]],
 	);
 });
 

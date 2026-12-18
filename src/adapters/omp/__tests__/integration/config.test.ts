@@ -108,7 +108,7 @@ test("with no setting the tool reads both values and the key state of each allow
 			"gateway: auto (typesafe, then openrouter)",
 			"scope: core",
 			"models: unset",
-			"typesafe model: jev-latest (OpenRouter: jev-latest)",
+			"typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)",
 			"openai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)",
 			"google model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)",
 			"perplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)",
@@ -168,8 +168,17 @@ test("the gateway dialog opens with the current value first and writes the pick"
 	world.lockfile = lockfileWith({ gateway: "direct" });
 	choose("gateway", "openrouter-first");
 	const text = await world.callTool({ setting: "gateway" });
-	const { question, options } = ask("gateway", "direct");
-	assert.deepEqual(world.dialogs, [{ title: question, options }]);
+	assert.deepEqual(world.dialogs, [
+		{
+			title: "How should OpenRouter be used for the provider?",
+			options: [
+				"direct - the provider's own API only",
+				"auto - the provider's own API, then OpenRouter if it fails",
+				"openrouter-first - OpenRouter, then the provider's own API if it fails",
+				"more",
+			],
+		},
+	]);
 	assert.deepEqual(world.writes, [
 		{ plugin: "model-router-omp", key: "gateway", value: "openrouter-first" },
 	]);
@@ -187,7 +196,7 @@ test("the gateway dialog lists a stored openrouter-first first, then the rest", 
 				"openrouter-first - OpenRouter, then the provider's own API if it fails",
 				"direct - the provider's own API only",
 				"auto - the provider's own API, then OpenRouter if it fails",
-				"openrouter - OpenRouter only",
+				"more",
 			],
 		},
 	]);
@@ -578,35 +587,35 @@ test("the settings report lists the values and the key state of each allowed pro
 			scope: "core",
 			typesafe: true,
 			openrouter: true,
-			text: "provider: typesafe\ngateway: auto (typesafe, then openrouter)\nscope: core\nmodels: unset\ntypesafe model: jev-latest (OpenRouter: jev-latest)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\ntypesafe key: set\nopenrouter key: set",
+			text: "provider: typesafe\ngateway: auto (typesafe, then openrouter)\nscope: core\nmodels: unset\ntypesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\ntypesafe key: set\nopenrouter key: set",
 		},
 		{
 			gateway: "auto",
 			scope: "extended",
 			typesafe: false,
 			openrouter: true,
-			text: "provider: typesafe\ngateway: auto (typesafe, then openrouter)\nscope: extended\nmodels: unset\ntypesafe model: jev-latest (OpenRouter: jev-latest)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\ntypesafe key: unset\nopenrouter key: set",
+			text: "provider: typesafe\ngateway: auto (typesafe, then openrouter)\nscope: extended\nmodels: unset\ntypesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\ntypesafe key: unset\nopenrouter key: set",
 		},
 		{
 			gateway: "openrouter-first",
 			scope: "core",
 			typesafe: true,
 			openrouter: false,
-			text: "provider: typesafe\ngateway: openrouter-first (openrouter, then typesafe)\nscope: core\nmodels: unset\ntypesafe model: jev-latest (OpenRouter: jev-latest)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\nopenrouter key: unset\ntypesafe key: set",
+			text: "provider: typesafe\ngateway: openrouter-first (openrouter, then typesafe)\nscope: core\nmodels: unset\ntypesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\nopenrouter key: unset\ntypesafe key: set",
 		},
 		{
 			gateway: "direct",
 			scope: "extended",
 			typesafe: false,
 			openrouter: true,
-			text: "provider: typesafe\ngateway: direct (typesafe)\nscope: extended\nmodels: unset\ntypesafe model: jev-latest (OpenRouter: jev-latest)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\ntypesafe key: unset",
+			text: "provider: typesafe\ngateway: direct (typesafe)\nscope: extended\nmodels: unset\ntypesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\ntypesafe key: unset",
 		},
 		{
 			gateway: "openrouter",
 			scope: "core",
 			typesafe: true,
 			openrouter: false,
-			text: "provider: typesafe\ngateway: openrouter (openrouter)\nscope: core\nmodels: unset\ntypesafe model: jev-latest (OpenRouter: jev-latest)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\nopenrouter key: unset",
+			text: "provider: typesafe\ngateway: openrouter (openrouter)\nscope: core\nmodels: unset\ntypesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)\nopenai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)\ngoogle model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)\nperplexity model: pplx-decider-latest (OpenRouter: perplexity/pplx-decider-v1.3:free)\nopenrouter key: unset",
 		},
 	];
 	for (const { gateway, scope, typesafe, openrouter, text } of cases) {

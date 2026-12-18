@@ -92,7 +92,7 @@ The `provider` and `gateway` settings decide who receives each task. By default,
 
 The `gateway` setting is not Hermes's gateway, the process that owns a session.
 
-Who receives a task under each value: [the privacy policy](PRIVACY.md). [The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says when the `jev-latest` alias moves.
+Who receives a task under each value: [the privacy policy](PRIVACY.md). [The model of each request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request) also says which Jev release the plugin asks for.
 
 Switch them with `/model-router-provider <value>` and `/model-router-gateway <value>`. The plugin reads these settings at each task.
 
@@ -124,7 +124,7 @@ Hermes Agent has no `scope` setting. The plugin considers every task of `delegat
 
 ## Change the options
 
-`/model-router-provider [typesafe|openai|google|perplexity]` shows or changes the provider, and `/model-router-gateway [direct|auto|openrouter-first|openrouter]` shows or changes the gateway. [The option commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-option-commands) say what a bare command, an invalid value and a failed write print. Each command writes only from a local session: a Hermes CLI, TUI or Desktop session. From any other session, such as a messaging platform, a valid value prints `<setting> unchanged: only a local session can change it` and the current line.
+`/model-router-provider [typesafe|openai|google|perplexity]` shows or changes the provider, and `/model-router-gateway [direct|auto|openrouter-first|openrouter|direct-us|openrouter-us]` shows or changes the gateway. [The option commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-option-commands) say what a bare command, an invalid value and a failed write print. Each command writes only from a local session: a Hermes CLI, TUI or Desktop session. From any other session, such as a messaging platform, a valid value prints `<setting> unchanged: only a local session can change it` and the current line.
 
 The read-only `model_router_config` tool returns the `provider` line, the `gateway` line, the `models` lines, the slot lines and the key lines. The `models` lines come from the plugin's Node step, which reads the stored value. When Hermes has no Node or the step fails, they are the one line `models: unavailable, no answer from node`. While the `models` value is not valid, the tool prints no key lines, as it prints none while a setting is not valid. The example shows the model line of one provider, and [The report lines](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-report-lines) show one for each. A slot line shows the slot's provider and model as you set them, or `unset`. [The config tool](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-config-tool) says what the key lines show and what the tool prints while a setting is not valid. The tool sits in the `model_router` toolset, which is on once the plugin is enabled.
 
@@ -132,7 +132,7 @@ The read-only `model_router_config` tool returns the `provider` line, the `gatew
 provider: typesafe
 gateway: auto (typesafe, then openrouter)
 models: unset
-typesafe model: jev-latest (OpenRouter: jev-latest)
+typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)
 small_model: openrouter <model>
 middle_model: unset
 large_model: unset
@@ -195,9 +195,9 @@ Hermes refuses a task whose `reasoning_effort` or `level` is off these lists, be
 
 A task that sets `level`:
 
-- Meets three gates: `<setting> not valid: run setup`, then `models not valid: run setup`, then `subagent model set`. It needs no key. Node answers the `models` verdict only, and scores nothing.
+- Meets four gates: `<setting> not valid: run setup`, then `no US-only address for <provider>: run setup`, then `models not valid: run setup`, then `subagent model set`. It needs no key. Node answers the `models` verdict only, and scores nothing.
 - Gets its slot's model, as [the two fields of a slot](#models) give it. An unset slot runs the task on Hermes's own route, with the label `model-router L<level> <slot> model unset`.
-- Carries no `route.label` and writes no log line when it passes both gates and its model is set. The task's result still names the model and provider it ran on.
+- Carries no `route.label` and writes no log line when it passes all four gates and its model is set. The task's result still names the model and provider it ran on.
 
 The delegating model should leave `reasoning_effort` and `level` unset on a first dispatch. The escalation skill, `model-router-hermes:model-router`, says when to set them. [The skill](skills/model-router/SKILL.md) follows the escalation steps of the other plugins.
 
@@ -229,19 +229,20 @@ The routed effort replaces the effort of the calling session. Hermes ranks a rou
 
 ### The gates
 
-Every task without a `level` meets these gates in order. The first that fails skips the task with its reason, and Hermes runs the task on its own route, the one the default backend gives. A task with a `level` meets gate 1, then `models not valid: run setup`, then gate 3. For that task Node answers a verdict on `models` and scores nothing; with no Node, or when that run fails, the task goes on.
+Every task without a `level` meets these gates in order. The first that fails skips the task with its reason, and Hermes runs the task on its own route, the one the default backend gives. A task with a `level` meets gates 1 and 2, then `models not valid: run setup`, then gate 4. For that task Node answers a verdict on `models` and scores nothing; with no Node, or when that run fails, the task goes on.
 
 1. `<setting> not valid: run setup`: a stored `provider` or `gateway` holds a value outside its list. [Not valid: run setup](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-setting-that-is-not-valid) says which setting the reason names.
-2. `key unset`: no path the `gateway` setting allows has a key.
-3. `subagent model set`: the `delegation` section sets `model`, `provider`, `base_url` or `api_key`. Hermes's own choice decides.
-4. `node not found`: Hermes has no Node. [The Node step](#node) says why.
-5. `timeout`: the routing limit was used up before this task started. [Sequential routing and the shared budget](#sequential-routing-and-the-shared-budget) says when.
+2. `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. The plugin reads no key and starts no Node. [A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says what to set.
+3. `key unset`: no path the `gateway` setting allows has a key.
+4. `subagent model set`: the `delegation` section sets `model`, `provider`, `base_url` or `api_key`. Hermes's own choice decides.
+5. `node not found`: Hermes has no Node. [The Node step](#node) says why.
+6. `timeout`: the routing limit was used up before this task started. [Sequential routing and the shared budget](#sequential-routing-and-the-shared-budget) says when.
 
 ### After the gates
 
 A scored task can still skip:
 
-- `models not valid: run setup`: the stored `models` value is not valid. Only Node reads that value, so the scored task's own Node run skips it, after gates 2 to 5 have passed.
+- `models not valid: run setup`: the stored `models` value is not valid. Only Node reads that value, so the scored task's own Node run skips it, after gates 2 to 6 have passed.
 - `timeout`: a first attempt got no answer in 5 s, or the budget ran out.
 - `HTTP <status>`, `network error`, `bad reply` or `failed`: the attempt gave no score, or the Node step failed. [A failed attempt](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-failed-attempt) explains each. [The fallback rule of the line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line) says how the line names two of them. `failed` also covers any error in the plugin.
 

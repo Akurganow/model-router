@@ -98,11 +98,18 @@ test("the provider and gateway settings offer the values the code accepts, with 
 	});
 	assert.deepEqual(shown("gateway"), {
 		type: "str",
-		choices: ["direct", "auto", "openrouter-first", "openrouter"],
+		choices: [
+			"direct",
+			"auto",
+			"openrouter-first",
+			"openrouter",
+			"direct-us",
+			"openrouter-us",
+		],
 		default: "direct",
 		label: source.options.gateway.title,
 		description:
-			"How the provider is reached: direct (its own API only), auto (its own API, then OpenRouter), openrouter-first (OpenRouter, then its own API) or openrouter (OpenRouter only).",
+			"How the provider is reached: direct (its own API only), auto (its own API, then OpenRouter), openrouter-first (OpenRouter, then its own API), openrouter (OpenRouter only), direct-us (its own US-only API; typesafe and openai only) or openrouter-us (OpenRouter's US-only API).",
 	});
 });
 
@@ -227,32 +234,44 @@ test("the settings table lists provider then gateway, each with its texts", () =
 		},
 		{
 			name: "gateway",
-			values: ["direct", "auto", "openrouter-first", "openrouter"],
+			values: [
+				"direct",
+				"auto",
+				"openrouter-first",
+				"openrouter",
+				"direct-us",
+				"openrouter-us",
+			],
 			default: "direct",
 			skip: "model-router skipped, gateway not valid: run setup",
 			notValid:
-				"gateway: {stored} (not valid: use one of direct, auto, openrouter-first, openrouter)",
+				"gateway: {stored} (not valid: use one of direct, auto, openrouter-first, openrouter, direct-us, openrouter-us)",
 			valueLines: {
 				direct: "gateway: direct",
 				auto: "gateway: auto",
 				"openrouter-first": "gateway: openrouter-first",
 				openrouter: "gateway: openrouter",
+				"direct-us": "gateway: direct-us",
+				"openrouter-us": "gateway: openrouter-us",
 			},
 			useOneOf:
-				"gateway: use one of direct, auto, openrouter-first, openrouter",
+				"gateway: use one of direct, auto, openrouter-first, openrouter, direct-us, openrouter-us",
 			already: {
 				direct: "gateway unchanged: already direct",
 				auto: "gateway unchanged: already auto",
 				"openrouter-first": "gateway unchanged: already openrouter-first",
 				openrouter: "gateway unchanged: already openrouter",
+				"direct-us": "gateway unchanged: already direct-us",
+				"openrouter-us": "gateway unchanged: already openrouter-us",
 			},
 			unchanged: "gateway unchanged: ",
 			refused: "gateway unchanged: only a local session can change it",
 			command: {
 				name: "model-router-gateway",
 				description:
-					"Shows or changes how OpenRouter is used for the provider: direct, auto, openrouter-first, openrouter.",
-				argsHint: "<direct|auto|openrouter-first|openrouter>",
+					"Shows or changes how OpenRouter is used for the provider: direct, auto, openrouter-first, openrouter, direct-us, openrouter-us.",
+				argsHint:
+					"<direct|auto|openrouter-first|openrouter|direct-us|openrouter-us>",
 			},
 		},
 	]);
@@ -284,6 +303,11 @@ test("the choices table holds the key holders and the lines of each provider and
 					"gateway: openrouter-first (openrouter, then typesafe)",
 				),
 				openrouter: leaf(["openrouter"], "gateway: openrouter (openrouter)"),
+				"direct-us": leaf(["typesafe"], "gateway: direct-us (typesafe)"),
+				"openrouter-us": leaf(
+					["openrouter"],
+					"gateway: openrouter-us (openrouter)",
+				),
 			},
 			openai: {
 				direct: leaf(["openai"], "gateway: direct (openai)", "openai"),
@@ -302,9 +326,39 @@ test("the choices table holds the key holders and the lines of each provider and
 					"gateway: openrouter (openrouter)",
 					"openai",
 				),
+				"direct-us": leaf(["openai"], "gateway: direct-us (openai)", "openai"),
+				"openrouter-us": leaf(
+					["openrouter"],
+					"gateway: openrouter-us (openrouter)",
+					"openai",
+				),
 			},
 		},
 	);
+	const { google, perplexity } = constants.choices as Record<
+		string,
+		Record<string, unknown>
+	>;
+	assert.deepEqual(google?.["direct-us"], {
+		holders: [],
+		lines: [
+			"provider: google (no US-only address for google: run setup)",
+			"gateway: direct-us (no US-only address for google: run setup)",
+		],
+		skip: "model-router skipped, no US-only address for google: run setup",
+	});
+	assert.deepEqual(perplexity?.["direct-us"], {
+		holders: [],
+		lines: [
+			"provider: perplexity (no US-only address for perplexity: run setup)",
+			"gateway: direct-us (no US-only address for perplexity: run setup)",
+		],
+		skip: "model-router skipped, no US-only address for perplexity: run setup",
+	});
+	assert.deepEqual(google?.["openrouter-us"], {
+		holders: ["openrouter"],
+		lines: ["provider: google", "gateway: openrouter-us (openrouter)"],
+	});
 });
 
 test("the task parameters are the texts src/ gives, with the ladder and the levels as enums", () => {

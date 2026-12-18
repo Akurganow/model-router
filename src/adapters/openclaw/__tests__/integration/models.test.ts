@@ -61,7 +61,7 @@ describe("the models setting", () => {
 
 	it("routes with the defaults for a text of nothing", async () => {
 		for (const models of ["", "   ", null])
-			assert.deepEqual(await routing({ models }).call(), ["jev-latest"]);
+			assert.deepEqual(await routing({ models }).call(), ["jev-1.16.0"]);
 	});
 
 	it("takes a native object as a value", async () => {
