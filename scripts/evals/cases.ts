@@ -21,7 +21,7 @@ export type Case = {
 const FAILURES: Record<Assertion, (e: Observed, c: Case) => string | null> = {
 	spawned: (e) => (e.spawns >= 1 ? null : "no subagent was spawned"),
 	routed: (e) => (e.routed ? null : "the first spawn was not routed"),
-	line: (e) => (e.line !== null ? null : "no decision line"),
+	line: (e) => (e.line !== null ? null : "no routed line"),
 	answered: (e, c) =>
 		c.answer && e.reply?.includes(c.answer)
 			? null

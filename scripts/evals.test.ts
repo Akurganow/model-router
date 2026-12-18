@@ -32,7 +32,7 @@ const ompTask = {
 const OMP_LINE =
 	"task 1: L0 @smol · high · p=0.91/0.62 · typesafe jev-1.14.0 · 812/9 tok";
 
-test("claude: a ui_log decision line after an Agent call counts as routed", () => {
+test("claude: a ui_log routed line after an Agent call counts as routed", () => {
 	const stdout = jsonl(
 		{ type: "assistant", message: { content: [spawn] } },
 		{ type: "system", subtype: "ui_log", plugin: "model-router", text: LINE },
@@ -63,7 +63,7 @@ test("claude: no ui_log line means a spawn that was not routed", () => {
 	assert.equal(observed.tier, null);
 });
 
-test("claude: a skipped line is not a decision line, and caller effort is read", () => {
+test("claude: a skipped line is not a routed line, and caller effort is read", () => {
 	const skipped = {
 		type: "system",
 		subtype: "ui_log",
@@ -89,7 +89,7 @@ test("claude: the command asks for stream-json with Agent allowed", () => {
 	assert.ok(argv.includes("Agent"));
 });
 
-test("omp: the decision line on stderr shows the routing", () => {
+test("omp: the routed line on stderr shows the routing", () => {
 	const observed = omp.parse({
 		stdout: jsonl(ompTask),
 		stderr: `model-router ${OMP_LINE}\n`,
@@ -106,7 +106,7 @@ test("omp: the decision line on stderr shows the routing", () => {
 	});
 });
 
-test("omp: a batch line gives the first decision entry, and a slot with no model has no target", () => {
+test("omp: a routing line gives the first decision entry, and a slot with no model has no target", () => {
 	const stderr = `model-router task 1: skipped, HTTP 401 | task 2: L1 middle model unset · medium · p=0.80/0.55 | task 3: L2 @slow · low · p=0.90/0.70\n`;
 	const observed = omp.parse({ stdout: jsonl(ompTask), stderr });
 	assert.equal(
@@ -159,12 +159,12 @@ test("omp: a later skip for the same item leaves no decision", () => {
 	assert.equal(observed.line, null);
 });
 
-test("omp: an entry without the effort segment is no decision line", () => {
+test("omp: an entry without the effort segment is no routed line", () => {
 	const stderr = "model-router task 1: L0 @smol · p=0.91\n";
 	assert.equal(omp.parse({ stdout: "", stderr }).routed, false);
 });
 
-test("omp: a spawn with no decision line was not routed", () => {
+test("omp: a spawn with no routed line was not routed", () => {
 	const observed = omp.parse({ stdout: jsonl(ompTask), stderr: "" });
 	assert.equal(observed.spawns, 1);
 	assert.equal(observed.routed, false);
@@ -172,7 +172,7 @@ test("omp: a spawn with no decision line was not routed", () => {
 	assert.equal(observed.target, null);
 });
 
-test("omp: a skipped entry is no decision line, whatever the reason", () => {
+test("omp: a skipped entry is no routed line, whatever the reason", () => {
 	for (const reason of ["key unset", "bad reply", "no @smol or @slow model"]) {
 		const stderr = `model-router task 1: skipped, ${reason}\n`;
 		const observed = omp.parse({ stdout: "", stderr });
@@ -354,7 +354,7 @@ test("missingKeys names the harness key and the TypeSafe key that are unset", ()
 	);
 });
 
-test("both drivers read the answering Jev model from the decision line", () => {
+test("both drivers read the answering Jev model from the routed line", () => {
 	const claudeLine = `L1 sonnet · medium · p=0.80/0.55 · typesafe ${OTHER_JEV} · 800/9 tok`;
 	const stdout = jsonl({ type: "system", subtype: "ui_log", text: claudeLine });
 	assert.equal(claude.parse({ stdout, stderr: "" }).jev, OTHER_JEV);
@@ -363,7 +363,7 @@ test("both drivers read the answering Jev model from the decision line", () => {
 	assert.equal(omp.parse({ stdout: "", stderr }).jev, OTHER_JEV);
 });
 
-test("a decision line that names no model gives no Jev model", () => {
+test("a routed line that names no model gives no Jev model", () => {
 	const text = "L2 opus · caller effort · p=0.9/0.6 · typesafe";
 	const stdout = jsonl({ type: "system", subtype: "ui_log", text });
 	assert.equal(claude.parse({ stdout, stderr: "" }).jev, null);
@@ -388,7 +388,7 @@ test("a line with a model and a failure tail still gives the model", () => {
 	assert.equal(claude.parse({ stdout, stderr: "" }).jev, "jev-1.14.0");
 });
 
-// Runs body with a fake claude on PATH whose decision line names the given Jev model.
+// Runs body with a fake claude on PATH whose routed line names the given Jev model.
 function withFakeClaude<T>(jev: string, body: () => T): T {
 	const dir = mkdtempSync(join(tmpdir(), "evals-fake-claude-"));
 	const events = jsonl(
