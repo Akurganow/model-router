@@ -3,6 +3,15 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.31.0 - 2026-12-18
+#### Features
+- pin jev-1.16.0 as the default TypeSafe model and raise 23 tier labels (57f271e)
+#### Documentation
+- update the license facts in LAWMAN.md (e77b5a3)
+
+- - -
+
+
 ## v0.30.0 - 2026-12-11
 #### Features
 - raise the tier when a task asks for judgment and its mistakes stay hidden (d635cef)
