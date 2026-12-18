@@ -3,9 +3,9 @@ name: add-provider
 description: Use when adding a provider that answers the scoring questions, which is a new value of the `provider` setting, or when a provider releases a model that OpenRouter serves. Not for a new gateway, not for a new harness, and not for a calibration of the existing questions alone.
 ---
 
-# Add a scoring provider
+# Add a provider
 
-A scoring provider is a company whose model answers the score questions `tier` and `work` and the yes/no questions `judgment` and `visible` for a task.
+A provider is a company whose model answers the score questions `tier` and `work` and the yes/no questions `judgment` and `visible` for a task.
 The `provider` setting names the provider, and the `gateway` setting says whether OpenRouter is used.
 Every provider has both paths, its own API and OpenRouter.
 Its module in `src/core/scoring/provider-modules/` holds one endpoint for each path.
@@ -60,11 +60,11 @@ So the provider's name must be the id that omp gives it.
 
 18. Find that id in omp's source or documentation.
 19. Find whether OpenClaw's list of credential variables holds the provider's usual key variable.
-20. Find whether a provider of Hermes's own reads the provider's usual key variable. Search Hermes's source for the variable's name: its provider registry does not list every reader, as OpenRouter shows.
+20. Find whether Hermes's own code reads the provider's usual key variable. Search Hermes's source for the variable's name: its provider registry does not list every reader, as OpenRouter shows.
     [Hermes registration and settings](../../../docs/harnesses.md#hermes-registration-and-settings) says how Hermes stores a secret setting.
 21. State the omp id, or that omp has none, as one plain sentence under [omp model roles](../../../docs/harnesses.md#omp-model-roles).
 22. State what OpenClaw's list holds under [OpenClaw runtime, logs and environment](../../../docs/harnesses.md#openclaw-runtime-logs-and-environment), which says what OpenClaw does with a listed one.
-23. State whether a provider of Hermes's own reads the provider's usual key variable, under [Hermes registration and settings](../../../docs/harnesses.md#hermes-registration-and-settings).
+23. State whether Hermes's own code reads the provider's usual key variable, under [Hermes registration and settings](../../../docs/harnesses.md#hermes-registration-and-settings).
 24. Put the source of each new sentence on the harness's evidence page of the wiki, as [Adding evidence](https://github.com/Akurganow/model-router/wiki#adding-evidence) says.
 25. Take the omp id as the name, or with no such id the provider's own name in lower case.
 26. Choose the key's setting name, and its variable if not yet chosen, after `KEY_VARIABLES` and `KEY_FIELDS` in `src/core/providers/provider.ts`.
@@ -74,11 +74,11 @@ The value of `provider` is the name in `PROVIDERS`. The key lines and the routin
 
 ## Ask the maintainer once
 
-This skill adds a provider with a model of its own.
+This skill adds a provider.
 `steps` in `src/core/providers/provider.ts` asks the choice's provider on each path of its gateway.
 So a provider gets its attempts once `PROVIDERS` holds it and a user sets `provider` to it.
 
-A second gateway, a provider with a key and no model of its own, and a provider that OpenRouter does not serve have no step in this skill: stop and report each.
+A second gateway, a company that issues a key but has no model of its own, and a provider that OpenRouter does not serve have no step in this skill: stop and report each.
 
 No question below needs code first, and a late answer throws edits away.
 
@@ -240,7 +240,7 @@ Each place below keeps its old text while every check passes.
 ### Hermes
 
 Hermes stores each key's secret setting under the key's variable.
-The next three steps hold only when a provider of Hermes's own reads that variable.
+The next three steps hold only when Hermes's own code reads that variable.
 
 64. State the full effect once, under the table of [Keys](../../../plugins/model-router-hermes/README.md#keys) in the Hermes README.
 65. In `plugins/model-router-hermes/PRIVACY.md`, say in one sentence what a key saved in the form changes in Hermes itself, and link that Keys section.

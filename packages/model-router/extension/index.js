@@ -708,12 +708,12 @@ var MODULES = {
   perplexity
 };
 function modelOf(provider, path, stored) {
-  const made = MODULES[provider];
-  if (stored === void 0) return made.paths[path].model;
+  const providerModule = MODULES[provider];
+  if (stored === void 0) return providerModule.paths[path].model;
   if (path === "direct") return stored;
-  if (Object.hasOwn(made.openrouterNames, stored))
-    return made.openrouterNames[stored] ?? stored;
-  return made.openrouterRoute === "system-one" ? stored : `${made.vendor}/${stored}`;
+  if (Object.hasOwn(providerModule.openrouterNames, stored))
+    return providerModule.openrouterNames[stored] ?? stored;
+  return providerModule.openrouterRoute === "system-one" ? stored : `${providerModule.vendor}/${stored}`;
 }
 function endpointOf(attempt2) {
   if (!Object.hasOwn(MODULES, attempt2.provider)) return void 0;
@@ -755,10 +755,10 @@ function accept(named, written, model) {
 }
 function readObject(object) {
   const named = {};
-  for (const [provider, model] of Object.entries(object)) {
-    if (typeof model !== "string") return { invalid: provider.trim() };
-    if (!accept(named, provider, model))
-      return { invalid: `${provider.trim()}:${model.trim()}` };
+  for (const [written, model] of Object.entries(object)) {
+    if (typeof model !== "string") return { invalid: written.trim() };
+    if (!accept(named, written, model))
+      return { invalid: `${written.trim()}:${model.trim()}` };
   }
   return { models: named };
 }

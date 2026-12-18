@@ -38,10 +38,10 @@ function accept(
 // One entry per key. A value that is not text fails with its provider name.
 function readObject(object: Record<string, unknown>): ModelsRead {
 	const named: Partial<Record<Provider, string>> = {};
-	for (const [provider, model] of Object.entries(object)) {
-		if (typeof model !== "string") return { invalid: provider.trim() };
-		if (!accept(named, provider, model))
-			return { invalid: `${provider.trim()}:${model.trim()}` };
+	for (const [written, model] of Object.entries(object)) {
+		if (typeof model !== "string") return { invalid: written.trim() };
+		if (!accept(named, written, model))
+			return { invalid: `${written.trim()}:${model.trim()}` };
 	}
 	return { models: named };
 }
