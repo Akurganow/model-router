@@ -3,6 +3,17 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.0 - 2026-12-18
+#### Features
+- add the gateway values direct-us and openrouter-us (14c4414)
+#### Documentation
+- say what a redirect does and which values set the write order (ab5427c)
+- qualify the OpenRouter promise and correct three statements (76a958d)
+- say what HTTP 404 means under openrouter-us (b5965f3)
+
+- - -
+
+
 ## v0.31.0 - 2026-12-18
 #### Features
 - pin jev-1.16.0 as the default TypeSafe model and raise 23 tier labels (57f271e)
