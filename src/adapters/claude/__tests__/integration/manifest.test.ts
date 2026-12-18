@@ -21,7 +21,7 @@ const manifest: { commands: Record<string, Command | undefined> } = JSON.parse(
 
 const HINTS = {
 	provider: "[typesafe|openai|google|perplexity]",
-	gateway: "[direct|auto|openrouter-first|openrouter]",
+	gateway: "[direct|auto|openrouter-first|openrouter|direct-us|openrouter-us]",
 	scope: "[core|extended]",
 };
 

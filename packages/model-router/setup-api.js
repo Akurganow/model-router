@@ -32,7 +32,9 @@ var GATEWAYS = [
   "direct",
   "auto",
   "openrouter-first",
-  "openrouter"
+  "openrouter",
+  "direct-us",
+  "openrouter-us"
 ];
 
 // src/core/parts/part.ts
@@ -137,6 +139,37 @@ var OPENROUTER_DECISIONS = {
   )
 };
 
+// src/core/scoring/provider-module.ts
+var BEARER = { name: "Authorization", prefix: "Bearer " };
+
+// src/core/scoring/provider-modules/google.ts
+var GOOGLE_KEY = { name: "x-goog-api-key", prefix: "" };
+var DIRECT = {
+  url: "https://generativelanguage.googleapis.com/v1beta/decisions",
+  format: GEMINI_DECISIONS,
+  model: "gemini-decision-1",
+  keyHeader: GOOGLE_KEY
+};
+var OPENROUTER = {
+  url: "https://openrouter.ai/api/alpha/decisions",
+  format: OPENROUTER_DECISIONS,
+  model: "google/gemini-decision-1",
+  keyHeader: BEARER
+};
+var google = {
+  vendor: "google",
+  openrouterRoute: "decisions",
+  openrouterNames: { "gemini-decision-1": "google/gemini-decision-1" },
+  paths: {
+    direct: DIRECT,
+    openrouter: OPENROUTER,
+    "openrouter-us": {
+      ...OPENROUTER,
+      url: "https://us.openrouter.ai/api/v1/decisions"
+    }
+  }
+};
+
 // src/core/scoring/formats/openai-decisions.ts
 function namedItem(answers, key) {
   if (!Array.isArray(answers)) return void 0;
@@ -192,6 +225,34 @@ var OPENAI_DECISIONS = {
   )
 };
 
+// src/core/scoring/provider-modules/openai.ts
+var DIRECT2 = {
+  url: "https://api.openai.com/v1/decisions",
+  format: OPENAI_DECISIONS,
+  model: "gpt-6-luna",
+  keyHeader: BEARER
+};
+var OPENROUTER2 = {
+  url: "https://openrouter.ai/api/alpha/decisions",
+  format: OPENROUTER_DECISIONS,
+  model: "openai/gpt-6-luna-decisions",
+  keyHeader: BEARER
+};
+var openai = {
+  vendor: "openai",
+  openrouterRoute: "decisions",
+  openrouterNames: { "gpt-6-luna": "openai/gpt-6-luna-decisions" },
+  paths: {
+    direct: DIRECT2,
+    openrouter: OPENROUTER2,
+    "direct-us": { ...DIRECT2, url: "https://us.api.openai.com/v1/decisions" },
+    "openrouter-us": {
+      ...OPENROUTER2,
+      url: "https://us.openrouter.ai/api/v1/decisions"
+    }
+  }
+};
+
 // src/core/scoring/formats/system-one.ts
 var SYSTEM_ONE = {
   body: (parts, state, model) => JSON.stringify({ state, model, questions: questionMap(parts) }),
@@ -200,6 +261,76 @@ var SYSTEM_ONE = {
     mapYes,
     usageNamed("input_tokens", "output_tokens")
   )
+};
+
+// src/core/scoring/provider-modules/perplexity.ts
+var DIRECT3 = {
+  url: "https://api.perplexity.ai/v1/decisions",
+  format: SYSTEM_ONE,
+  model: "pplx-decider-latest",
+  keyHeader: BEARER
+};
+var OPENROUTER3 = {
+  url: "https://openrouter.ai/api/alpha/decisions",
+  format: OPENROUTER_DECISIONS,
+  model: "perplexity/pplx-decider-v1.3:free",
+  keyHeader: BEARER
+};
+var perplexity = {
+  vendor: "perplexity",
+  openrouterRoute: "decisions",
+  // The aliases and the paid v1.3 slugs have no OpenRouter endpoint, so the aliases and the v1.3 ids map to the `:free` slugs.
+  openrouterNames: {
+    "pplx-decider-latest": "perplexity/pplx-decider-v1.3:free",
+    "pplx-decider-v1.3": "perplexity/pplx-decider-v1.3:free",
+    "pplx-decider-flash-latest": "perplexity/pplx-decider-flash-v1.3:free",
+    "pplx-decider-flash-v1.3": "perplexity/pplx-decider-flash-v1.3:free",
+    "pplx-decider-v1.2": "perplexity/pplx-decider-v1.2",
+    "pplx-decider-flash-v1.2": "perplexity/pplx-decider-flash-v1.2"
+  },
+  paths: {
+    direct: DIRECT3,
+    openrouter: OPENROUTER3,
+    "openrouter-us": {
+      ...OPENROUTER3,
+      url: "https://us.openrouter.ai/api/v1/decisions"
+    }
+  }
+};
+
+// src/core/scoring/provider-modules/typesafe.ts
+var DIRECT4 = {
+  url: "https://api.typesafe.ai/v1/systemone",
+  format: SYSTEM_ONE,
+  model: "jev-1.16.0",
+  keyHeader: BEARER
+};
+var OPENROUTER4 = {
+  url: "https://openrouter.ai/api/v1/systemone",
+  format: SYSTEM_ONE,
+  model: "typesafe/jev-1.16",
+  keyHeader: BEARER
+};
+var typesafe = {
+  vendor: "typesafe",
+  openrouterRoute: "system-one",
+  // Every known name has an entry, and OpenRouter's System One route maps these aliases itself.
+  openrouterNames: {
+    "jev-1.16.0": "typesafe/jev-1.16",
+    "jev-latest": "jev-latest",
+    "jev-preview": "jev-preview",
+    "jev-1.14.0": "typesafe/jev-1.14",
+    "jev-1.13.0": "typesafe/jev-1.13"
+  },
+  paths: {
+    direct: DIRECT4,
+    openrouter: OPENROUTER4,
+    "direct-us": { ...DIRECT4, url: "https://api.us.typesafe.ai/v1/systemone" },
+    "openrouter-us": {
+      ...OPENROUTER4,
+      url: "https://us.openrouter.ai/api/v1/systemone"
+    }
+  }
 };
 
 // src/core/options/scope.ts
@@ -227,7 +358,9 @@ var TEXTS = {
       direct: "the provider's own API only",
       auto: "the provider's own API, then OpenRouter if it fails",
       "openrouter-first": "OpenRouter, then the provider's own API if it fails",
-      openrouter: "OpenRouter only"
+      openrouter: "OpenRouter only",
+      "direct-us": "the provider's own US-only API; typesafe and openai only",
+      "openrouter-us": "OpenRouter's US-only API; needs a plan with in-region routing"
     }
   },
   scope: {

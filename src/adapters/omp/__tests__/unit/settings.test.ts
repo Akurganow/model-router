@@ -119,6 +119,30 @@ const rules: [string, object, object, object][] = [
 		ok("auto"),
 	],
 	[
+		"never narrows auto to direct-us",
+		{ gateway: "auto" },
+		{ gateway: "direct-us" },
+		ok("auto"),
+	],
+	[
+		"never swaps direct-us for direct",
+		{ gateway: "direct-us" },
+		{ gateway: "direct" },
+		ok("direct-us"),
+	],
+	[
+		"never narrows openrouter-first to openrouter-us",
+		{ gateway: "openrouter-first" },
+		{ gateway: "openrouter-us" },
+		ok("openrouter-first"),
+	],
+	[
+		"never swaps openrouter-us for openrouter",
+		{ gateway: "openrouter-us" },
+		{ gateway: "openrouter" },
+		ok("openrouter-us"),
+	],
+	[
 		"never narrows auto for a blank gateway",
 		{ gateway: "auto" },
 		{ gateway: "" },

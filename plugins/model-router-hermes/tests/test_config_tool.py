@@ -71,7 +71,7 @@ class ReadAllTest(unittest.TestCase):
     def test_a_setting_that_is_not_valid_shows_its_notice_and_lists_no_key(self):
         looked_up = []
         models = "\nmodels: unset\nsmall_model: unset\nmiddle_model: unset\nlarge_model: unset"
-        gateways = "direct, auto, openrouter-first, openrouter"
+        gateways = "direct, auto, openrouter-first, openrouter, direct-us, openrouter-us"
         for stored, expected in (
             ({"provider": "auto"}, "provider: auto (not valid: use one of typesafe, openai, google, perplexity)\ngateway: direct"),
             ({"gateway": "fast"}, f"provider: typesafe\ngateway: fast (not valid: use one of {gateways})"),

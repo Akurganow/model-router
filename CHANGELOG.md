@@ -3,6 +3,39 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.0 - 2026-12-18
+#### Features
+- add the gateway values direct-us and openrouter-us (14c4414)
+#### Documentation
+- say what a redirect does and which values set the write order (ab5427c)
+- qualify the OpenRouter promise and correct three statements (76a958d)
+- say what HTTP 404 means under openrouter-us (b5965f3)
+
+- - -
+
+
+## v0.31.0 - 2026-12-18
+#### Features
+- pin jev-1.16.0 as the default TypeSafe model and raise 23 tier labels (57f271e)
+#### Documentation
+- update the license facts in LAWMAN.md (e77b5a3)
+
+- - -
+
+
+## v0.30.0 - 2026-12-11
+#### Features
+- raise the tier when a task asks for judgment and its mistakes stay hidden (d635cef)
+- send open tasks to the large model more often (b1edc4c)
+#### Documentation
+- (**live-run**) say that a model-turn run takes the plugin's default options (26d8716)
+- (**live-run**) give Claude Code a way to run a model turn (3d6ccd7)
+- (**providers**) say how many descriptions each kind of question carries (3495e66)
+- name all four answers in add-provider and say what the current rule compares (b5c82f0)
+
+- - -
+
+
 ## v0.29.0 - 2026-11-26
 #### Features
 - (**claude**) add the brief text to the Agent tool's description (e2a41fb)

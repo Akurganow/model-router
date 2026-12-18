@@ -82,25 +82,28 @@ every commit as a [conventional commit](#commits).
     tier rule reads, their shared types and the pick rule. It imports only
     `parts/part.ts` and `utils/`.
   - `providers/`: the providers, the key holders, the paths, the values of the
-    `gateway` setting with the paths each allows, the key names and the plan
-    of attempts. An attempt names its provider, its path and its key holder,
-    and carries that holder's key. `collectKeys` and
+    `gateway` setting with the paths each allows, the key names, `PATH_RULES`
+    and the plan of attempts. `PATH_RULES` says for each path whose key it
+    uses and which model name it takes. An attempt names its provider, its path
+    and its key holder, and
+    carries that holder's key. `collectKeys` and
     `collectKeysSync` hold the one rule that collects the keys, for a lookup
     that waits and for one that answers at once; `found_keys` in the Hermes
     plugin's `settings.py` walks the same order in Python, over the generated
     constants. It imports nothing from `scoring/`.
   - `scoring/`: the call. `route` asks the attempts in order and picks each
-    part's level, `ask` sends one request. `provider-modules/` holds only
-    provider modules, one for each provider. Each exports one `ProviderModule`
-    constant named after the provider, with an `Endpoint` for each path,
-    `direct` and `openrouter`. An `Endpoint` holds the `url`, the wire
-    `format`, the `model` and the `keyHeader` of its path. Each module writes
-    its own addresses as literals, its OpenRouter address included.
+    part's level, `ask` sends one request. `provider-modules/` holds only provider
+    modules, one for each provider. Each exports one `ProviderModule` constant
+    named after the provider, with an `Endpoint` for `direct`, `openrouter` and
+    `openrouter-us`, and for `direct-us` when the provider documents a
+    US-only host of its own. An `Endpoint` holds the `url`, the wire `format`, the
+    `model` and the `keyHeader` of its path. Each module writes its own
+    addresses as literals, its OpenRouter address included.
     `provider-module.ts` holds the `KeyHeader`, `Endpoint` and `ProviderModule`
     types and `BEARER`, the key header that several modules use.
-    `provider-registry.ts` holds `MODULES`, typed
-    `Record<Provider, ProviderModule>` so that a provider without a module
-    fails the type check, and `endpointOf`,
+    `provider-registry.ts` holds `MODULES`, typed `Record<Provider, ProviderModule>`
+    so that a provider without a module fails the type check, `hasOwnUsAddress`,
+    which says whether a provider has a `direct-us` endpoint, and `endpointOf`,
     which `ask.ts` and `scripts/calibrate.ts` read. `formats/` holds the
     wire formats, `transport/` the request and its retries. `limit.ts` holds
     the routing limit: its duration, the signal that the clock aborts when it
@@ -108,11 +111,10 @@ every commit as a [conventional commit](#commits).
     `handler-deadline.ts` holds a handler's deadline. It imports nothing from
     `decision/` or `options/`. `formats/` imports only its own folder,
     `scoring/failure.ts`, `scoring/reply.ts`, `parts/part.ts`,
-    `brief/brief.ts` and `utils/`. A file of `provider-modules/` imports no
-    other file of `provider-modules/`. Only `provider-registry.ts` imports from
-    `provider-modules/`. `route.ts` imports no wire format, nothing from
-    `transport/`, nothing from `provider-modules/`, and neither
-    `provider-registry.ts` nor `provider-module.ts`. No
+    `brief/brief.ts` and `utils/`. A file of `provider-modules/` imports no other file
+    of `provider-modules/`. Only `provider-registry.ts` imports from `provider-modules/`. `route.ts`
+    imports no wire format, nothing from `transport/`, nothing from
+    `provider-modules/`, and neither `provider-registry.ts` nor `provider-module.ts`. No
     shared code branches on a provider's name: a difference that a provider's
     API forces is a field of `Endpoint`.
   - `decision/`: `scoreWork`, the entry every adapter calls, which reads the
@@ -289,9 +291,10 @@ reads that holder's key from a masked prompt or from stdin. The prompt names
 the URL that gets the key, for example
 `openrouter API key for https://openrouter.ai/api/v1/systemone:`. The script sends
 the labelled cases of `calibration.jsonl` to the endpoint that the
-plugins use for that holder. Add `--cases <file>` to send the cases of
+plugins use for that holder on its `direct` or `openrouter` path. It asks
+neither US-only path. Add `--cases <file>` to send the cases of
 another JSONL file of the same shape instead. Its optional second argument names the Jev
-model and defaults to `jev-latest`. It exits 1 when tier or work
+model and defaults to the plugin's default for the chosen path. It exits 1 when tier or work
 agreement falls below 85%. This script, `scripts/compare-rules.ts` and
 `scripts/evals.ts` warn on stderr when Jev answers as another model than
 `FITTED_ON` in `scripts/jev-fit.ts`, the one the factors were fitted on.

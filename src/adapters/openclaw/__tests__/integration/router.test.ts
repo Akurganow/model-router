@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { Levels } from "#adapters/openclaw/__tests__/support/fakes.ts";
+import {
+	createFakeApi,
+	createScoringFetch,
+	type Levels,
+	traced,
+	tracedEnv,
+} from "#adapters/openclaw/__tests__/support/fakes.ts";
 import {
 	CONTEXT,
 	DEADLINE_MS,
@@ -24,6 +30,7 @@ import {
 	UNREADABLE,
 } from "#core/output/reasons.ts";
 import type { Fetch } from "#core/scoring/transport/send.ts";
+import { createFakeClock } from "#utils/__tests__/support/fake-clock.ts";
 
 // The `DECISION_LINE` pattern of scripts/evals/claude.ts, which the evals read the decision line with.
 const DECISION_LINE =
@@ -70,6 +77,74 @@ describe("provider", () => {
 		assert.ok(result);
 		return hosts;
 	};
+
+	// One handler over the plugin config `settings`, with a trace of each key field and variable read.
+	const usGateway = async (settings: Record<string, unknown>) => {
+		const trace: string[] = [];
+		const fake = createFakeApi({
+			pluginConfig: Object.assign(
+				traced(trace, {
+					typesafe: "typesafe-test-key",
+					openrouter: "openrouter-test-key",
+					google: "google-test-key",
+				}),
+				settings,
+			),
+		});
+		const scoring = createScoringFetch();
+		const sent: { url: string; authorization: string | null }[] = [];
+		const handler = createBeforeToolCall(fake.api, DEADLINE_MS, {
+			fetchFn: (url, init) => {
+				sent.push({
+					url,
+					authorization: new Headers(init.headers).get("authorization"),
+				});
+				return scoring.fetch(url, init);
+			},
+			clock: createFakeClock().clock,
+			env: tracedEnv(trace, { GEMINI_API_KEY: "google-env-key" }),
+		});
+		await handler({ toolName: SPAWN_TOOL, params: { task: TASK } }, CONTEXT);
+		return { sent, trace, logs: fake.logs.map(({ message }) => message) };
+	};
+
+	it("sends one request to the US-only TypeSafe address with the TypeSafe key, under direct-us", async () => {
+		const { sent } = await usGateway({
+			provider: "typesafe",
+			gateway: "direct-us",
+		});
+		assert.deepEqual(sent, [
+			{
+				url: "https://api.us.typesafe.ai/v1/systemone",
+				authorization: "Bearer typesafe-test-key",
+			},
+		]);
+	});
+
+	it("skips google under direct-us, looks up no key and sends no request", async () => {
+		const { sent, trace, logs } = await usGateway({
+			provider: "google",
+			gateway: "direct-us",
+		});
+		assert.deepEqual(sent, []);
+		assert.deepEqual(trace, []);
+		assert.deepEqual(logs, [
+			`${LINE_PREFIX}skipped, no US-only address for google: run setup`,
+		]);
+	});
+
+	it("sends one request to the US-only OpenRouter address with the OpenRouter key for google, under openrouter-us", async () => {
+		const { sent } = await usGateway({
+			provider: "google",
+			gateway: "openrouter-us",
+		});
+		assert.deepEqual(sent, [
+			{
+				url: "https://us.openrouter.ai/api/v1/decisions",
+				authorization: "Bearer openrouter-test-key",
+			},
+		]);
+	});
 
 	it("asks TypeSafe, then OpenRouter when TypeSafe fails, under auto", async () => {
 		assert.deepEqual(await fallbackHosts("auto", "api.typesafe.ai"), [
