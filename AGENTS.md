@@ -16,7 +16,7 @@ symbolic links to those folders.
     [Build and check](CONTRIBUTING.md#build-and-check);
   - the README of each plugin it touches.
 - Look up when the case comes:
-  - [docs/clients.md](docs/clients.md) for a harness fact, by its headings,
+  - [docs/harnesses.md](docs/harnesses.md) for a harness fact, by its headings,
     never whole.
   - [docs/design.md](docs/design.md) when the build or CI changes.
   - In CONTRIBUTING.md: [Calibration](CONTRIBUTING.md#calibration) for a tier
@@ -75,7 +75,7 @@ avoid.
 | live run | A run that starts a real harness with a plugin. | Not a test and not a calibration. |
 | eval | A live run that `scripts/evals.ts` drives. | Not a check on a pull request: its workflow runs on manual dispatch only, because each run costs model usage. |
 | paid run | A run that calls a paid model. [Paid runs](CONTRIBUTING.md#paid-runs) holds its rule. | Not every run that costs money: a Jev call, such as a calibration, is exempt. |
-| evidence | What backs one fact about a harness: a permalink, a documentation page or a run, kept on the harness's evidence page of the wiki. | Not text for a tracked document: `docs/clients.md` states the fact alone. |
+| evidence | What backs one fact about a harness: a permalink, a documentation page or a run, kept on the harness's evidence page of the wiki. | Not text for a tracked document: `docs/harnesses.md` states the fact alone. |
 | run record | The wiki entry of one run against a real harness or a scoring host. | Not the evidence of a fact about a harness, which gets its own item on the evidence page. Not text for a tracked document. |
 | generated file | A file, or a marked region of one, that `scripts/build.ts` writes. `generatedFiles` in `scripts/build/copies.ts` lists them. | Not a source, so never edited by hand: a rebuild settles a conflict in one. |
 | bundle | A file of code that `scripts/build.ts` builds from `src/` for one plugin, a generated file. | Not duplication: one change of `src/` shows in a diff once for each bundle. |

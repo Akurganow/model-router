@@ -61,10 +61,10 @@ So the provider's name must be the id that omp gives it.
 18. Find that id in omp's source or documentation.
 19. Find whether OpenClaw's list of credential variables holds the provider's usual key variable.
 20. Find whether a provider of Hermes's own reads the provider's usual key variable. Search Hermes's source for the variable's name: its provider registry does not list every reader, as OpenRouter shows.
-    [Hermes registration and settings](../../../docs/clients.md#hermes-registration-and-settings) says how Hermes stores a secret setting.
-21. State the omp id, or that omp has none, as one plain sentence under [omp model roles](../../../docs/clients.md#omp-model-roles).
-22. State what OpenClaw's list holds under [OpenClaw runtime, logs and environment](../../../docs/clients.md#openclaw-runtime-logs-and-environment), which says what OpenClaw does with a listed one.
-23. State whether a provider of Hermes's own reads the provider's usual key variable, under [Hermes registration and settings](../../../docs/clients.md#hermes-registration-and-settings).
+    [Hermes registration and settings](../../../docs/harnesses.md#hermes-registration-and-settings) says how Hermes stores a secret setting.
+21. State the omp id, or that omp has none, as one plain sentence under [omp model roles](../../../docs/harnesses.md#omp-model-roles).
+22. State what OpenClaw's list holds under [OpenClaw runtime, logs and environment](../../../docs/harnesses.md#openclaw-runtime-logs-and-environment), which says what OpenClaw does with a listed one.
+23. State whether a provider of Hermes's own reads the provider's usual key variable, under [Hermes registration and settings](../../../docs/harnesses.md#hermes-registration-and-settings).
 24. Put the source of each new sentence on the harness's evidence page of the wiki, as [Adding evidence](https://github.com/Akurganow/model-router/wiki#adding-evidence) says.
 25. Take the omp id as the name, or with no such id the provider's own name in lower case.
 26. Choose the key's setting name, and its variable if not yet chosen, after `KEY_VARIABLES` and `KEY_FIELDS` in `src/core/providers/provider.ts`.
@@ -88,7 +88,7 @@ The questions:
 
 - Is the provider a value of `provider`, and at which place of `PROVIDERS`? The first value is the default.
 - What label does the value take? `consequences` under `provider` in `TEXTS` in `src/core/options/settings.ts` holds it.
-- When `PROVIDERS` gets a fifth provider: how does Claude Code offer it? [Hooks module](../../../docs/clients.md#hooks-module) states the limit of the dialog that `choose` in `src/adapters/claude/config.ts` opens.
+- When `PROVIDERS` gets a fifth provider: how does Claude Code offer it? [Hooks module](../../../docs/harnesses.md#hooks-module) states the limit of the dialog that `choose` in `src/adapters/claude/config.ts` opens.
 - Does a status of a failed key or a spent quota reach the next attempt? `FALLBACK_STATUSES` in `src/core/scoring/failure.ts` holds the statuses that do.
 - Do the evals score through the new provider?
 - Does the calibration run against the new provider? `PROVIDER` in `scripts/calibrate.ts` names the one provider it asks, so a run means changing it. [Paid runs](../../../CONTRIBUTING.md#paid-runs) exempts Jev calls only.
@@ -235,7 +235,7 @@ Each place below keeps its old text while every check passes.
 
 ### OpenClaw
 
-63. Correct what `plugins/model-router-openclaw/PRIVACY.md` says a `.env` file can supply, by what you stated under [OpenClaw runtime, logs and environment](../../../docs/clients.md#openclaw-runtime-logs-and-environment).
+63. Correct what `plugins/model-router-openclaw/PRIVACY.md` says a `.env` file can supply, by what you stated under [OpenClaw runtime, logs and environment](../../../docs/harnesses.md#openclaw-runtime-logs-and-environment).
 
 ### Hermes
 
@@ -257,8 +257,8 @@ The next three steps hold only when a provider of Hermes's own reads that variab
 ### Evals
 
 No eval sets `provider` or `gateway` today, so each harness asks the default provider, `typesafe`, on its own API.
-Claude Code keeps it under `pluginConfigs` in `settings.json`, as [Manifest](../../../docs/clients.md#manifest) says.
-omp keeps it in its lockfile, as [omp manifest and settings](../../../docs/clients.md#omp-manifest-and-settings) says, and a project never changes it.
+Claude Code keeps it under `pluginConfigs` in `settings.json`, as [Manifest](../../../docs/harnesses.md#manifest) says.
+omp keeps it in its lockfile, as [omp manifest and settings](../../../docs/harnesses.md#omp-manifest-and-settings) says, and a project never changes it.
 `MODEL_SEGMENT` in `scripts/evals/stream.ts` reads the routing line: it accepts any name of `KEY_HOLDERS` and keeps only the model.
 So a case passes whichever key holder answered.
 
@@ -329,5 +329,5 @@ A name that the catalog lacks stays out of `openrouterNames`, and OpenRouter ans
 90. Key by `KeyHolder` or `Provider` each place neither led to, or add it to this skill in the same pull request.
 91. Name the commit and the pull request `feat`, as [Commits and pull requests](../../../AGENTS.md#commits-and-pull-requests) says.
 92. Cite the page behind each API fact in the pull request text.
-93. List each harness whose path of the new key no test and no section of `docs/clients.md` proves.
+93. List each harness whose path of the new key no test and no section of `docs/harnesses.md` proves.
 94. Ask the maintainer for a live run of each, with its question, as [the live-run skill](../live-run/SKILL.md) says.

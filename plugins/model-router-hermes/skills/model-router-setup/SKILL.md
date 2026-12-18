@@ -108,7 +108,7 @@ When the person wants another scoring model for one provider, follow these steps
 - A valid value from a session on a messaging platform prints `<setting> unchanged: only a local session can change it`, then the current line. Hermes CLI, TUI and Desktop sessions are local.
 - A failed write prints `<setting> unchanged: <reason>`.
 - A stored value outside a setting's values is not valid. Routing then skips every task with `<setting> not valid: run setup`, and the plugin sends no request.
-- Hermes passes such a stored value on as stored. The Desktop settings form refuses to save a value outside the choices, and it leaves such a stored value alone when it saves another field. [Hermes registration and settings](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-registration-and-settings) holds both facts.
+- Hermes passes such a stored value on as stored. The Desktop settings form refuses to save a value outside the choices, and it leaves such a stored value alone when it saves another field. [Hermes registration and settings](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-registration-and-settings) holds both facts.
 
 ### A retired provider value
 

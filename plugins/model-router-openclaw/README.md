@@ -37,7 +37,7 @@ To see the hook and the commands, start or restart the Gateway and read its log 
 
 A running local Gateway applies the install, the enable and later config changes without a restart. A config change takes effect once OpenClaw replaces the plugin, after running work drains. [Provider and gateway](#provider-and-gateway) says what a spawn in that window sees. Without a running Gateway, OpenClaw saves the change for the next start.
 
-[Facts behind the install](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-install-and-update)
+[Facts behind the install](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-install-and-update)
 
 ## Set up
 
@@ -76,12 +76,12 @@ For each key holder the [`provider` and `gateway` settings](#provider-and-gatewa
 
 Add a key in one of two ways:
 
-- Fill the secret field in the plugin's settings page in the Control UI, with a plain text key or a SecretRef. OpenClaw's documentation says a plugin receives a SecretRef's resolved value, and the plugin reads that value. No live run has checked a SecretRef. The [secret inputs fact](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-runtime-logs-and-environment) has the source.
+- Fill the secret field in the plugin's settings page in the Control UI, with a plain text key or a SecretRef. OpenClaw's documentation says a plugin receives a SecretRef's resolved value, and the plugin reads that value. No live run has checked a SecretRef. The [secret inputs fact](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-runtime-logs-and-environment) has the source.
 - Set the environment variable in the Gateway's own environment, then restart the Gateway. The variable is visible to every process the Gateway starts. [Stored data](PRIVACY.md#what-the-plugin-stores) covers a `.env` file.
 
 Never type a key into the chat.
 
-[Facts behind the keys](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-runtime-logs-and-environment)
+[Facts behind the keys](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-runtime-logs-and-environment)
 
 ## Provider and gateway
 
@@ -143,7 +143,7 @@ Three commands show or change a setting:
 
 [The setting commands](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-setting-commands) say what a command prints. A command from the owner with a valid value that differs from the stored text writes it to your OpenClaw config.
 
-A Gateway client without `operator.admin` gets OpenClaw's own `This command requires gateway scope: operator.admin.` before the plugin runs, even for a bare read. The [`requiredScopes` check](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-commands-and-owner-check) has the source.
+A Gateway client without `operator.admin` gets OpenClaw's own `This command requires gateway scope: operator.admin.` before the plugin runs, even for a bare read. The [`requiredScopes` check](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-commands-and-owner-check) has the source.
 
 Only the owner can write. For anyone else, a command with a valid value prints `<setting> unchanged: only the owner can change it` and the setting's current line.
 
@@ -162,7 +162,7 @@ typesafe key: set
 openrouter key: unset
 ```
 
-[Facts behind the commands](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-commands-and-owner-check)
+[Facts behind the commands](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-commands-and-owner-check)
 
 ## Models
 
@@ -170,7 +170,7 @@ After scoring, the plugin reads the slot the level picks. The slot is unset when
 
 An unset slot keeps the model OpenClaw would give the spawn, and the line names the slot: `L1 middle model unset`. The plugin still sets the effort, except where [the rules of kept efforts](#efforts-the-plugin-keeps) say otherwise. [A slot with no model](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-slot-with-no-model) has the rule the omp, OpenClaw and Hermes plugins share.
 
-Before you downgrade to a release without `middle_model`, remove the `middle_model` setting. OpenClaw checks the plugin's config against the manifest's closed schema, so it rejects a setting the older manifest lacks. After such a downgrade, the Gateway does not start until you remove the setting. `openclaw config validate` names the setting. [OpenClaw package files](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-package-files) has the runs.
+Before you downgrade to a release without `middle_model`, remove the `middle_model` setting. OpenClaw checks the plugin's config against the manifest's closed schema, so it rejects a setting the older manifest lacks. After such a downgrade, the Gateway does not start until you remove the setting. `openclaw config validate` names the setting. [OpenClaw package files](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-package-files) has the runs.
 
 Check these when you choose a model:
 
@@ -179,7 +179,7 @@ Check these when you choose a model:
 - **Thinking.** The effort ladder sets `thinking` on the child. A model that keeps thinking off by default thinks when routing sets it.
 - **An effort the model lacks.** OpenClaw rejects a spawn's `thinking` only when it names no known effort. It clamps a known effort the model does not support, such as `xhigh`, to a supported one at run time and shows a notice.
 
-[Facts behind the models](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-hook-and-spawn)
+[Facts behind the models](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-hook-and-spawn)
 
 ## Routing
 
@@ -293,7 +293,7 @@ The plugin reads the parameters of a `sessions_spawn` call as OpenClaw's tool do
 
 [What the plugin sends](PRIVACY.md#what-the-plugin-sends) says which role text the scoring model reads with the task. [model-choice.md on the fixed role text](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text) says why this plugin differs from the others.
 
-[Facts behind the routed spawns](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-hook-and-spawn)
+[Facts behind the routed spawns](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-hook-and-spawn)
 
 ## The routing line
 
@@ -323,7 +323,7 @@ The plugin hooks the `sessions_spawn` tool. A spawn that does not call that tool
 - the gateway method `sessions.create`
 - the Control UI's new session
 - `api.runtime.subagent.run` from another plugin
-- Codex's own `spawn_agent`. [OpenClaw hook and spawn](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-hook-and-spawn) says why.
+- Codex's own `spawn_agent`. [OpenClaw hook and spawn](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-hook-and-spawn) says why.
 
 ### Hook timeout
 
@@ -341,7 +341,7 @@ An operator overrides the hook timeout with `plugins.entries.model-router-opencl
 - **The floor.** A hook timeout below 3000 ms leaves less than 1 s to route, so the plugin routes nothing.
 - **The warning.** For such a timeout, the plugin logs one warning at start-up. It names the timeout and the value to set.
 
-[Facts behind the limits](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#openclaw-hook-and-spawn)
+[Facts behind the limits](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#openclaw-hook-and-spawn)
 
 ## Update
 

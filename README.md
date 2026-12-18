@@ -181,7 +181,7 @@ of each path. Each privacy policy says what its plugin sends:
 | Hermes Agent: set up, models, routing, the Node step, update and skip reasons | [plugins/model-router-hermes/README.md](plugins/model-router-hermes/README.md) |
 | What one plugin sends, stores and reads | The `PRIVACY.md` beside that plugin's guide |
 | Why the model levels and the effort ladder are what they are | [plugins/model-router/docs/model-choice.md](plugins/model-router/docs/model-choice.md) |
-| What each harness reads from a package | [docs/clients.md](docs/clients.md) |
+| What each harness reads from a package | [docs/harnesses.md](docs/harnesses.md) |
 | The evidence of each harness fact | [The wiki's evidence pages](https://github.com/Akurganow/model-router/wiki#evidence-pages) |
 
 ## Contributing

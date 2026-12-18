@@ -28,7 +28,7 @@ for (const [gateway, url] of [
 	["direct", TYPESAFE_URL],
 	["openrouter", OPENROUTER_URL],
 	// Claude Code hands the plugin the option's default for a stored value
-	// outside the option's list, as docs/clients.md, "Hooks module", says. So
+	// outside the option's list, as docs/harnesses.md, "Hooks module", says. So
 	// an unknown value never reaches the plugin here, and the call routes as
 	// the default.
 	["unknown", TYPESAFE_URL],

@@ -14,7 +14,7 @@ type Budget = { readonly deadline: number } | { readonly closed: string };
  * raw `extensionHandlers.toolCallTimeoutMs` value. Like omp, it keeps a finite
  * number above 0 and takes 30000 for any other value. Returns a closed reason
  * when the deadline is under the floor. Never throws.
- * Source: docs/clients.md#omp-tool_call-cost-and-timeout.
+ * Source: docs/harnesses.md#omp-tool_call-cost-and-timeout.
  */
 export function budgetFor(value: unknown): Budget {
 	const timeout = isPositiveNumber(value) ? value : DEFAULT_TIMEOUT_MS;

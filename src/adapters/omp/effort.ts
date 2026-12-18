@@ -8,7 +8,7 @@ import { type Facts, ROLE_MARK } from "./items.ts";
 const NO_PATTERNS = "no model patterns";
 
 // The selectors omp reads as a thinking level after a pattern's last colon; a prefix must name one of them only.
-// Source: docs/clients.md#omp-thinking-levels.
+// Source: docs/harnesses.md#omp-thinking-levels.
 const SELECTORS = [
 	"inherit",
 	"off",

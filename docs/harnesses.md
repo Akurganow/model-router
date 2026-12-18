@@ -1,4 +1,4 @@
-# How each client loads a package
+# How each harness loads a package
 
 This page says what each harness reads from a package in this repository and from a project folder.
 A fact says what the harness does, in the present tense, and tells nothing of what a run did.

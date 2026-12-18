@@ -93,7 +93,7 @@ When the person wants another scoring model for one provider, follow these steps
 - The `gateway` line names the paths of its value in order, with the provider's name for the direct path, as in `gateway: openrouter-first (openrouter, then openai)`.
 - A stored value outside its setting's list is not valid. The plugin then routes no task, and each task skips with `<setting> not valid: run setup`.
 - The tool prints `<setting>: <stored text> (not valid: use one of <values>)` for that setting, and each valid setting as `<setting>: <value>`, in the usual order. The gateway line names nobody, and no key line prints.
-- omp passes a stored value on as stored, so the skipped line shows in omp, as [omp manifest and settings](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-manifest-and-settings) says.
+- omp passes a stored value on as stored, so the skipped line shows in omp, as [omp manifest and settings](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-manifest-and-settings) says.
 - The tool takes two optional inputs: `setting`, which is `provider`, `gateway` or `scope`, and `models`.
 - With `setting`, the plugin asks the person in its own dialog and writes the value the person picks. The tool takes no value from the agent for these.
 - With `models` set to a string, the plugin writes that text to the global setting at once, with no dialog.

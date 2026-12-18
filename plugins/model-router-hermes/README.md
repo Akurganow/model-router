@@ -27,7 +27,7 @@ Pin an install to one commit by adding `--ref <commit>` with the full 40-charact
 
 Hermes scans a plugin before it activates it, on install and on update. The verdict for this plugin is `safe`. The scan reports one informational finding of medium severity, `python_subprocess`, for the line that starts Node.
 
-[Facts behind the install](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-install-and-update), [the scan and validate facts](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-install-scan-and-validate)
+[Facts behind the install](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-install-and-update), [the scan and validate facts](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-install-scan-and-validate)
 
 ## Set up
 
@@ -39,7 +39,7 @@ Routing needs the plugin enabled, the backend on and a key. The models in the sl
 4. Pick the [scoring provider and its gateway](#provider-and-gateway) if the defaults do not fit.
 5. Check the routing, as [Verify](#verify) says.
 
-[Facts behind the setup steps](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-registration-and-settings)
+[Facts behind the setup steps](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-registration-and-settings)
 
 ## Verify
 
@@ -84,7 +84,7 @@ No other credential of Hermes serves as a scoring key.
 
 Hermes holds a key in the gateway's environment, so the programs Hermes starts can read it. [Stored data](PRIVACY.md#what-the-plugin-stores) says so. Never type a key into the chat.
 
-[Facts behind the keys](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-registration-and-settings)
+[Facts behind the keys](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-registration-and-settings)
 
 ## Provider and gateway
 
@@ -116,7 +116,7 @@ A `models` value that is not valid stops routing, as [the rule for a value that 
 
 The plugin writes no setting when it loads. The setup skill checks the names of the stored fields and cleans them up when you agree.
 
-[Facts behind the settings](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-registration-and-settings)
+[Facts behind the settings](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-registration-and-settings)
 
 ## Scope
 
@@ -140,7 +140,7 @@ typesafe key: set
 openrouter key: unset
 ```
 
-[Facts behind the commands](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-registration-and-settings)
+[Facts behind the commands](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-registration-and-settings)
 
 ## Models
 
@@ -179,7 +179,7 @@ The route starts as the whole `delegation` section, as Hermes's default backend 
 
 A routed model gets the fallback chain in `delegation.fallback_providers`, and none when that is unset.
 
-[Facts behind the precedence](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-routing-and-refusals)
+[Facts behind the precedence](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-routing-and-refusals)
 
 ### Parameters of `delegate_task`
 
@@ -203,7 +203,7 @@ The delegating model should leave `reasoning_effort` and `level` unset on a firs
 
 The parameters are part of the session's tool list. After an install or an update, they apply from the next session, or at once after `/delegation model-router --now`. The parameters' schema, with the `level` text, is part of Hermes's cached prompt. An update that changes it makes the prompt cache miss once.
 
-[Facts behind the parameters](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-task-parameters)
+[Facts behind the parameters](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-task-parameters)
 
 ### The brief text
 
@@ -217,7 +217,7 @@ The program sees a short list of environment variables. [The program the plugin 
 
 Node reads the switch from 22.21.0 on the 22 line, and from 24.0.0. An older Node ignores the switch and connects directly.
 
-[Facts behind the Node step](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-runtime-logs-and-environment)
+[Facts behind the Node step](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-runtime-logs-and-environment)
 
 ## Effort
 
@@ -245,7 +245,7 @@ A scored task can still skip:
 - `timeout`: a first attempt got no answer in 5 s, or the budget ran out.
 - `HTTP <status>`, `network error`, `bad reply` or `failed`: the attempt gave no score, or the Node step failed. [A failed attempt](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-failed-attempt) explains each. [The fallback rule of the line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line) says how the line names two of them. `failed` also covers any error in the plugin.
 
-[Facts behind the gates](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-routing-and-refusals)
+[Facts behind the gates](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-routing-and-refusals)
 
 ## The label and the log
 
@@ -263,13 +263,13 @@ A skipped line reads `skipped, <reason>`. [The reasons of a skip](#which-tasks-a
 
 Under `plugins.isolation: host`, the plugin host drops INFO lines by default, so `agent.log` shows no routing line. The `route.label` still carries it.
 
-[Facts behind the label and the log](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-runtime-logs-and-environment)
+[Facts behind the label and the log](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-runtime-logs-and-environment)
 
 ## Limits
 
 Hermes passes this backend a task's `goal`, `context` and index, and the parameters the plugin declares. It never passes `images` or `output_schema`. The scoring model reads a task's text alone, so a level-0 task gets your `small_model` even when that model takes no images. If your tasks carry images, assign a `small_model` that accepts them, or pin such a task with `level`. Hermes still checks a child's answer against its `output_schema`; the plugin cannot see it.
 
-[Facts behind the limits](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-task-parameters)
+[Facts behind the limits](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-task-parameters)
 
 ### Sequential routing and the shared budget
 
@@ -281,7 +281,7 @@ The budget record lives in the process that holds the plugin: the gateway, or th
 
 [Requests and billing](PRIVACY.md#requests-and-billing) says what a call of many tasks costs.
 
-[Facts behind the shared budget](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-routing-and-refusals), [the host facts](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-runtime-logs-and-environment)
+[Facts behind the shared budget](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-routing-and-refusals), [the host facts](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-runtime-logs-and-environment)
 
 ## Update
 

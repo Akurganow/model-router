@@ -6,7 +6,7 @@ own API or through OpenRouter, how much judgment the task needs and how much
 work it takes. It then sets the subagent's `model` and `effort`.
 
 This plugin is a mod: a plugin whose `hooks/hooks.json` has a
-[`modules` key](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hooks-module).
+[`modules` key](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hooks-module).
 
 ## What it does
 
@@ -323,7 +323,7 @@ at your request. A text that is not valid is refused with
 
 Claude Code hands the plugin an option's default in place of a stored value that
 the option's list does not hold. The stored value stays in the settings.
-[The hooks module](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hooks-module)
+[The hooks module](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hooks-module)
 holds the harness fact.
 
 So the plugin never gets such a value, and Claude Code shows no

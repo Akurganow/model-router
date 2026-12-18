@@ -28,7 +28,7 @@ omp plugin install @akurganow/model-router
 
 The git catalogue route stays. It installs `model-router-omp`. omp keys the plugin's settings by the package name it installed. The git route uses `model-router-omp`, and the npm route uses `@akurganow/model-router`. The plugin reads and writes its settings under the name it was installed with. Existing git installs keep their settings.
 
-Installing both the git plugin and the npm package is not advised. omp keeps their settings under different names, so each copy needs its own `provider`, `gateway` and `scope` ([omp install names](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-install-names)). With both installed, change each in its own entry of `/settings` → Plugins.
+Installing both the git plugin and the npm package is not advised. omp keeps their settings under different names, so each copy needs its own `provider`, `gateway` and `scope` ([omp install names](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-install-names)). With both installed, change each in its own entry of `/settings` → Plugins.
 
 ## Set up
 
@@ -51,7 +51,7 @@ An entry such as `L1 middle model unset` is no error: the level ran on the agent
 
 For each key holder the [`provider` and `gateway` settings](#provider-and-gateway) allow, the plugin checks two places, in this order: omp's credential for the holder, then the holder's environment variable.
 
-omp has no setting for a key. The plugin asks omp's credential lookup by the id in the table below, and sends the API key omp returns for the id. [omp model roles](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-model-roles) has what omp does with such an id.
+omp has no setting for a key. The plugin asks omp's credential lookup by the id in the table below, and sends the API key omp returns for the id. [omp model roles](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-model-roles) has what omp does with such an id.
 
 | Key holder | omp credential id | Variable |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ The `provider` and `gateway` settings decide who receives each task. By default,
 
 Switch them with `/model-router:provider` or `/model-router:gateway`, or in omp's `/settings` → Plugins, under the name omp installed it with: `model-router-omp` from the git catalogue, `@akurganow/model-router` from npm. The plugin reads these settings on every batch, so a change reaches the next batch with no reload.
 
-[A setting that is not valid](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-setting-that-is-not-valid) says what a value outside a setting's list does, and lists the retired values of `provider`. omp passes such a stored value on as stored, as [omp manifest and settings](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-manifest-and-settings) says.
+[A setting that is not valid](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-setting-that-is-not-valid) says what a value outside a setting's list does, and lists the retired values of `provider`. omp passes such a stored value on as stored, as [omp manifest and settings](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-manifest-and-settings) says.
 
 ### What a project can change
 
@@ -164,7 +164,7 @@ Each level takes its model from a slot, and each slot is an omp model role:
 
 The line names the role while omp has a model for it, such as `L1 @midl`, and the slot while it has none, such as `L1 middle model unset`.
 
-omp ships the `smol` and `slow` roles and finds a model for each with no setting: your `default` model when you set one, and otherwise a model from its built-in list. So with a `default` model and no `smol` or `slow` role, levels 0 and 2 run on your `default` model. Set the roles to give each level its own model. omp ships no `midl` role. `modelRoles` accepts any role name, so a `midl` role you add is used. [omp default roles](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-model-roles) has the sources.
+omp ships the `smol` and `slow` roles and finds a model for each with no setting: your `default` model when you set one, and otherwise a model from its built-in list. So with a `default` model and no `smol` or `slow` role, levels 0 and 2 run on your `default` model. Set the roles to give each level its own model. omp ships no `midl` role. `modelRoles` accepts any role name, so a `midl` role you add is used. [omp default roles](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-model-roles) has the sources.
 
 You set a role in omp, not in the plugin. The Roles view of `/models` names `smol` Fast and `slow` Thinking, and its `+ New role…` row adds `midl`. The roles also live under `modelRoles` in omp's `config.yml`. A value is a model selector such as `provider/modelId`, and may end in a thinking level such as `:low`.
 
@@ -176,7 +176,7 @@ With the `task` role set, the plugin skips every `task` item with `task model ro
 
 What the line does not show:
 
-- omp picks a child's retry fallback chain by the spawn's own model role, then `default`. The role the plugin returns does not change it, so `retry.fallbackChains.midl` does not reach the spawn. [omp retry fallback chains](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-model-roles) has the source.
+- omp picks a child's retry fallback chain by the spawn's own model role, then `default`. The role the plugin returns does not change it, so `retry.fallbackChains.midl` does not reach the spawn. [omp retry fallback chains](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-model-roles) has the source.
 
 ## Routing
 
@@ -204,7 +204,7 @@ In the first three cases the plugin also prints `model-router task <n>: skipped,
 
 The tier level and the work level together pick the effort from the effort ladder in [Effort of the Claude Code plugin](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#effort). Level 0 takes the Haiku column, and levels 1 and 2 take the Sonnet column: `medium`, `high` or `xhigh` at level 0, and `low`, `medium` or `high` at levels 1 and 2. The plugin never sets `max`, `auto`, `off`, `minimal` or `inherit`.
 
-The plugin returns the effort as omp's thinking suffix. With the level's role set, it returns the role with the suffix, such as `@slow:medium`. Without a set role, it returns the spawn's own model patterns, each with the suffix. The model then stays, and only the thinking level changes. omp clamps the thinking level to the range the model supports. [omp thinking levels](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-thinking-levels) has the sources and the runs.
+The plugin returns the effort as omp's thinking suffix. With the level's role set, it returns the role with the suffix, such as `@slow:medium`. Without a set role, it returns the spawn's own model patterns, each with the suffix. The model then stays, and only the thinking level changes. omp clamps the thinking level to the range the model supports. [omp thinking levels](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-thinking-levels) has the sources and the runs.
 
 The routed effort replaces a thinking level that omp's bundled agents set, such as `auto` for `task`. Under `extended` it also replaces a `thinking-level` that a user or project agent sets, as it replaces the bundled ones.
 
@@ -245,7 +245,7 @@ After the gates pass, the plugin judges each item alone. The first reason that h
 - `<agent> model override set`: `task.agentModelOverrides` has an entry for the agent, such as `task model override set`.
 - `<agent> agent disabled`: `task.disabledAgents` lists the agent.
 - `seance spawns without the hook omp gives plugins, so its model cannot change`: under `extended`, omp sends the bundled `seance` agent no `before_subagent_spawn` event (checked on omp 18.12.6 and 18.18.9), so the plugin cannot set its model.
-- `the item sets its own model`: the item carries `model`. The plugin leaves the item's model alone and sends nothing for it. [omp per-call model](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-per-call-model) has the source.
+- `the item sets its own model`: the item carries `model`. The plugin leaves the item's model alone and sends nothing for it. [omp per-call model](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-per-call-model) has the source.
 - `custom task agent`: under `core`, the `task` agent is not omp's bundled one, or omp's agent discovery fails.
 - `<agent> agent discovery failed`: under `extended`, omp's agent discovery fails.
 - `<agent> agent unknown`: under `extended`, omp's agent list does not hold the agent.
@@ -295,7 +295,7 @@ model-router task 3: L2 large model unset · config effort · p=0.88/0.71 · typ
 - [Retries and the second attempt](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#retries-and-the-second-attempt) gives the attempts on each path.
 - Inside one batch, a path whose first attempt for an item failed and fell back is passed over: items that start later in that batch go straight to the other path. The next batch tries both again.
 - omp blocks the whole `task` call when a `tool_call` handler passes `extensionHandlers.toolCallTimeoutMs`, 30 s by default. The plugin reads the setting on every batch and keeps 2 s of it back as a margin. Under 3 s nothing is left to score: every item skips with `tool call timeout <n> ms leaves <m> ms to route`. Set it to 3000 ms or more, or keep the default.
-- The plugin registers a `tool_call` handler, because only that hook gives a plugin the `task` input before omp runs it. While any extension has such a handler, omp starts no work early. `task.speculativeLaunch`, on by default, then no longer starts each subagent while the `task` call streams: the subagents start once the whole call has arrived. The experimental early reads of `tools.speculativeExecution.enabled` stop too. omp 18.12.6 and 18.18.9 both do this ([omp tool_call cost and timeout](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-tool_call-cost-and-timeout)).
+- The plugin registers a `tool_call` handler, because only that hook gives a plugin the `task` input before omp runs it. While any extension has such a handler, omp starts no work early. `task.speculativeLaunch`, on by default, then no longer starts each subagent while the `task` call streams: the subagents start once the whole call has arrived. The experimental early reads of `tools.speculativeExecution.enabled` stop too. omp 18.12.6 and 18.18.9 both do this ([omp tool_call cost and timeout](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-tool_call-cost-and-timeout)).
 
 Repeated task names, or same-name items in parallel calls in sync mode, may pass through, never be misrouted. The plugin matches a spawn to its decision by name or by child id. When two decisions share a name, neither matches.
 
@@ -348,7 +348,7 @@ To remove the npm route's plugin, run this line:
 omp plugin uninstall @akurganow/model-router
 ```
 
-[The facts on omp's plugin commands](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-install-and-update) have the sources.
+[The facts on omp's plugin commands](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-install-and-update) have the sources.
 
 Removing the key of every path the `gateway` setting allows also stops routing. Every batch then reports `key unset`.
 
