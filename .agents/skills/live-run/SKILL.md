@@ -51,7 +51,7 @@ Never restore a settings file whole; when a run changed one by mistake, revert o
 20. Use the installed harness, and note its version for the entry.
 21. Ask the maintainer when the harness is absent or the question needs another version.
 22. Point the harness at a copy of its configuration folder or a fresh home, as its recipe below says.
-23. Stop at a login prompt, and hand the run to the maintainer.
+23. Stop at a login prompt, and hand the login to the maintainer.
 24. When isolation cannot serve the run, stop and ask the maintainer.
 
 ## Keep keys secret
@@ -66,7 +66,6 @@ Never print or log a key, and never put one into a brief, a commit or a wiki ent
 ## Run the harness
 
 Run the harness yourself: in print mode where that shows the fact, and in an interactive session in a pseudo-terminal where only that does.
-Hand the maintainer only a step that needs the maintainer's own hands, such as the login of step 23.
 
 29. Fill the four slots of the harness in order: load, isolate, run, read the line.
 
