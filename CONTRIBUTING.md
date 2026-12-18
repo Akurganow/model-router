@@ -169,7 +169,8 @@ every commit as a [conventional commit](#commits).
   `docs/providers.md` holds what the four plugins do the same way when they ask the scoring model.
 - `evals/` and `scripts/evals.ts` run real clients against the plugins.
 - `.agents/skills/` holds the project skills of the agents that work in this
-  repository, and `.claude/skills` is a symbolic link to it.
+  repository, and `.claude/skills` is a symbolic link to it. `.agents/rules/`
+  holds their rule files, and `.claude/rules` is a symbolic link to it.
 
 ### Generated files
 
@@ -316,7 +317,8 @@ tier and the work index.
 
 A label names the smallest model that should get the brief, judged from the
 brief alone. The tier texts do not decide a label: the labels are what tests
-the texts. A new case in `calibration.jsonl` names its source, its license and
+the texts. Neither does a pick of the shipped plugin: a pick is data about
+the pick rule, not about the task. A new case in `calibration.jsonl` names its source, its license and
 the basis of its label. A basis may quote a tier text as it stood when the label was
 given. For a label that the brief supports both ways, set the array
 `contested` to `["expected"]`, `["work"]` or both.

@@ -65,6 +65,9 @@ Never print or log a key, and never put one into a brief, a commit or a wiki ent
 
 ## Run the harness
 
+Run the harness yourself: in print mode where that shows the fact, and in an interactive session in a pseudo-terminal where only that does.
+Hand the maintainer only a step that needs the maintainer's own hands, such as the login of step 23.
+
 29. Fill the four slots of the harness in order: load, isolate, run, read the line.
 
 ### Claude Code
