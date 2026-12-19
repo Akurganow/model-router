@@ -18,7 +18,7 @@ const expectPassedThrough = (h: Harness, over: object) => {
 	expect(h.logs).toEqual([]);
 };
 
-// Calls whose agent the offers decide: the core scope leaves them alone, the extended scope scores them.
+// Calls whose agent the offers decide: the `core` scope leaves them alone, the `extended` scope scores them.
 const BUILT_IN_AND_USER_ROWS = [
 	[
 		"the statusline-setup built-in",
