@@ -36,7 +36,7 @@ Routing needs the plugin enabled, the backend on and a key. The models in the sl
 1. A backend change applies from the next session. In a running session, type `/delegation model-router --now`.
 2. Add a [key](#keys).
 3. Assign any of `small_model`, `middle_model` and `large_model`, as [the format of a slot](#models) says. Each slot is optional: a slot you leave unset runs its level on Hermes's model.
-4. Pick the [scoring provider and its gateway](#provider-and-gateway) if the defaults do not fit.
+4. Pick the [provider and its gateway](#provider-and-gateway) if the defaults do not fit.
 5. Check the routing, as [Verify](#verify) says.
 
 [Facts behind the setup steps](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-registration-and-settings)

@@ -683,7 +683,7 @@ lists. A text over 12,000 characters keeps its start and its end, joined by a
 marker that says the middle is omitted. Nothing else leaves the machine.
 
 Under `extended`, the descriptions and task text of your user, project and
-plugin agents leave too. [The extended scope](PRIVACY.md#the-extended-scope)
+plugin agents leave too. [The `extended` scope](PRIVACY.md#the-extended-scope)
 says what that can expose, and [the rest of the privacy policy](PRIVACY.md) lists what else the
 plugin reads, stores and passes on.
 
