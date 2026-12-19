@@ -246,7 +246,7 @@ npm run check
   - jscpd fails on a block of TypeScript, JavaScript or Python that appears
     twice and reaches the `minTokens` and `minLines` of `.jscpd.json`. That
     file leaves out the bundles and the npm tree, which copy `src/` by design,
-    and `.claude/worktrees/`, where Claude Code puts its worktrees.
+    and the git worktrees under `.claude/worktrees/`.
 - `npm run check` runs neither `claude plugin validate` nor
   `node scripts/check-surface.ts`. It runs no `claude plugin test` either.
 - `npm run fix` formats the code and applies the safe lint fixes.
