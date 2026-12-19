@@ -96,40 +96,26 @@ for await (const line of createInterface({ input: process.stdin })) {
 }
 `;
 
-test("the load check passes when omp lists every command and sends the brief text to the stub", async () => {
-	temp.put("omp.mjs", fakeOmp(COMMANDS.map(extension)));
+const loadCheck = (omp: string, timeoutMs?: number) => {
+	temp.put("omp.mjs", omp);
 	const env = { PI_CODING_AGENT_DIR: join(temp.root, "agent") };
-	assert.equal(
-		await main(env, [process.execPath, join(temp.root, "omp.mjs")]),
-		0,
-	);
+	return main(env, [process.execPath, join(temp.root, "omp.mjs")], timeoutMs);
+};
+
+test("the load check passes when omp lists every command and sends the brief text to the stub", async () => {
+	assert.equal(await loadCheck(fakeOmp(COMMANDS.map(extension))), 0);
 });
 
 test("the load check fails when omp lists no command of the plugin", async () => {
-	temp.put("omp.mjs", fakeOmp([]));
-	const env = { PI_CODING_AGENT_DIR: join(temp.root, "agent") };
-	assert.equal(
-		await main(env, [process.execPath, join(temp.root, "omp.mjs")]),
-		1,
-	);
+	assert.equal(await loadCheck(fakeOmp([])), 1);
 });
 
 test("the load check fails when omp exits without a reply", async () => {
-	temp.put("omp.mjs", "process.exit(3);\n");
-	const env = { PI_CODING_AGENT_DIR: join(temp.root, "agent") };
-	assert.equal(
-		await main(env, [process.execPath, join(temp.root, "omp.mjs")]),
-		1,
-	);
+	assert.equal(await loadCheck("process.exit(3);\n"), 1);
 });
 
 test("the load check fails after the timeout when omp never answers", async () => {
-	temp.put("omp.mjs", "setInterval(() => {}, 1000);\n");
-	const env = { PI_CODING_AGENT_DIR: join(temp.root, "agent") };
-	assert.equal(
-		await main(env, [process.execPath, join(temp.root, "omp.mjs")], 200),
-		1,
-	);
+	assert.equal(await loadCheck("setInterval(() => {}, 1000);\n", 200), 1);
 	assert.ok(existsSync(join(temp.root, "agent/models.yml")));
 });
 
@@ -201,12 +187,7 @@ test("a kill that fails at once does not stop omp's answer from coming back", as
 test("the load check refuses an existing models.yml and leaves it alone", async (t) => {
 	const error = t.mock.method(console, "error", () => {});
 	temp.put("agent/models.yml", "own: true\n");
-	temp.put("omp.mjs", fakeOmp(COMMANDS.map(extension)));
-	const env = { PI_CODING_AGENT_DIR: join(temp.root, "agent") };
-	assert.equal(
-		await main(env, [process.execPath, join(temp.root, "omp.mjs")]),
-		EXIT_USAGE,
-	);
+	assert.equal(await loadCheck(fakeOmp(COMMANDS.map(extension))), EXIT_USAGE);
 	assert.equal(temp.read("agent/models.yml"), "own: true\n");
 	const lines = error.mock.calls.map(({ arguments: [line] }) => String(line));
 	assert.ok(

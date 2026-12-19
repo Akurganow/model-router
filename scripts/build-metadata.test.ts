@@ -2,16 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { VALUE_SETTINGS } from "#core/options/settings.ts";
 import { formatRendered } from "./build/json.ts";
 import { renderReadme } from "./build/readme.ts";
 import { loadSource } from "./build/source.ts";
 import { BUNDLES, buildBundle, renderMetadata } from "./build.ts";
+import { ROOT, read } from "./repo-files.ts";
 import { useTempRoot } from "./temp-root.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const source = loadSource(ROOT);
 
 const GENERATED = [

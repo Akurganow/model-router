@@ -26,6 +26,11 @@ const box = useTempRoot("manifests-", (put) => {
 		put(path, '{"version": "0.11.0"}');
 });
 const { put } = box;
+const onlyProblem = () => {
+	const problems = checkVersions(box.root);
+	assert.equal(problems.length, 1);
+	return problems[0] ?? "";
+};
 
 test("the list names every generated manifest that carries the version", () => {
 	const paths = MANIFESTS.map((manifest) => manifest.path);
@@ -47,11 +52,10 @@ test("the catalog version sits in its first plugin entry", () => {
 
 test("check fails when the source is bumped without a build, naming both versions", () => {
 	put(SOURCE_PATH, '{"version": "0.12.0"}');
-	const problems = checkVersions(box.root);
-	assert.equal(problems.length, 1);
-	assert.match(problems[0] ?? "", /0\.11\.0/);
-	assert.match(problems[0] ?? "", /0\.12\.0/);
-	assert.ok(problems[0]?.includes(SOURCE_PATH));
+	const problem = onlyProblem();
+	assert.match(problem, /0\.11\.0/);
+	assert.match(problem, /0\.12\.0/);
+	assert.ok(problem.includes(SOURCE_PATH));
 });
 
 test("check fails when the source is missing, naming it", () => {
@@ -65,32 +69,28 @@ test("check passes when the manifests and the catalog carry one version", () => 
 
 test("check fails when a manifest version differs, naming both versions", () => {
 	put(omp, '{"version": "0.12.0"}');
-	const problems = checkVersions(box.root);
-	assert.equal(problems.length, 1);
-	assert.match(problems[0] ?? "", /0\.11\.0/);
-	assert.match(problems[0] ?? "", /0\.12\.0/);
+	const problem = onlyProblem();
+	assert.match(problem, /0\.11\.0/);
+	assert.match(problem, /0\.12\.0/);
 });
 
 test("check fails when the catalog version differs, naming the catalog", () => {
 	put(catalog, catalogWith("0.10.0"));
-	const problems = checkVersions(box.root);
-	assert.equal(problems.length, 1);
-	assert.match(problems[0] ?? "", /\.omp-plugin\/marketplace\.json/);
-	assert.match(problems[0] ?? "", /0\.10\.0/);
+	const problem = onlyProblem();
+	assert.match(problem, /\.omp-plugin\/marketplace\.json/);
+	assert.match(problem, /0\.10\.0/);
 });
 
 test("check fails when the catalog entry has no version", () => {
 	put(catalog, catalogWith());
-	const problems = checkVersions(box.root);
-	assert.equal(problems.length, 1);
-	assert.match(problems[0] ?? "", /\.omp-plugin\/marketplace\.json/);
+	const problem = onlyProblem();
+	assert.match(problem, /\.omp-plugin\/marketplace\.json/);
 });
 
 test("check fails on a manifest with no version, naming it", () => {
 	put(claude, '{"name": "a"}');
-	const problems = checkVersions(box.root);
-	assert.equal(problems.length, 1);
-	assert.match(problems[0] ?? "", /plugin\.json/);
+	const problem = onlyProblem();
+	assert.match(problem, /plugin\.json/);
 });
 
 test("check fails on a missing manifest, naming it", () => {
@@ -103,10 +103,6 @@ test("check fails on a missing manifest, naming it", () => {
 
 test("check fails when the tree's OpenClaw manifest differs, naming it", () => {
 	put(treeOpenclaw, '{"version": "0.10.0"}');
-	const problems = checkVersions(box.root);
-	assert.equal(problems.length, 1);
-	assert.match(
-		problems[0] ?? "",
-		/packages\/model-router\/openclaw\.plugin\.json/,
-	);
+	const problem = onlyProblem();
+	assert.match(problem, /packages\/model-router\/openclaw\.plugin\.json/);
 });

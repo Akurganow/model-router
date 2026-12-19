@@ -106,6 +106,11 @@ const LOOKED_UP = {
 	openrouter: "or-key",
 };
 
+const recording = (asked: string[]) => (holder: keyof typeof LOOKED_UP) => {
+	asked.push(holder);
+	return LOOKED_UP[holder];
+};
+
 test("collectKeys awaits each lookup before it starts the next", async () => {
 	const trace: string[] = [];
 	const keys = await collectKeys(via("openrouter-first"), async (holder) => {
@@ -125,10 +130,8 @@ test("collectKeys awaits each lookup before it starts the next", async () => {
 
 test("collectKeys never looks up a provider the value leaves out", async () => {
 	const asked: string[] = [];
-	const keys = await collectKeys(via("direct"), async (holder) => {
-		asked.push(holder);
-		return LOOKED_UP[holder];
-	});
+	const lookup = recording(asked);
+	const keys = await collectKeys(via("direct"), async (h) => lookup(h));
 	assert.deepEqual(keys, { typesafe: "ts-key" });
 	assert.deepEqual(asked, ["typesafe"]);
 });
@@ -185,10 +188,7 @@ test("collectKeysSync looks up only the holders of each gateway, in order", () =
 
 test("collectKeysSync never looks up a provider the value leaves out", () => {
 	const asked: string[] = [];
-	const keys = collectKeysSync(via("direct"), (holder) => {
-		asked.push(holder);
-		return LOOKED_UP[holder];
-	});
+	const keys = collectKeysSync(via("direct"), recording(asked));
 	assert.deepEqual(keys, { typesafe: "ts-key" });
 	assert.deepEqual(asked, ["typesafe"]);
 });

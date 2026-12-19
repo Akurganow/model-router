@@ -7,6 +7,26 @@ import {
 import { SPAWN_TOOL } from "#adapters/openclaw/router.ts";
 import type { BeforeToolCallHandler } from "#adapters/openclaw/types.ts";
 
+const tool = {
+	name: "model_router_config",
+	label: "Model Router",
+	description: "d",
+	parameters: {},
+	execute: async () => ({ content: [] }),
+};
+const command = {
+	name: "model-router-scope",
+	description: "d",
+	handler: async () => ({ text: "" }),
+};
+
+/** Registers one tool, one command and one hook on the fake. */
+const registerAll = (fake: ReturnType<typeof createFakeApi>) => {
+	fake.api.registerTool(tool);
+	fake.api.registerCommand(command);
+	fake.api.on("before_tool_call", async () => undefined);
+};
+
 describe("createFakeApi", () => {
 	it("has the identity and defaults of a full registration", () => {
 		const { api } = createFakeApi();
@@ -19,18 +39,6 @@ describe("createFakeApi", () => {
 		const fake = createFakeApi();
 		const handler: BeforeToolCallHandler = async () => undefined;
 		const options = { matcher: [SPAWN_TOOL], priority: 100 } as const;
-		const tool = {
-			name: "model_router_config",
-			label: "Model Router",
-			description: "d",
-			parameters: {},
-			execute: async () => ({ content: [] }),
-		};
-		const command = {
-			name: "model-router-scope",
-			description: "d",
-			handler: async () => ({ text: "" }),
-		};
 		fake.api.on("before_tool_call", handler, options);
 		fake.api.registerTool(tool);
 		fake.api.registerCommand(command);
@@ -49,25 +57,10 @@ describe("createFakeApi", () => {
 });
 
 describe("createFakeApi registration modes", () => {
-	const tool = {
-		name: "model_router_config",
-		label: "Model Router",
-		description: "d",
-		parameters: {},
-		execute: async () => ({ content: [] }),
-	};
-	const command = {
-		name: "model-router-scope",
-		description: "d",
-		handler: async () => ({ text: "" }),
-	};
-
 	for (const mode of ["full", "discovery", "tool-discovery"] as const)
 		it(`records tools, commands and hooks in ${mode} mode`, () => {
 			const fake = createFakeApi({ registrationMode: mode });
-			fake.api.registerTool(tool);
-			fake.api.registerCommand(command);
-			fake.api.on("before_tool_call", async () => undefined);
+			registerAll(fake);
 			assert.deepEqual(
 				[fake.tools.length, fake.commands.length, fake.hooks.length],
 				[1, 1, 1],
@@ -78,9 +71,7 @@ describe("createFakeApi registration modes", () => {
 	for (const mode of ["setup-only", "setup-runtime", "cli-metadata"] as const)
 		it(`drops tools, commands and hooks in ${mode} mode and lists the calls`, () => {
 			const fake = createFakeApi({ registrationMode: mode });
-			fake.api.registerTool(tool);
-			fake.api.registerCommand(command);
-			fake.api.on("before_tool_call", async () => undefined);
+			registerAll(fake);
 			assert.deepEqual([fake.tools, fake.commands, fake.hooks], [[], [], []]);
 			assert.deepEqual(fake.ignored, ["registerTool", "registerCommand", "on"]);
 		});

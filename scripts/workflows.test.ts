@@ -1,29 +1,10 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { jobBlock, ROOT, read } from "./repo-files.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const json = (path: string) => JSON.parse(read(path));
-
-/**
- * Returns the lines of one job in a workflow, from its header to the next line
- * indented two spaces, comment or job. A workflow indents each job two spaces
- * under `jobs:`. Fails the test when the job is missing.
- */
-function jobBlock(workflow: string, job: string): string {
-	const lines = workflow.split("\n");
-	const first = lines.indexOf(`  ${job}:`);
-	assert.notEqual(first, -1, `no ${job} job`);
-	const length = lines
-		.slice(first + 1)
-		.findIndex((line) => /^ {2}\S/.test(line));
-	return lines
-		.slice(first, length === -1 ? undefined : first + 1 + length)
-		.join("\n");
-}
 
 const release = read(".github/workflows/release.yml");
 const publish = jobBlock(release, "publish");

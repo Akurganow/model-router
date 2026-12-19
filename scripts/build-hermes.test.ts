@@ -3,7 +3,6 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import {
 	ESCALATION_SKILL,
 	HERMES_TEXTS,
@@ -19,10 +18,9 @@ import { HERMES_OUTPUTS } from "./build/outputs.ts";
 import { loadSource } from "./build/source.ts";
 import { TOOL_NAME } from "./build/values.ts";
 import { buildBundle, MAX_BUNDLE_BYTES } from "./build.ts";
+import { ROOT, read } from "./repo-files.ts";
 import { useTempRoot } from "./temp-root.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const source = loadSource(ROOT);
 const files = renderHermes(source);
 const text = (path: string) => files.find((f) => f.path === path)?.text ?? "";

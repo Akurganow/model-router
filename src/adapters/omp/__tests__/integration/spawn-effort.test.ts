@@ -442,25 +442,23 @@ test("a ceiling omp cannot read keeps omp's effort", async () => {
 	assert.equal((await world.spawn("c:0", { patterns: PLAIN }))?.model, "@smol");
 });
 
-test("a gate that closes at spawn skips level 1 too", async () => {
+/** Routes a level 1 batch of one item, sets a model override, then spawns the item: it skips at spawn. */
+const overrideAfterBatch = async (item: { task: string; effort?: string }) => {
 	createExtension(world.imports)(world.pi);
-	await world.toolCall("c", { tasks: [{ task: "level1" }] });
+	await world.toolCall("c", { tasks: [item] });
 	world.config["task.agentModelOverrides"] = { task: "prov/x" };
 	assert.equal(await world.spawn("c:0", { patterns: PLAIN }), undefined);
 	assert.deepEqual(world.notes.slice(1), [
 		"model-router task 1: skipped, task model override set",
 	]);
-});
+};
+
+test("a gate that closes at spawn skips level 1 too", () =>
+	overrideAfterBatch({ task: "level1" }));
 
 test("a gate that closes at spawn skips level 1 with the item's effort too", async () => {
 	world.config["task.enableEffort"] = true;
-	createExtension(world.imports)(world.pi);
-	await world.toolCall("c", { tasks: [{ task: "level1", effort: "hi" }] });
-	world.config["task.agentModelOverrides"] = { task: "prov/x" };
-	assert.equal(await world.spawn("c:0", { patterns: PLAIN }), undefined);
-	assert.deepEqual(world.notes.slice(1), [
-		"model-router task 1: skipped, task model override set",
-	]);
+	await overrideAfterBatch({ task: "level1", effort: "hi" });
 });
 
 test("per-task effort turned on after the batch keeps the item's effort at spawn and says so", async () => {

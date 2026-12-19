@@ -25,6 +25,12 @@ const world = useWorld();
 afterEach(() => mock.timers.reset());
 const install = () => createExtension(world.imports)(world.pi);
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const hangingAnswer = () => {
+	world.answer = (_sent, _n, signal) =>
+		new Promise((_resolve, reject) =>
+			signal.addEventListener("abort", () => reject(signal.reason)),
+		);
+};
 const PREFIX = "model-router ";
 const SUFFIX = " · typesafe jev-1.14.0 · 812/9 tok";
 
@@ -530,10 +536,7 @@ test("a skip after two attempts names both providers, a later one-attempt skip d
 test("one 10 s limit covers the batch: running and queued items are skipped as timeout", async () => {
 	install();
 	mock.timers.enable({ apis: ["setTimeout", "Date"] });
-	world.answer = (_sent, _n, signal) =>
-		new Promise((_resolve, reject) =>
-			signal.addEventListener("abort", () => reject(signal.reason)),
-		);
+	hangingAnswer();
 	const tasks = Array.from({ length: 6 }, (_, i) => ({ task: `task ${i}` }));
 	const pending = world.toolCall("c", { tasks });
 	// The settings read is real file I/O, so the limit starts once the first requests are out.
@@ -564,12 +567,6 @@ const slowKey = (ms: number) => {
 const passKey = async (ms: number) => {
 	while (world.asked.length === 0) await flush();
 	mock.timers.tick(ms);
-};
-const hangingAnswer = () => {
-	world.answer = (_sent, _n, signal) =>
-		new Promise((_resolve, reject) =>
-			signal.addEventListener("abort", () => reject(signal.reason)),
-		);
 };
 
 test("gates that use up the deadline leave nothing to send, and the item skips as timeout", async () => {
@@ -638,10 +635,7 @@ for (const [timeout, limit] of [
 		world.config[TIMEOUT] = timeout;
 		install();
 		mock.timers.enable({ apis: ["setTimeout", "Date"] });
-		world.answer = (_sent, _n, signal) =>
-			new Promise((_resolve, reject) =>
-				signal.addEventListener("abort", () => reject(signal.reason)),
-			);
+		hangingAnswer();
 		const pending = world.toolCall("c", { tasks: [{ task: "level2 a" }] });
 		while (world.sent.length < 1)
 			await new Promise((resolve) => setImmediate(resolve));
