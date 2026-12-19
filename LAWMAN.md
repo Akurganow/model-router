@@ -61,7 +61,7 @@ contract_version: 4
 ## Execution
 
 - Run code only in a copy under the run directory. Never run it in the clone.
-- The tree expects Node 24, named in .github/workflows/ci.yml.
+- The tree expects the Node version named in .github/actions/setup-node/action.yml.
 
 ## Executor loads
 

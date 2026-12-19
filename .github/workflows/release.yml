@@ -136,8 +136,8 @@ jobs:
             gh release create "$tag" --verify-tag --title "$tag" --notes-file "$notes"
           done
 
-  # Trusted publishing needs npm 11.5.1 or later, which Node 24 bundles; the
-  # first step checks it. The job reads contents and gets an identity token,
+  # Trusted publishing needs npm 11.5.1 or later, which the Node of
+  # setup-node bundles; the first step checks it. The job reads contents and gets an identity token,
   # so nothing in it can push.
   publish:
     needs: release

@@ -17,9 +17,9 @@ runs:
     # and uv, so a new pin saves a new entry. The default glob matches no file
     # in this repository, so with it the key would never change. prune-cache
     # stays off, because uv cache prune --ci drops every downloaded wheel.
-    - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
-        version: "0.13.5"
+        version: "0.13.13"
         cache-dependency-glob: .github/actions/setup-hermes/action.yml
         cache-python: true
 
@@ -30,8 +30,8 @@ runs:
     - name: Install Hermes Agent
       shell: bash
       env:
-        HERMES_TAG: v0.23.2
-        HERMES_COMMIT: ae2a81ccc00e9b7c06301523e5bb09608397149c
+        HERMES_TAG: v1.0.7
+        HERMES_COMMIT: 364f6582025d4c9c85690e1030924699f175b02d
       run: |
         dir="$RUNNER_TEMP/setup-hermes"
         git clone --quiet --depth 1 --branch "$HERMES_TAG" https://github.com/NousResearch/hermes-agent.git "$dir"

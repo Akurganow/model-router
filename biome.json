@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -15,6 +15,14 @@
 			"!plugins/model-router-hermes/route.mjs",
 			"!packages/model-router"
 		]
+	},
+	"markdown": {
+		"formatter": { "enabled": false },
+		"linter": { "enabled": false }
+	},
+	"yaml": {
+		"formatter": { "enabled": false },
+		"linter": { "enabled": false }
 	},
 	"linter": {
 		"rules": {
