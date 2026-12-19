@@ -66,7 +66,7 @@ class TaskParametersOnHermesTest(unittest.TestCase):
         self.addCleanup(_registry.restore_registration, self.provider.name, self.provider, None)
 
     def routes(self, *tasks):
-        from tools.delegate_tool_routes import resolve_task_routes
+        from agent.subagents.routes import resolve_task_routes
 
         parent = types.SimpleNamespace(
             session_id="root", model="parent-model", provider="openrouter", request_overrides={}
@@ -78,7 +78,7 @@ class TaskParametersOnHermesTest(unittest.TestCase):
 
     def test_no_declared_name_is_refused_or_reserved(self):
         from agent.delegation_provider import RESERVED_TASK_PARAMETERS
-        from tools.delegate_tool_routes import schema_extension
+        from agent.subagents.routes import schema_extension
 
         params, addendum = schema_extension(self.CONFIG)
         self.assertEqual(params, CONSTANTS["taskParameters"])
@@ -86,7 +86,7 @@ class TaskParametersOnHermesTest(unittest.TestCase):
         self.assertFalse(set(params) & RESERVED_TASK_PARAMETERS)
 
     def test_the_tool_schema_carries_the_parameters_and_the_addendum(self):
-        from tools import delegate_tool  # The import registers delegate_task.
+        from tools import delegate_task_tool  # The import registers delegate_task.
         from tools.registry import registry
 
         home = tempfile.TemporaryDirectory()
