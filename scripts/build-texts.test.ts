@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { BUDGET_CHARS, ROLE_CAP } from "#core/brief/brief.ts";
 import { SCOPE_VALUES } from "#core/options/scope.ts";
 import type { ValueSetting } from "#core/options/settings.ts";
@@ -17,8 +16,8 @@ import {
 } from "./build/outputs.ts";
 import { loadSource } from "./build/source.ts";
 import { HARNESS_SETTINGS, HARNESSES, type Harness } from "./build/values.ts";
+import { ROOT } from "./repo-files.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const source = loadSource(ROOT);
 
 const VALUES: Readonly<Record<ValueSetting, readonly string[]>> = {

@@ -124,11 +124,10 @@ const asDecision = (routed: Awaited<ReturnType<typeof run>>): Decision => {
 	return routed;
 };
 
-/** Aborts a call whose request never answers, once that request is out. */
+/** Aborts a call whose request never answers, with the reason given or none, once that request is out. */
 async function abortWhileHanging(
 	t: TestContext,
-	reason: unknown,
-	extra: Overrides = {},
+	{ reason, ...extra }: Overrides & { readonly reason?: unknown } = {},
 ) {
 	const time = fakeTime(t);
 	const { bodies, fetchFn } = stub(hang);
@@ -139,29 +138,25 @@ async function abortWhileHanging(
 	return { result: await time.settled(routed), bodies };
 }
 
-/** A reply that fails or breaks on every request ends as a network error after the three requests. */
-async function networkErrorAfterThreeRequests(
-	t: TestContext,
-	respond: Respond,
-) {
+/** Runs a call through every retry and backoff, so each request gets the reply. */
+async function throughEveryRetry(t: TestContext, respond: Respond) {
 	const time = fakeTime(t);
 	const { bodies, fetchFn } = stub(respond);
 	const routed = run(fetchFn);
 	await time.pass(BACKOFFS_MS);
-	assert.deepEqual(await time.settled(routed), { skipped: "network error" });
-	assert.equal(bodies.length, 3);
+	return { result: await time.settled(routed), bodies };
 }
 
-/** An abort while the body of a reply is read, after the first request, is cancelled. */
-async function cancelWhileBodyStalls(t: TestContext, status?: number) {
+/** Aborts a call while the body of its reply is read; sent counts the requests at the abort. */
+async function abortWhileBodyStalls(t: TestContext, status?: number) {
 	const time = fakeTime(t);
 	const { bodies, fetchFn } = stub(async () => stalledReply(status));
 	const controller = new AbortController();
 	const routed = run(fetchFn, { signal: controller.signal });
 	await time.pass(100);
 	controller.abort();
-	assert.equal(bodies.length, 1);
-	assert.deepEqual(await time.settled(routed), { skipped: "cancelled" });
+	const sent = bodies.length;
+	return { result: await time.settled(routed), sent };
 }
 
 test("route takes only a state that routingState built", () => {
@@ -227,15 +222,20 @@ test("the judgment and visible answers raise the tier level and keep its probabi
 });
 
 test("a limit abort is a timeout", async (t) => {
-	const { result, bodies } = await abortWhileHanging(t, LIMIT_REACHED);
+	const { result, bodies } = await abortWhileHanging(t, {
+		reason: LIMIT_REACHED,
+	});
 	assert.deepEqual(result, { skipped: "timeout" });
 	assert.equal(bodies.length, 1);
 });
 
-test("a fetch rejection is a network error after two retries", (t) =>
-	networkErrorAfterThreeRequests(t, async () => {
+test("a fetch rejection is a network error after two retries", async (t) => {
+	const { result, bodies } = await throughEveryRetry(t, async () => {
 		throw new TypeError(`fetch failed for ${SECRET}`);
-	}));
+	});
+	assert.deepEqual(result, { skipped: "network error" });
+	assert.equal(bodies.length, 3);
+});
 
 test("a 401 is HTTP 401 after one request", async () => {
 	const { bodies, fetchFn } = stub(async () =>
@@ -452,15 +452,14 @@ test("a 400, a 422 or a bad reply ends the call with its one-attempt reason", as
 });
 
 test("a cancel during the first attempt does not fall back", async (t) => {
-	const { result, bodies } = await abortWhileHanging(t, undefined, {
-		attempts: BOTH,
-	});
+	const { result, bodies } = await abortWhileHanging(t, { attempts: BOTH });
 	assert.deepEqual(result, { skipped: "cancelled" });
 	assert.equal(bodies.length, 1);
 });
 
 test("the routing limit during the first attempt does not fall back", async (t) => {
-	const { result, bodies } = await abortWhileHanging(t, LIMIT_REACHED, {
+	const { result, bodies } = await abortWhileHanging(t, {
+		reason: LIMIT_REACHED,
 		attempts: BOTH,
 	});
 	assert.deepEqual(result, { skipped: "timeout" });
@@ -1038,8 +1037,11 @@ test("an abort during a backoff is cancelled and sends no second request", async
 	assert.deepEqual(await time.settled(routed), { skipped: "cancelled" });
 });
 
-test("an abort while the reply text is read is cancelled", (t) =>
-	cancelWhileBodyStalls(t));
+test("an abort while the reply text is read is cancelled", async (t) => {
+	const { result, sent } = await abortWhileBodyStalls(t);
+	assert.equal(sent, 1);
+	assert.deepEqual(result, { skipped: "cancelled" });
+});
 
 test("a 400 whose body read rejects ends the call and does not fall back", async () => {
 	const { sent, fetchFn } = stub(async () => brokenReply(400));
@@ -1062,11 +1064,19 @@ test("a 400 whose body never ends ends the call at the attempt timeout and does 
 	]);
 });
 
-test("a 200 whose body read rejects is a network error after three requests", (t) =>
-	networkErrorAfterThreeRequests(t, async () => brokenReply(200)));
+test("a 200 whose body read rejects is a network error after three requests", async (t) => {
+	const { result, bodies } = await throughEveryRetry(t, async () =>
+		brokenReply(200),
+	);
+	assert.deepEqual(result, { skipped: "network error" });
+	assert.equal(bodies.length, 3);
+});
 
-test("an abort while the text of a 400 is read is cancelled", (t) =>
-	cancelWhileBodyStalls(t, 400));
+test("an abort while the text of a 400 is read is cancelled", async (t) => {
+	const { result, sent } = await abortWhileBodyStalls(t, 400);
+	assert.equal(sent, 1);
+	assert.deepEqual(result, { skipped: "cancelled" });
+});
 
 type Exit = {
 	readonly exit: string;

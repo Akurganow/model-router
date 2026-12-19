@@ -40,12 +40,12 @@ jobs:
       - uses: ./.github/actions/setup-claude-code
 
       # npm exits 0 when the download of an optional dependency fails.
-      # Biome, esbuild and TypeScript ship their binaries as optional
+      # Biome, esbuild, jscpd and TypeScript ship their binaries as optional
       # platform packages, so a launcher that fails sends npm ci once more.
       - name: Install the dev tools
         run: |
           npm ci
-          node_modules/.bin/biome --version && node_modules/.bin/esbuild --version && node_modules/.bin/tsc --version || npm ci
+          node_modules/.bin/biome --version && node_modules/.bin/esbuild --version && node_modules/.bin/tsc --version && node_modules/.bin/jscpd --version || npm ci
 
       # npm's default audit level: any open advisory against an installed
       # package fails the job. Renovate opens the pull request with the fix.

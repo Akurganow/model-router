@@ -14,7 +14,6 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
-import { fileURLToPath } from "node:url";
 import {
 	CLAUDE_OUTPUTS,
 	HERMES_OUTPUTS,
@@ -23,8 +22,8 @@ import {
 	OPENCLAW_OUTPUTS,
 } from "./build/outputs.ts";
 import { MANIFESTS, SOURCE } from "./manifests.ts";
+import { ROOT as REPO, read } from "./repo-files.ts";
 
-const REPO = fileURLToPath(new URL("../", import.meta.url));
 const NEW_VERSION = "9.9.9";
 // A spawnSync blocks the test runner's own timer, so this bound must stay
 // below the runner's 60-second test timeout to fail the test by name.
@@ -58,8 +57,7 @@ function hooksIn(toml: string): string[] {
 	);
 }
 
-const preBumpHooks = () =>
-	hooksIn(readFileSync(join(REPO, "cog.toml"), "utf8"));
+const preBumpHooks = () => hooksIn(read("cog.toml"));
 
 function runHook(cwd: string, hook: string) {
 	const [program, ...args] = hook.split(" ");

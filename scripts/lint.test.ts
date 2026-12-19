@@ -4,20 +4,18 @@ import {
 	mkdirSync,
 	mkdtempSync,
 	readdirSync,
-	readFileSync,
 	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
+import { ROOT, read } from "./repo-files.ts";
 
 // A glob that matches no file switches a rule off without a sign. This test
 // copies the real configuration and plugins beside a small tree, plants one
 // fault per rule, runs Biome once, and checks where each fault is reported.
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const BIOME = join(ROOT, "node_modules", ".bin", "biome");
 const COMMAND_TIMEOUT_MS = 30_000;
 
@@ -874,15 +872,11 @@ describe("the Biome layer rules", () => {
 		// The tree is not a git checkout, so the copy turns the VCS integration
 		// off; Biome stops with an error when it finds no ignore file there.
 		root = mkdtempSync(join(tmpdir(), "model-router-lint-"));
-		const config = JSON.parse(readFileSync(join(ROOT, "biome.json"), "utf8"));
+		const config = JSON.parse(read("biome.json"));
 		config.vcs.enabled = false;
 		put(root, "biome.json", JSON.stringify(config));
 		for (const name of readdirSync(join(ROOT, "scripts", "lint")))
-			put(
-				root,
-				`scripts/lint/${name}`,
-				readFileSync(join(ROOT, "scripts", "lint", name), "utf8"),
-			);
+			put(root, `scripts/lint/${name}`, read(join("scripts", "lint", name)));
 		for (const [path, lines] of files) put(root, path, lines.join("\n"));
 		for (const [path, text] of Object.entries(valid)) put(root, path, text);
 		const run = spawnSync(BIOME, ["lint", "--reporter=json", "."], {

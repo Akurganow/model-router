@@ -1,13 +1,13 @@
-# The checks a commit gets before it is made. CI runs the same tools on every
-# push, so the hook only brings a failure forward. .npmrc runs no install
-# scripts, so npm ci does not install the hook: run npx lefthook install once.
+# CONTRIBUTING.md, Build and check, says how to install the hook and what it reads.
 pre-commit:
   parallel: true
   jobs:
+    # The hook calls the pinned binaries directly: npx would run a package of the
+    # same name from its cache or the registry when node_modules lacks the tool.
     - name: biome
       glob: "*.{js,mjs,ts,json,jsonc,grit}"
-      run: npx biome check --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+      run: node_modules/.bin/biome check --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
     # A copy is found between files, so jscpd reads the whole tree, not only the staged files.
     - name: jscpd
-      glob: "*.{js,mjs,ts,py}"
-      run: npx jscpd .
+      glob: ["*.{js,mjs,ts,py}", ".jscpd.json"]
+      run: node_modules/.bin/jscpd .

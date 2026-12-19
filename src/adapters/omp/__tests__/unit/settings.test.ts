@@ -186,8 +186,9 @@ for (const [name, global, project, expected] of rules)
 		assert.deepEqual(await gives(), expected);
 	});
 
-// With the typesafe key given and the openrouter key in the variable, "auto" tries the direct path, then the gateway.
+// Puts the openrouter key in its variable. With the typesafe key given too, "auto" tries the direct path, then the gateway.
 async function assertTypesafeAuto(typesafeKey: string) {
+	setEnv(KEY_VARIABLES.openrouter, "env-or-key");
 	const attempts = await findAttempts(world.ctx(), {
 		provider: "typesafe",
 		gateway: "auto",
@@ -212,7 +213,6 @@ async function assertTypesafeAuto(typesafeKey: string) {
 }
 
 test("a provider takes its key from omp's credential and the other from the variable", async () => {
-	setEnv(KEY_VARIABLES.openrouter, "env-or-key");
 	world.credential = async (provider) =>
 		provider === "typesafe" ? KEY : undefined;
 	await assertTypesafeAuto(KEY);
@@ -220,7 +220,6 @@ test("a provider takes its key from omp's credential and the other from the vari
 
 test("a credential store that throws falls through to the variable and the next provider is still read", async () => {
 	setEnv(KEY_VARIABLES.typesafe, "env-ts-key");
-	setEnv(KEY_VARIABLES.openrouter, "env-or-key");
 	world.credential = async () => {
 		throw new Error("store locked");
 	};

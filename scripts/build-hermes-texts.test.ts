@@ -1,14 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { setupTexts } from "#adapters/hermes/setup.ts";
 import { keyLine, TOOL_LABEL, TOOL_NAME } from "#core/options/settings.ts";
 import { KEY_HOLDERS } from "#core/providers/provider.ts";
 import { renderHermes } from "./build/hermes.ts";
 import { HERMES_OUTPUTS } from "./build/outputs.ts";
 import { loadSource } from "./build/source.ts";
+import { ROOT } from "./repo-files.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const source = loadSource(ROOT);
 const rendered = renderHermes(source).find(
 	({ path }) => path === HERMES_OUTPUTS.constants,

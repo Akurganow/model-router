@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { ask } from "#core/options/settings.ts";
 import { HARNESS_SETTINGS } from "./build/values.ts";
-
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
+import { ROOT } from "./repo-files.ts";
 
 const SKILLS = {
 	claude: "plugins/model-router/skills/model-router-setup/SKILL.md",

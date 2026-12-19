@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { renderClaude } from "./build/claude.ts";
 import { renderOmp } from "./build/omp.ts";
 import { CLAUDE_OUTPUTS, OMP_OUTPUTS } from "./build/outputs.ts";
 import { loadSource } from "./build/source.ts";
+import { ROOT } from "./repo-files.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const source = loadSource(ROOT);
 const rendered = (files: { path: string; text: string }[], path: string) =>
 	JSON.parse(files.find((file) => file.path === path)?.text ?? "{}");

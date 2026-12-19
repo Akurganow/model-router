@@ -182,7 +182,8 @@ Edit metadata only in `metadata/source.json`. Then run
 `node scripts/build.ts` and commit the generated files with the change.
 Never edit a generated file by hand. CI fails when one differs from the
 builder's output. `generatedFiles` in `scripts/build/copies.ts` lists the
-generated files. In the root README only the region between
+generated files. A new bundle also goes into the exclusions of `biome.json`,
+`.jscpd.json` and `.coderabbit.yaml`. In the root README only the region between
 `<!-- install:start -->` and `<!-- install:end -->` is generated.
 The npm README, `packages/model-router/README.md`, is generated whole.
 
@@ -211,7 +212,8 @@ npm run check
 - `npx lefthook install` installs the pre-commit hook of `lefthook.yml`.
   `npm ci` does not install it, because `.npmrc` runs no install scripts. The
   hook runs Biome on the staged files and jscpd on the whole tree, and refuses
-  the commit when either fails.
+  the commit when either fails. Both read the files on disk, so an unstaged
+  edit counts too.
 - `node scripts/build.ts` writes the manifests, the catalogues and the README
   install region from `metadata/source.json`. It also builds the
   bundles from `src/` and writes the npm tree and the Hermes plugin's
@@ -241,9 +243,10 @@ npm run check
   - Biome runs with warnings as errors. Its rule `useLiteralKeys` is off:
     it asks for `a.b` where TypeScript's `noPropertyAccessFromIndexSignature`
     demands `a["b"]`.
-  - jscpd fails on a block of TypeScript, JavaScript or Python of 50 tokens
-    or more that appears twice. `.jscpd.json` holds its settings and leaves
-    out the bundles and the npm tree, which copy `src/` by design.
+  - jscpd fails on a block of TypeScript, JavaScript or Python that appears
+    twice and reaches the `minTokens` and `minLines` of `.jscpd.json`. That
+    file leaves out the bundles and the npm tree, which copy `src/` by design,
+    and `.claude/worktrees/`, where Claude Code puts its worktrees.
 - `npm run check` runs neither `claude plugin validate` nor
   `node scripts/check-surface.ts`. It runs no `claude plugin test` either.
 - `npm run fix` formats the code and applies the safe lint fixes.

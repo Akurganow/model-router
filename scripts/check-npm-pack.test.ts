@@ -3,7 +3,6 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import {
 	comparePackedFiles,
 	expectedPackedFiles,
@@ -13,9 +12,9 @@ import {
 	verifyPack,
 } from "./check-npm-pack.ts";
 import { EXIT_USAGE } from "./exit-codes.ts";
+import { ROOT } from "./repo-files.ts";
 import { useTempRoot } from "./temp-root.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const manifest = (extra: object) =>
 	JSON.stringify({ name: "x", version: "1.0.0", ...extra });
 

@@ -20,7 +20,6 @@ const command = {
 	handler: async () => ({ text: "" }),
 };
 
-/** Registers one tool, one command and one hook on the fake. */
 const registerAll = (fake: ReturnType<typeof createFakeApi>) => {
 	fake.api.registerTool(tool);
 	fake.api.registerCommand(command);

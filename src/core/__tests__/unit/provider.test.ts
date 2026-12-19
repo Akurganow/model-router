@@ -130,8 +130,9 @@ test("collectKeys awaits each lookup before it starts the next", async () => {
 
 test("collectKeys never looks up a provider the value leaves out", async () => {
 	const asked: string[] = [];
-	const lookup = recording(asked);
-	const keys = await collectKeys(via("direct"), async (h) => lookup(h));
+	const keys = await collectKeys(via("direct"), async (holder) =>
+		recording(asked)(holder),
+	);
 	assert.deepEqual(keys, { typesafe: "ts-key" });
 	assert.deepEqual(asked, ["typesafe"]);
 });
