@@ -2,8 +2,8 @@ import { SYSTEM_ONE } from "#core/scoring/formats/system-one.ts";
 import {
 	BEARER,
 	type Endpoint,
-	type MakerModule,
-} from "#core/scoring/maker-module.ts";
+	type ProviderModule,
+} from "#core/scoring/provider-module.ts";
 
 // Each US-only endpoint below differs from the endpoint of its ordinary host in the address alone.
 const DIRECT: Endpoint = {
@@ -19,7 +19,7 @@ const OPENROUTER: Endpoint = {
 	keyHeader: BEARER,
 };
 
-export const typesafe: MakerModule = {
+export const typesafe: ProviderModule = {
 	vendor: "typesafe",
 	openrouterRoute: "system-one",
 	// Every known name has an entry, and OpenRouter's System One route maps these aliases itself.

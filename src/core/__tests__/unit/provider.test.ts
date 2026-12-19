@@ -8,31 +8,31 @@ import {
 	FIRST_ATTEMPT_TIMEOUT_MS,
 	GATEWAYS,
 	type Gateway,
-	type Maker,
 	narrowsGateway,
+	type Provider,
 	plan,
 } from "#core/providers/provider.ts";
 
 const T = {
-	maker: "typesafe",
+	provider: "typesafe",
 	path: "direct",
 	holder: "typesafe",
 	key: "ts-key",
 };
 const O = {
-	maker: "typesafe",
+	provider: "typesafe",
 	path: "openrouter",
 	holder: "openrouter",
 	key: "or-key",
 };
 const A = {
-	maker: "openai",
+	provider: "openai",
 	path: "direct",
 	holder: "openai",
 	key: "oa-key",
 };
 const AO = {
-	maker: "openai",
+	provider: "openai",
 	path: "openrouter",
 	holder: "openrouter",
 	key: "or-key",
@@ -45,7 +45,7 @@ const NONE = {};
 const TS = { typesafe: "ts-key" };
 const OR = { openrouter: "or-key" };
 const BOTH = { typesafe: "ts-key", openrouter: "or-key" };
-const via = (gateway: Gateway, provider: Maker = "typesafe"): Choice => ({
+const via = (gateway: Gateway, provider: Provider = "typesafe"): Choice => ({
 	provider,
 	gateway,
 });
@@ -84,7 +84,7 @@ test("plan orders the attempts for each gateway and set of keys", () => {
 			);
 });
 
-test("plan puts the maker's own key on the direct path, and a typesafe key plans nothing for it", () => {
+test("plan puts the provider's own key on the direct path, and a typesafe key plans nothing for it", () => {
 	assert.deepEqual(
 		plan(via("auto", "openai"), { openai: "oa-key", openrouter: "or-key" }),
 		[{ ...A, ...FIRST }, AO],
@@ -161,7 +161,10 @@ test("collectKeysSync looks up the allowed providers in order and leaves out an 
 });
 
 test("collectKeysSync looks up only the holders of each gateway, in order", () => {
-	const looked = (gateway: Gateway, provider: Maker = "typesafe"): string[] => {
+	const looked = (
+		gateway: Gateway,
+		provider: Provider = "typesafe",
+	): string[] => {
 		const trace: string[] = [];
 		collectKeysSync(via(gateway, provider), (holder) => {
 			trace.push(holder);
@@ -243,7 +246,7 @@ test("a US-only value narrows no value, and no value narrows it", () => {
 		}
 });
 
-test("plan puts the maker's own key on its US path and OpenRouter's key on OpenRouter's US path", () => {
+test("plan puts the provider's own key on its US path and OpenRouter's key on OpenRouter's US path", () => {
 	const keys = { openai: "oa-key", openrouter: "or-key", typesafe: "ts-key" };
 	assert.deepEqual(plan(via("direct-us", "openai"), keys), [
 		{ ...A, path: "direct-us" },
@@ -255,7 +258,7 @@ test("plan puts the maker's own key on its US path and OpenRouter's key on OpenR
 	assert.deepEqual(plan(via("openrouter-us", "openai"), { openai: "k" }), []);
 });
 
-test("plan sets the model of the choice's maker on every attempt, on both paths", () => {
+test("plan sets the model of the choice's provider on every attempt, on both paths", () => {
 	const choice: Choice = {
 		provider: "openai",
 		gateway: "auto",
@@ -267,7 +270,7 @@ test("plan sets the model of the choice's maker on every attempt, on both paths"
 	]);
 });
 
-test("plan leaves the model unset when the choice names none for its maker", () => {
+test("plan leaves the model unset when the choice names none for its provider", () => {
 	const base: Choice = { provider: "openai", gateway: "direct" };
 	for (const choice of [
 		base,

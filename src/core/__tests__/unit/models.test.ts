@@ -56,7 +56,7 @@ test("a native object reads entry by entry", () => {
 	assert.deepEqual(readModels({}), { models: {} });
 });
 
-test("a provider outside the makers is not valid, an inherited name included", () => {
+test("a name outside the providers is not valid, an inherited name included", () => {
 	assert.deepEqual(readModels("{acme:x}"), { invalid: "acme:x" });
 	assert.deepEqual(readModels("toString:x"), { invalid: "toString:x" });
 	assert.deepEqual(readModels('{"constructor": "x"}'), {

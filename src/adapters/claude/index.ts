@@ -1,4 +1,4 @@
-import { BRIEF_GUIDANCE } from "#core/brief/guidance.ts";
+import { BRIEF_TEXT } from "#core/brief/brief-text.ts";
 import {
 	configCall,
 	configCommand,
@@ -26,7 +26,7 @@ export function register(on: On, options: Options): void {
 		const described = await next(e);
 		return {
 			...described,
-			description: `${described.description}\n\n${BRIEF_GUIDANCE}`,
+			description: `${described.description}\n\n${BRIEF_TEXT}`,
 		};
 	}).catch(passOn);
 	on("agent.spawn", ($, e, next) => routeSpawn($, e, next, options)).catch(

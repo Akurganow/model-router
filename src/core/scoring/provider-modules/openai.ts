@@ -3,8 +3,8 @@ import { OPENROUTER_DECISIONS } from "#core/scoring/formats/openrouter-decisions
 import {
 	BEARER,
 	type Endpoint,
-	type MakerModule,
-} from "#core/scoring/maker-module.ts";
+	type ProviderModule,
+} from "#core/scoring/provider-module.ts";
 
 // Each US-only endpoint below differs from the endpoint of its ordinary host in the address alone.
 const DIRECT: Endpoint = {
@@ -20,7 +20,7 @@ const OPENROUTER: Endpoint = {
 	keyHeader: BEARER,
 };
 
-export const openai: MakerModule = {
+export const openai: ProviderModule = {
 	vendor: "openai",
 	openrouterRoute: "decisions",
 	openrouterNames: { "gpt-6-luna": "openai/gpt-6-luna-decisions" },

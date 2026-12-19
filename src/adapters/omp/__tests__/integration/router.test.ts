@@ -15,7 +15,7 @@ import { createExtension } from "#adapters/omp/router.ts";
 import { QUESTIONS } from "#core/__tests__/support/replies.ts";
 import {
 	buildPrompt,
-	DEFAULT_ROLE,
+	FIXED_ROLE,
 	NO_DESCRIPTION,
 	roleText,
 } from "#core/brief/brief.ts";
@@ -45,7 +45,7 @@ test("a request carries the tier and work questions, and the key goes in the hea
 	assert.deepEqual(world.sent[0]?.body, {
 		model: "jev-1.16.0",
 		state: {
-			role: DEFAULT_ROLE,
+			role: FIXED_ROLE,
 			description: "Foo",
 			task: "level0 Do it",
 		},
@@ -89,12 +89,12 @@ for (const [name, agent] of [
 	],
 	["no description", { name: "task", source: "bundled" }],
 ] as const)
-	test(`the bundled task agent with ${name} sends the default role`, async () => {
+	test(`the bundled task agent with ${name} sends the fixed role text`, async () => {
 		world.agents = [agent];
 		install();
 		await world.toolCall("c", { tasks: [{ task: "a" }] });
 		const body = world.sent[0]?.body as { state: { role: string } };
-		assert.equal(body.state.role, DEFAULT_ROLE);
+		assert.equal(body.state.role, FIXED_ROLE);
 	});
 
 // The key is joined at run time, so the owner-setup scan reads no key here.

@@ -18,12 +18,12 @@ export type SharedPath = Exclude<Path, OwnUsPath>;
 // A provider's module: its endpoint on each path, and what the registry needs to translate a model name
 // the user stored into the name each path takes. A provider that documents no US-only host of its
 // own has no endpoint on that path.
-export type MakerModule = {
+export type ProviderModule = {
 	readonly paths: Readonly<Record<SharedPath, Endpoint>> &
 		Readonly<Partial<Record<OwnUsPath, Endpoint>>>;
-	// The company that OpenRouter names in this maker's slugs.
+	// The company that OpenRouter names in this provider's slugs.
 	readonly vendor: string;
-	// How OpenRouter's route for this maker takes a name outside `openrouterNames`: "system-one" takes
+	// How OpenRouter's route for this provider takes a name outside `openrouterNames`: "system-one" takes
 	// it as written, because that route maps bare names itself; "decisions" takes it as `vendor/name`.
 	readonly openrouterRoute: "system-one" | "decisions";
 	// The OpenRouter slug of each known name.

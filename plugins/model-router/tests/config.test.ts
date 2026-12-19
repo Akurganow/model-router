@@ -106,7 +106,7 @@ test("a write opens the dialog with the current value first", async ($, on) => {
 	]);
 });
 
-test("the provider dialog offers the four makers", async ($, on) => {
+test("the provider dialog offers the four providers", async ($, on) => {
 	const h = harness(on, { dialog: () => undefined });
 	config(on, (e) => ({ value: e.value }));
 	await configTool($, "provider");

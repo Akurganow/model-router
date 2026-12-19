@@ -3,8 +3,8 @@ import { SYSTEM_ONE } from "#core/scoring/formats/system-one.ts";
 import {
 	BEARER,
 	type Endpoint,
-	type MakerModule,
-} from "#core/scoring/maker-module.ts";
+	type ProviderModule,
+} from "#core/scoring/provider-module.ts";
 
 // Each US-only endpoint below differs from the endpoint of its ordinary host in the address alone.
 const DIRECT: Endpoint = {
@@ -20,7 +20,7 @@ const OPENROUTER: Endpoint = {
 	keyHeader: BEARER,
 };
 
-export const perplexity: MakerModule = {
+export const perplexity: ProviderModule = {
 	vendor: "perplexity",
 	openrouterRoute: "decisions",
 	// The aliases and the paid v1.3 slugs have no OpenRouter endpoint, so the aliases and the v1.3 ids map to the `:free` slugs.

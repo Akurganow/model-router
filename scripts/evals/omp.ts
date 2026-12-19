@@ -1,7 +1,7 @@
 import { ENTRY_SEPARATOR, LINE_PREFIX } from "#core/output/line.ts";
 import type { Level } from "#core/parts/part.ts";
 import { get, isRecord, jevModel, jsonLines } from "./stream.ts";
-import type { Adapter, Evidence } from "./types.ts";
+import type { Driver, Observed } from "./types.ts";
 
 const SPAWN_TOOL = "task";
 // Background tasks, omp's default, let print mode exit before the subagent's answer arrives.
@@ -9,7 +9,7 @@ const SETTINGS_OVERLAY = "omp-evals.yml";
 // The extension prints "model-router task <n>: L<level> <role> · <effort> · p=<tier>/<work>" to stderr when omp has no UI.
 // A batch is one line of entries joined by " | ". A slot with no model prints "<slot> model <state>" in place of the role.
 // The effort is a level, or the label of the effort omp keeps, such as "caller effort".
-// The eval scripts read the plugin from outside and import no adapter, so the role mark is spelled again here.
+// The eval scripts read the plugin from outside and import nothing from `src/adapters/`, so the role mark is spelled again here.
 const ROLE_MARK = "@";
 const ENTRY_NUMBER = /^task (\d+): /;
 const DECISION_ENTRY =
@@ -48,7 +48,7 @@ function lastReply(stdout: string): string | null {
 	return reply;
 }
 
-export const omp: Adapter = {
+export const omp: Driver = {
 	files: { [SETTINGS_OVERLAY]: "async:\n  enabled: false\n" },
 	command: (prompt, model) => [
 		"omp",
@@ -74,7 +74,7 @@ export const omp: Adapter = {
 		prompt,
 	],
 	parse({ stdout, stderr }) {
-		const evidence: Evidence = {
+		const observed: Observed = {
 			spawns: spawnCount(stdout),
 			routed: false,
 			line: null,
@@ -84,7 +84,7 @@ export const omp: Adapter = {
 			reply: lastReply(stdout),
 			jev: null,
 		};
-		// The first routed item is the evidence. A later line for the same item holds, as the README says.
+		// The first routed item is the one observed. A later line for the same item holds, as the README says.
 		let item: string | undefined;
 		for (const text of stderr.split("\n")) {
 			if (!text.startsWith(LINE_PREFIX)) continue;
@@ -95,24 +95,24 @@ export const omp: Adapter = {
 				const groups = DECISION_ENTRY.exec(entry)?.groups;
 				if (item === undefined && groups) item = number;
 				if (number === undefined || number !== item) continue;
-				record(evidence, entry, groups);
+				record(observed, entry, groups);
 			}
 		}
-		return evidence;
+		return observed;
 	},
 };
 
 // A routed entry fills the decision fields, and any other entry clears them.
 function record(
-	evidence: Evidence,
+	observed: Observed,
 	entry: string,
 	groups: Record<string, string> | undefined,
 ): void {
 	const { tier, effort, target } = groups ?? {};
-	evidence.routed = groups !== undefined;
-	evidence.line = groups ? entry : null;
-	evidence.tier = tier === undefined ? null : (Number(tier) as Level);
-	evidence.effort = effort ?? null;
-	evidence.target = target?.startsWith(ROLE_MARK) ? target : null;
-	evidence.jev = groups ? jevModel(entry) : null;
+	observed.routed = groups !== undefined;
+	observed.line = groups ? entry : null;
+	observed.tier = tier === undefined ? null : (Number(tier) as Level);
+	observed.effort = effort ?? null;
+	observed.target = target?.startsWith(ROLE_MARK) ? target : null;
+	observed.jev = groups ? jevModel(entry) : null;
 }

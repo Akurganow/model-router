@@ -8,7 +8,7 @@ import plugin, { createPlugin } from "#adapters/openclaw/index.ts";
 import { SPAWN_TOOL } from "#adapters/openclaw/router.ts";
 import { PLUGIN_ID } from "#adapters/openclaw/settings.ts";
 import type { OpenClawApi, OpenClawConfig } from "#adapters/openclaw/types.ts";
-import { BRIEF_GUIDANCE } from "#core/brief/guidance.ts";
+import { BRIEF_TEXT } from "#core/brief/brief-text.ts";
 import { keyLine } from "#core/options/settings.ts";
 import { deadlineFor } from "#core/scoring/handler-deadline.ts";
 import { ROUTING_LIMIT_MS } from "#core/scoring/limit.ts";
@@ -171,7 +171,7 @@ describe("the brief text", () => {
 
 	it("goes to a main session and to one with no key, not to a spawned child or an ACP session", async () => {
 		const handler = install(hooksOf(grant)).promptBuild();
-		const text = { appendSystemContext: BRIEF_GUIDANCE };
+		const text = { appendSystemContext: BRIEF_TEXT };
 		for (const key of ["agent:main:main", "agent:subagent:main", undefined])
 			assert.deepEqual(await handler({}, key ? { sessionKey: key } : {}), text);
 		for (const key of [

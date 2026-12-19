@@ -1,5 +1,5 @@
 {
-	"description": "Under google, the decision model of generativelanguage.googleapis.com answers a map with no model name and the line names google and the token counts.",
+	"description": "Under google, the scoring model of generativelanguage.googleapis.com answers a map with no model name and the line names google and the token counts.",
 	"request": {
 		"task": "Rename the helper in util.ts and run the tests.",
 		"context": "",

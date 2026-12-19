@@ -1,4 +1,4 @@
-import { DEFAULT_ROLE, routingState } from "#core/brief/brief.ts";
+import { FIXED_ROLE, routingState } from "#core/brief/brief.ts";
 import { type DecidedWithWork, scoreWork } from "#core/decision/decide.ts";
 import { outcomeOf } from "#core/decision/outcome.ts";
 import type { Slot } from "#core/decision/slots.ts";
@@ -44,7 +44,7 @@ const KEPT_LABELS: Readonly<Record<KeptEffort, string>> = {
 	caller: CALLER_EFFORT,
 };
 
-// The scoring model is asked once for both parts, with the task, its context and its description under the default role.
+// The scoring model is asked once for both parts, with the task, its context and its description under the fixed role text.
 async function score(
 	request: HermesRequest,
 	settings: Settings,
@@ -53,7 +53,7 @@ async function score(
 ) {
 	return scoreWork({
 		state: routingState({
-			role: DEFAULT_ROLE,
+			role: FIXED_ROLE,
 			description: request.description,
 			task: request.task,
 			context: request.context,

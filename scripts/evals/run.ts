@@ -3,10 +3,10 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fitWarnings } from "#scripts/jev-fit.ts";
-import { ADAPTERS } from "./adapters.ts";
 import { type Case, check } from "./cases.ts";
-import { clientEnv, normalisePaths, scrub, TYPESAFE_KEY } from "./scrub.ts";
-import type { Evidence } from "./types.ts";
+import { DRIVERS } from "./drivers.ts";
+import { harnessEnv, normalisePaths, scrub, TYPESAFE_KEY } from "./scrub.ts";
+import type { Observed } from "./types.ts";
 
 const CASE_TIMEOUT_MS = 600_000;
 const VERSION_TIMEOUT_MS = 30_000;
@@ -16,13 +16,13 @@ export const JSON_INDENT = 2;
 
 type CaseResult = {
 	case: string;
-	client: string;
-	clientVersion: string;
+	harness: string;
+	harnessVersion: string;
 	model: string;
 	date: string;
 	durationS: number;
 	exitCode: number | null;
-	evidence: Evidence;
+	observed: Observed;
 	failures: string[];
 	// A warning never fails a case.
 	warnings: string[];
@@ -54,10 +54,10 @@ export function missingKeys(c: Case, env: NodeJS.ProcessEnv): string[] {
 	return [c.keyEnv, TYPESAFE_KEY].filter((name) => !env[name]);
 }
 
-function runClient(c: Case, workDir: string, env: Record<string, string>) {
-	const adapter = ADAPTERS[c.client];
-	if (!adapter) throw new Error(`unknown client ${c.client}`);
-	const [bin = "", ...args] = adapter.command(c.prompt, c.model);
+function runHarness(c: Case, workDir: string, env: Record<string, string>) {
+	const driver = DRIVERS[c.harness];
+	if (!driver) throw new Error(`unknown harness ${c.harness}`);
+	const [bin = "", ...args] = driver.command(c.prompt, c.model);
 	const run = spawnSync(bin, args, {
 		cwd: workDir,
 		env,
@@ -71,7 +71,7 @@ function runClient(c: Case, workDir: string, env: Record<string, string>) {
 		encoding: "utf8",
 		timeout: VERSION_TIMEOUT_MS,
 	});
-	return { adapter, run, version: (version.stdout ?? "").trim() };
+	return { driver, run, version: (version.stdout ?? "").trim() };
 }
 
 export function runCase(c: Case): CaseResult {
@@ -82,31 +82,31 @@ export function runCase(c: Case): CaseResult {
 				join(workDir, name),
 				`${JSON.stringify(content, null, JSON_INDENT)}\n`,
 			);
-		for (const [name, text] of Object.entries(ADAPTERS[c.client]?.files ?? {}))
+		for (const [name, text] of Object.entries(DRIVERS[c.harness]?.files ?? {}))
 			writeFileSync(join(workDir, name), text);
-		const env = clientEnv(process.env, [c.keyEnv]);
+		const env = harnessEnv(process.env, [c.keyEnv]);
 		const started = Date.now();
-		const { adapter, run, version } = runClient(c, workDir, env);
+		const { driver, run, version } = runHarness(c, workDir, env);
 		const durationS = Math.round((Date.now() - started) / MS_PER_SECOND);
 		const stdout = run.stdout ?? "";
 		const stderr = run.stderr ?? "";
-		const evidence = adapter.parse({ stdout, stderr });
-		const failures = check(c, evidence);
-		if (run.error) failures.push(`client failed to run: ${run.error.message}`);
-		else if (run.status !== 0) failures.push(`client exited ${run.status}`);
+		const observed = driver.parse({ stdout, stderr });
+		const failures = check(c, observed);
+		if (run.error) failures.push(`harness failed to run: ${run.error.message}`);
+		else if (run.status !== 0) failures.push(`harness exited ${run.status}`);
 		const clean = (text: string) =>
 			normalisePaths(scrub(text, process.env), pathRoots(workDir));
 		const result: CaseResult = {
 			case: c.id,
-			client: c.client,
-			clientVersion: version,
+			harness: c.harness,
+			harnessVersion: version,
 			model: c.model,
 			date: new Date().toISOString(),
 			durationS,
 			exitCode: run.status,
-			evidence,
+			observed,
 			failures,
-			warnings: fitWarnings([evidence.jev]),
+			warnings: fitWarnings([observed.jev]),
 			passed: failures.length === 0,
 			stdout: clean(stdout),
 			stderr: clean(stderr),

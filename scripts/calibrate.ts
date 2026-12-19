@@ -8,11 +8,11 @@ import {
 	type Choice,
 	holders,
 	type KeyHolder,
-	type Maker,
+	type Provider,
 	plan,
 } from "#core/providers/provider.ts";
 import { limitSignal, ROUTING_LIMIT_MS } from "#core/scoring/limit.ts";
-import { endpointOf } from "#core/scoring/maker-registry.ts";
+import { endpointOf } from "#core/scoring/provider-registry.ts";
 import { type Decision, route, type Skipped } from "#core/scoring/route.ts";
 import type { Fetch } from "#core/scoring/transport/send.ts";
 import { realClock } from "#utils/clock.ts";
@@ -22,13 +22,13 @@ import { fitWarnings } from "./jev-fit.ts";
 const AGREEMENT_BAR = 0.85;
 const CASE_HEAD_CHARS = 60;
 const PERCENT = 100;
-// The factors of the pick rule and the question texts are fitted to this maker's answers.
-const MAKER: Maker = "typesafe";
-// The gateways the script calibrates through: the maker's own API, and OpenRouter.
+// The factors of the pick rule and the question texts are fitted to this provider's answers.
+const PROVIDER: Provider = "typesafe";
+// The gateways the script calibrates through: the provider's own API, and OpenRouter.
 const ASKED_GATEWAYS = ["direct", "openrouter"] as const;
 // The key holders the script asks, each with the choice that reaches its endpoint.
 const ASKED = ASKED_GATEWAYS.flatMap((gateway) => {
-	const choice: Choice = { provider: MAKER, gateway };
+	const choice: Choice = { provider: PROVIDER, gateway };
 	return holders(choice).map((holder) => ({ holder, choice }));
 });
 

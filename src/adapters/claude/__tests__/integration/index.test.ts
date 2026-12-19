@@ -11,8 +11,8 @@ import {
 	SPAWN,
 } from "#adapters/claude/__tests__/support/fakes.ts";
 import { EFFORTS_MAX } from "#adapters/claude/host.ts";
-import { DEFAULT_ROLE, NO_DESCRIPTION, roleText } from "#core/brief/brief.ts";
-import { BRIEF_GUIDANCE } from "#core/brief/guidance.ts";
+import { FIXED_ROLE, NO_DESCRIPTION, roleText } from "#core/brief/brief.ts";
+import { BRIEF_TEXT } from "#core/brief/brief-text.ts";
 import { skippedLine } from "#core/output/line.ts";
 import { KEY_UNSET } from "#core/output/reasons.ts";
 
@@ -45,13 +45,13 @@ test("a new registration forgets the offers made before it", async () => {
 	assert.deepEqual(logs, [skippedLine(KEY_UNSET)]);
 });
 
-test("under extended a fresh registration with no offers sends the default role", async () => {
+test("under extended a fresh registration with no offers sends the fixed role text", async () => {
 	const { requests, roles } = await routedCall({
 		options: { api_key: "ts-key", scope: "extended" },
 		offers: [],
 	});
 	assert.equal(requests.length, 1);
-	assert.deepEqual(roles, [DEFAULT_ROLE]);
+	assert.deepEqual(roles, [FIXED_ROLE]);
 });
 
 test("under core a fresh registration with no offers sends no request", async () => {
@@ -62,7 +62,7 @@ test("under core a fresh registration with no offers sends no request", async ()
 	assert.deepEqual(requests, []);
 });
 
-test("a built-in claude agent sends the default role whatever description Claude Code offers", async () => {
+test("a built-in claude agent sends the fixed role text whatever description Claude Code offers", async () => {
 	const { roles } = await routedCall({
 		options: { api_key: "ts-key" },
 		offers: [
@@ -75,7 +75,7 @@ test("a built-in claude agent sends the default role whatever description Claude
 		],
 		subagentType: "claude",
 	});
-	assert.deepEqual(roles, [DEFAULT_ROLE]);
+	assert.deepEqual(roles, [FIXED_ROLE]);
 });
 
 for (const agent of ["general-purpose", "claude"])
@@ -134,7 +134,7 @@ test("the Agent tool's description gets the brief text after a blank line and ke
 			{ tool: "Agent", description: "Launch an agent." },
 			next,
 		),
-		{ description: `Launch an agent.\n\n${BRIEF_GUIDANCE}`, isDeferred: true },
+		{ description: `Launch an agent.\n\n${BRIEF_TEXT}`, isDeferred: true },
 	);
 });
 

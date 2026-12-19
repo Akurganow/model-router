@@ -5,8 +5,8 @@ import {
 	BUDGET_CHARS,
 	buildPrompt,
 	contextText,
-	DEFAULT_ROLE,
 	descriptionText,
+	FIXED_ROLE,
 	NO_DESCRIPTION,
 	OMISSION_MARKER,
 	prepareBrief,
@@ -224,7 +224,7 @@ test("the role cap and the neutral line are fixed", () => {
 });
 
 // The factors were fitted on the calibration cases, so the role must be the one most of them carry.
-test("DEFAULT_ROLE is the most common general-purpose role of the calibration cases and fits the role cap", () => {
+test("FIXED_ROLE is the most common general-purpose role of the calibration cases and fits the role cap", () => {
 	const counts = new Map<string, number>();
 	for (const line of readFileSync(CALIBRATION, "utf8").split("\n")) {
 		if (line.trim() === "") continue;
@@ -233,8 +233,8 @@ test("DEFAULT_ROLE is the most common general-purpose role of the calibration ca
 			counts.set(role, (counts.get(role) ?? 0) + 1);
 	}
 	const [common] = [...counts].reduce((a, b) => (b[1] > a[1] ? b : a));
-	assert.equal(DEFAULT_ROLE, common);
-	assert.ok(DEFAULT_ROLE.length <= ROLE_CAP);
+	assert.equal(FIXED_ROLE, common);
+	assert.ok(FIXED_ROLE.length <= ROLE_CAP);
 });
 
 test("a description of exactly the cap comes back whole, one unit more is cut", () => {
@@ -1197,7 +1197,7 @@ test("routingState masks the role, the description, the task and the context", (
 });
 
 test("routingState keeps the fixed roles, and a blank description stays empty", () => {
-	for (const role of [DEFAULT_ROLE, NO_DESCRIPTION])
+	for (const role of [FIXED_ROLE, NO_DESCRIPTION])
 		assert.equal(
 			routingState({ role, description: undefined, task: "t" }).role,
 			role,
@@ -1216,5 +1216,5 @@ test("routingState keeps the fixed roles, and a blank description stays empty", 
 test("masking a masked text again changes nothing", () => {
 	for (const [, name, , expected] of SHAPES)
 		assert.equal(prepareBrief(expected), expected, name);
-	assert.equal(roleText(DEFAULT_ROLE), DEFAULT_ROLE);
+	assert.equal(roleText(FIXED_ROLE), FIXED_ROLE);
 });

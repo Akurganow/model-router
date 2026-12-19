@@ -15,7 +15,7 @@ import { type Case, check, validateCases } from "./evals/cases.ts";
 import { claude } from "./evals/claude.ts";
 import { omp } from "./evals/omp.ts";
 import { missingKeys, runCase } from "./evals/run.ts";
-import { clientEnv, normalisePaths, scrub } from "./evals/scrub.ts";
+import { harnessEnv, normalisePaths, scrub } from "./evals/scrub.ts";
 import { FITTED_ON, fitWarning } from "./jev-fit.ts";
 import { OTHER_JEV } from "./jev-fit-fakes.ts";
 
@@ -32,7 +32,7 @@ const ompTask = {
 const OMP_LINE =
 	"task 1: L0 @smol · high · p=0.91/0.62 · typesafe jev-1.14.0 · 812/9 tok";
 
-test("claude: a ui_log decision line after an Agent call is routed evidence", () => {
+test("claude: a ui_log decision line after an Agent call counts as routed", () => {
 	const stdout = jsonl(
 		{ type: "assistant", message: { content: [spawn] } },
 		{ type: "system", subtype: "ui_log", plugin: "model-router", text: LINE },
@@ -56,11 +56,11 @@ test("claude: the result event is the reply", () => {
 
 test("claude: no ui_log line means a spawn that was not routed", () => {
 	const stdout = jsonl({ type: "assistant", message: { content: [spawn] } });
-	const evidence = claude.parse({ stdout, stderr: "" });
-	assert.equal(evidence.spawns, 1);
-	assert.equal(evidence.routed, false);
-	assert.equal(evidence.line, null);
-	assert.equal(evidence.tier, null);
+	const observed = claude.parse({ stdout, stderr: "" });
+	assert.equal(observed.spawns, 1);
+	assert.equal(observed.routed, false);
+	assert.equal(observed.line, null);
+	assert.equal(observed.tier, null);
 });
 
 test("claude: a skipped line is not a decision line, and caller effort is read", () => {
@@ -71,9 +71,9 @@ test("claude: a skipped line is not a decision line, and caller effort is read",
 	};
 	for (const reason of ["key unset", "bad reply", "timeout", "HTTP 401"]) {
 		const stdout = jsonl({ ...skipped, text: `skipped, ${reason}` });
-		const evidence = claude.parse({ stdout, stderr: "" });
-		assert.equal(evidence.line, null);
-		assert.equal(evidence.routed, false);
+		const observed = claude.parse({ stdout, stderr: "" });
+		assert.equal(observed.line, null);
+		assert.equal(observed.routed, false);
 	}
 	const kept = { ...skipped, text: "L2 opus · caller effort · p=0.9/0.6" };
 	assert.equal(
@@ -89,12 +89,12 @@ test("claude: the command asks for stream-json with Agent allowed", () => {
 	assert.ok(argv.includes("Agent"));
 });
 
-test("omp: the decision line on stderr is the routing evidence", () => {
-	const evidence = omp.parse({
+test("omp: the decision line on stderr shows the routing", () => {
+	const observed = omp.parse({
 		stdout: jsonl(ompTask),
 		stderr: `model-router ${OMP_LINE}\n`,
 	});
-	assert.deepEqual(evidence, {
+	assert.deepEqual(observed, {
 		spawns: 1,
 		routed: true,
 		line: OMP_LINE,
@@ -108,31 +108,31 @@ test("omp: the decision line on stderr is the routing evidence", () => {
 
 test("omp: a batch line gives the first decision entry, and a slot with no model has no target", () => {
 	const stderr = `model-router task 1: skipped, HTTP 401 | task 2: L1 middle model unset · medium · p=0.80/0.55 | task 3: L2 @slow · low · p=0.90/0.70\n`;
-	const evidence = omp.parse({ stdout: jsonl(ompTask), stderr });
+	const observed = omp.parse({ stdout: jsonl(ompTask), stderr });
 	assert.equal(
-		evidence.line,
+		observed.line,
 		"task 2: L1 middle model unset · medium · p=0.80/0.55",
 	);
-	assert.equal(evidence.tier, 1);
-	assert.equal(evidence.effort, "medium");
-	assert.equal(evidence.target, null);
-	assert.equal(evidence.routed, true);
+	assert.equal(observed.tier, 1);
+	assert.equal(observed.effort, "medium");
+	assert.equal(observed.target, null);
+	assert.equal(observed.routed, true);
 });
 
 for (const label of ["caller effort", "config effort", "no model patterns"])
 	test(`omp: a kept effort reads as its label, ${label}`, () => {
 		const stderr = `model-router task 1: L0 @smol · ${label} · p=0.91/0.62\n`;
-		const evidence = omp.parse({ stdout: "", stderr });
-		assert.equal(evidence.routed, true);
-		assert.equal(evidence.tier, 0);
-		assert.equal(evidence.effort, label);
-		assert.equal(evidence.target, "@smol");
+		const observed = omp.parse({ stdout: "", stderr });
+		assert.equal(observed.routed, true);
+		assert.equal(observed.tier, 0);
+		assert.equal(observed.effort, label);
+		assert.equal(observed.target, "@smol");
 	});
 
 test("omp: a set midl role reads as its target", () => {
 	const stderr = "model-router task 1: L1 @midl · medium · p=0.62/0.70\n";
-	const evidence = omp.parse({ stdout: "", stderr });
-	assert.equal(evidence.target, "@midl");
+	const observed = omp.parse({ stdout: "", stderr });
+	assert.equal(observed.target, "@midl");
 });
 
 test("omp: a later entry for the same item replaces the batch entry", () => {
@@ -140,13 +140,13 @@ test("omp: a later entry for the same item replaces the batch entry", () => {
 		"model-router task 1: L1 middle model unset · medium · p=0.80/0.55 | task 2: L0 @smol · high · p=0.90/0.70",
 		"model-router task 1: L1 middle model unset · no model patterns · p=0.80/0.55",
 	].join("\n");
-	const evidence = omp.parse({ stdout: "", stderr });
+	const observed = omp.parse({ stdout: "", stderr });
 	assert.equal(
-		evidence.line,
+		observed.line,
 		"task 1: L1 middle model unset · no model patterns · p=0.80/0.55",
 	);
-	assert.equal(evidence.effort, "no model patterns");
-	assert.equal(evidence.tier, 1);
+	assert.equal(observed.effort, "no model patterns");
+	assert.equal(observed.tier, 1);
 });
 
 test("omp: a later skip for the same item leaves no decision", () => {
@@ -154,9 +154,9 @@ test("omp: a later skip for the same item leaves no decision", () => {
 		"model-router task 1: L0 @smol · high · p=0.90/0.70",
 		"model-router task 1: skipped, task model override set",
 	].join("\n");
-	const evidence = omp.parse({ stdout: "", stderr });
-	assert.equal(evidence.routed, false);
-	assert.equal(evidence.line, null);
+	const observed = omp.parse({ stdout: "", stderr });
+	assert.equal(observed.routed, false);
+	assert.equal(observed.line, null);
 });
 
 test("omp: an entry without the effort segment is no decision line", () => {
@@ -165,24 +165,24 @@ test("omp: an entry without the effort segment is no decision line", () => {
 });
 
 test("omp: a spawn with no decision line was not routed", () => {
-	const evidence = omp.parse({ stdout: jsonl(ompTask), stderr: "" });
-	assert.equal(evidence.spawns, 1);
-	assert.equal(evidence.routed, false);
-	assert.equal(evidence.line, null);
-	assert.equal(evidence.target, null);
+	const observed = omp.parse({ stdout: jsonl(ompTask), stderr: "" });
+	assert.equal(observed.spawns, 1);
+	assert.equal(observed.routed, false);
+	assert.equal(observed.line, null);
+	assert.equal(observed.target, null);
 });
 
 test("omp: a skipped entry is no decision line, whatever the reason", () => {
 	for (const reason of ["key unset", "bad reply", "no @smol or @slow model"]) {
 		const stderr = `model-router task 1: skipped, ${reason}\n`;
-		const evidence = omp.parse({ stdout: "", stderr });
-		assert.equal(evidence.spawns, 0);
-		assert.equal(evidence.routed, false);
-		assert.equal(evidence.line, null);
+		const observed = omp.parse({ stdout: "", stderr });
+		assert.equal(observed.spawns, 0);
+		assert.equal(observed.routed, false);
+		assert.equal(observed.line, null);
 	}
 });
 
-test("omp: the agent name is no evidence of routing", () => {
+test("omp: the agent name does not show routing", () => {
 	const stdout = jsonl({
 		...ompTask,
 		args: { tasks: [{ agent: "router_light", task: "x" }] },
@@ -216,7 +216,7 @@ test("omp: the command runs print mode with json output and the case model", () 
 	assert.equal(argv.at(-1), "do it");
 });
 
-test("env filter keeps the client's key and the TypeSafe key, drops every other secret", () => {
+test("env filter keeps the harness's key and the TypeSafe key, drops every other secret", () => {
 	const source = {
 		PATH: "/bin",
 		HOME: "/h",
@@ -226,7 +226,7 @@ test("env filter keeps the client's key and the TypeSafe key, drops every other 
 		GITHUB_TOKEN: "g",
 		SOME_PASSWORD: "p",
 	};
-	assert.deepEqual(clientEnv(source, ["ANTHROPIC_API_KEY"]), {
+	assert.deepEqual(harnessEnv(source, ["ANTHROPIC_API_KEY"]), {
 		PATH: "/bin",
 		HOME: "/h",
 		ANTHROPIC_API_KEY: "a",
@@ -254,7 +254,7 @@ test("normalisePaths swaps roots for placeholders, longest root first", () => {
 
 const base: Case = {
 	id: "c",
-	client: "claude",
+	harness: "claude",
 	model: "m",
 	keyEnv: "ANTHROPIC_API_KEY",
 	prompt: "p",
@@ -267,15 +267,15 @@ test("validateCases accepts a good case and names each defect", () => {
 	assert.deepEqual(validateCases({ cases: [] }), [
 		"cases: expected a non-empty list",
 	]);
-	const bad = { ...base, client: "nope", assert: ["spawned", "magic"] };
+	const bad = { ...base, harness: "nope", assert: ["spawned", "magic"] };
 	const problems = validateCases({ cases: [bad, base, base] });
-	assert.ok(problems.some((p) => p.includes("unknown client nope")));
+	assert.ok(problems.some((p) => p.includes("unknown harness nope")));
 	assert.ok(problems.some((p) => p.includes("unknown assertion magic")));
 	assert.ok(problems.some((p) => p.includes("duplicate id c")));
 });
 
 test("check lists one failure per broken assertion", () => {
-	const evidence = {
+	const observed = {
 		spawns: 0,
 		routed: false,
 		line: null,
@@ -285,9 +285,9 @@ test("check lists one failure per broken assertion", () => {
 		reply: null,
 		jev: null,
 	};
-	assert.equal(check(base, evidence).length, 3);
+	assert.equal(check(base, observed).length, 3);
 	assert.deepEqual(
-		check({ ...base, assert: ["spawned"] }, { ...evidence, spawns: 1 }),
+		check({ ...base, assert: ["spawned"] }, { ...observed, spawns: 1 }),
 		[],
 	);
 });
@@ -304,7 +304,7 @@ test("answered needs the case's answer in the reply", () => {
 			p.includes("answered needs a non-empty answer"),
 		),
 	);
-	const evidence = {
+	const observed = {
 		spawns: 1,
 		routed: true,
 		line: "x",
@@ -314,8 +314,8 @@ test("answered needs the case's answer in the reply", () => {
 		reply: "The name is eval-subject.",
 		jev: null,
 	};
-	assert.deepEqual(check(answered, evidence), []);
-	assert.deepEqual(check(answered, { ...evidence, reply: null }), [
+	assert.deepEqual(check(answered, observed), []);
+	assert.deepEqual(check(answered, { ...observed, reply: null }), [
 		"the reply lacks the subagent's answer",
 	]);
 });
@@ -328,22 +328,22 @@ test("the committed cases are valid", () => {
 });
 
 const PATH_VAR = "PATH";
-test("a client binary that is missing is a recorded failure, not a crash", () => {
+test("a harness binary that is missing is a recorded failure, not a crash", () => {
 	const path = process.env[PATH_VAR];
 	process.env[PATH_VAR] = mkdtempSync(join(tmpdir(), "evals-empty-path-"));
 	try {
 		const result = runCase(base);
 		assert.equal(result.passed, false);
 		assert.ok(
-			result.failures.some((f) => f.startsWith("client failed to run")),
+			result.failures.some((f) => f.startsWith("harness failed to run")),
 		);
-		assert.equal(result.clientVersion, "");
+		assert.equal(result.harnessVersion, "");
 	} finally {
 		process.env[PATH_VAR] = path;
 	}
 });
 
-test("missingKeys names the client key and the TypeSafe key that are unset", () => {
+test("missingKeys names the harness key and the TypeSafe key that are unset", () => {
 	assert.deepEqual(missingKeys(base, {}), [
 		"ANTHROPIC_API_KEY",
 		"TYPESAFE_API_KEY",
@@ -354,7 +354,7 @@ test("missingKeys names the client key and the TypeSafe key that are unset", () 
 	);
 });
 
-test("both adapters read the answering Jev model from the decision line", () => {
+test("both drivers read the answering Jev model from the decision line", () => {
 	const claudeLine = `L1 sonnet · medium · p=0.80/0.55 · typesafe ${OTHER_JEV} · 800/9 tok`;
 	const stdout = jsonl({ type: "system", subtype: "ui_log", text: claudeLine });
 	assert.equal(claude.parse({ stdout, stderr: "" }).jev, OTHER_JEV);
@@ -447,13 +447,13 @@ for (const [state, tier, target] of [
 				failed: { holder: "typesafe", reason: "HTTP 503" },
 			}),
 		});
-		const evidence = omp.parse({
+		const observed = omp.parse({
 			stdout: "",
 			stderr: `${LINE_PREFIX}task 1: ${line}\n`,
 		});
-		assert.equal(evidence.routed, true);
-		assert.equal(evidence.tier, tier);
-		assert.equal(evidence.effort, "medium");
-		assert.equal(evidence.target, target);
-		assert.equal(evidence.jev, "typesafe/jev-1.14.0");
+		assert.equal(observed.routed, true);
+		assert.equal(observed.tier, tier);
+		assert.equal(observed.effort, "medium");
+		assert.equal(observed.target, target);
+		assert.equal(observed.jev, "typesafe/jev-1.14.0");
 	});

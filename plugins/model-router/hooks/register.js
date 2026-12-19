@@ -1,5 +1,5 @@
-// src/core/brief/guidance.ts
-var BRIEF_GUIDANCE = "When model-router routes a subagent, it picks the model from this brief. Say what is already decided. If nothing is left to decide, say that nothing is; otherwise name what you leave to the subagent.";
+// src/core/brief/brief-text.ts
+var BRIEF_TEXT = "When model-router routes a subagent, it picks the model from this brief. Say what is already decided. If nothing is left to decide, say that nothing is; otherwise name what you leave to the subagent.";
 
 // src/core/output/reasons.ts
 var CALLER_EFFORT = "caller effort";
@@ -15,8 +15,13 @@ var noUsAddress = (provider) => `no US-only address for ${provider}: run setup`;
 var failedAttemptText = (f) => `${f.holder} ${f.reason}`;
 
 // src/core/providers/provider.ts
-var MAKERS = ["typesafe", "openai", "google", "perplexity"];
-var KEY_HOLDERS = [...MAKERS, "openrouter"];
+var PROVIDERS = [
+  "typesafe",
+  "openai",
+  "google",
+  "perplexity"
+];
+var KEY_HOLDERS = [...PROVIDERS, "openrouter"];
 var GATEWAYS = [
   "direct",
   "auto",
@@ -47,17 +52,17 @@ var modelOfChoice = (choice) => {
   return typeof storedModel === "string" ? { storedModel } : {};
 };
 var PATH_RULES = {
-  direct: { key: "maker", names: "as-written" },
+  direct: { key: "provider", names: "as-written" },
   openrouter: { key: "openrouter", names: "openrouter" },
-  "direct-us": { key: "maker", names: "as-written" },
+  "direct-us": { key: "provider", names: "as-written" },
   "openrouter-us": { key: "openrouter", names: "openrouter" }
 };
-var holderOf = (maker, path) => {
+var holderOf = (provider, path) => {
   const { key } = PATH_RULES[path];
-  return key === "maker" ? maker : key;
+  return key === "provider" ? provider : key;
 };
 var steps = (choice) => GATEWAY_PATHS[choice.gateway].map((path) => ({
-  maker: choice.provider,
+  provider: choice.provider,
   path,
   holder: holderOf(choice.provider, path)
 }));
@@ -265,10 +270,10 @@ var OPENROUTER_DECISIONS = {
   )
 };
 
-// src/core/scoring/maker-module.ts
+// src/core/scoring/provider-module.ts
 var BEARER = { name: "Authorization", prefix: "Bearer " };
 
-// src/core/scoring/makers/google.ts
+// src/core/scoring/provider-modules/google.ts
 var GOOGLE_KEY = { name: "x-goog-api-key", prefix: "" };
 var DIRECT = {
   url: "https://generativelanguage.googleapis.com/v1beta/decisions",
@@ -351,7 +356,7 @@ var OPENAI_DECISIONS = {
   )
 };
 
-// src/core/scoring/makers/openai.ts
+// src/core/scoring/provider-modules/openai.ts
 var DIRECT2 = {
   url: "https://api.openai.com/v1/decisions",
   format: OPENAI_DECISIONS,
@@ -389,7 +394,7 @@ var SYSTEM_ONE = {
   )
 };
 
-// src/core/scoring/makers/perplexity.ts
+// src/core/scoring/provider-modules/perplexity.ts
 var DIRECT3 = {
   url: "https://api.perplexity.ai/v1/decisions",
   format: SYSTEM_ONE,
@@ -424,7 +429,7 @@ var perplexity = {
   }
 };
 
-// src/core/scoring/makers/typesafe.ts
+// src/core/scoring/provider-modules/typesafe.ts
 var DIRECT4 = {
   url: "https://api.typesafe.ai/v1/systemone",
   format: SYSTEM_ONE,
@@ -459,32 +464,32 @@ var typesafe = {
   }
 };
 
-// src/core/scoring/maker-registry.ts
+// src/core/scoring/provider-registry.ts
 var MODULES = {
   typesafe,
   openai,
   google,
   perplexity
 };
-function nameOn(made, path, stored) {
+function nameOn(providerModule, path, stored) {
   if (PATH_RULES[path].names === "as-written") return stored;
-  if (Object.hasOwn(made.openrouterNames, stored))
-    return made.openrouterNames[stored] ?? stored;
-  return made.openrouterRoute === "system-one" ? stored : `${made.vendor}/${stored}`;
+  if (Object.hasOwn(providerModule.openrouterNames, stored))
+    return providerModule.openrouterNames[stored] ?? stored;
+  return providerModule.openrouterRoute === "system-one" ? stored : `${providerModule.vendor}/${stored}`;
 }
-function modelOf(maker, path, stored) {
-  const made = MODULES[maker];
-  return stored === void 0 ? made.paths[path].model : nameOn(made, path, stored);
+function modelOf(provider, path, stored) {
+  const providerModule = MODULES[provider];
+  return stored === void 0 ? providerModule.paths[path].model : nameOn(providerModule, path, stored);
 }
-var hasOwnUsAddress = (maker) => MODULES[maker].paths["direct-us"] !== void 0;
+var hasOwnUsAddress = (provider) => MODULES[provider].paths["direct-us"] !== void 0;
 function endpointOf(attempt) {
-  if (!Object.hasOwn(MODULES, attempt.maker)) return void 0;
-  const made = MODULES[attempt.maker];
-  if (!Object.hasOwn(made.paths, attempt.path)) return void 0;
-  const endpoint = made.paths[attempt.path];
+  if (!Object.hasOwn(MODULES, attempt.provider)) return void 0;
+  const providerModule = MODULES[attempt.provider];
+  if (!Object.hasOwn(providerModule.paths, attempt.path)) return void 0;
+  const endpoint = providerModule.paths[attempt.path];
   if (endpoint === void 0) return void 0;
   const { storedModel } = attempt;
-  return storedModel === void 0 ? endpoint : { ...endpoint, model: nameOn(made, attempt.path, storedModel) };
+  return storedModel === void 0 ? endpoint : { ...endpoint, model: nameOn(providerModule, attempt.path, storedModel) };
 }
 
 // src/utils/error.ts
@@ -506,21 +511,21 @@ function migrate(stored) {
 
 // src/core/options/models.ts
 var JSON_CHARS = /["{}]/;
-var makerOf = (name) => MAKERS.find((maker) => maker === name);
-function accept(named, provider, model) {
-  const maker = makerOf(provider.trim());
+var providerOf = (name) => PROVIDERS.find((provider) => provider === name);
+function accept(named, written2, model) {
+  const provider = providerOf(written2.trim());
   const name = model.trim();
-  if (maker === void 0 || name === "" || name.includes("/") || Object.hasOwn(named, maker))
+  if (provider === void 0 || name === "" || name.includes("/") || Object.hasOwn(named, provider))
     return false;
-  named[maker] = name;
+  named[provider] = name;
   return true;
 }
 function readObject(object) {
   const named = {};
-  for (const [provider, model] of Object.entries(object)) {
-    if (typeof model !== "string") return { invalid: provider.trim() };
-    if (!accept(named, provider, model))
-      return { invalid: `${provider.trim()}:${model.trim()}` };
+  for (const [written2, model] of Object.entries(object)) {
+    if (typeof model !== "string") return { invalid: written2.trim() };
+    if (!accept(named, written2, model))
+      return { invalid: `${written2.trim()}:${model.trim()}` };
   }
   return { models: named };
 }
@@ -594,7 +599,7 @@ var VALUE_SETTINGS = ["provider", "gateway", "scope"];
 var LABEL_SEPARATOR = " - ";
 var TEXTS = {
   provider: {
-    values: MAKERS,
+    values: PROVIDERS,
     about: "whose model scores subagent calls",
     question: "Which provider's model should score subagent calls?",
     consequences: {
@@ -631,23 +636,23 @@ var isValueSetting = (name) => VALUE_SETTINGS.some((known) => known === name);
 var isValue = (setting, value) => TEXTS[setting].values.some((known) => known === value);
 var isSilent = (stored) => typeof stored !== "string" || stored.trim() === "";
 var valueFor = (setting, stored) => isSilent(stored) ? TEXTS[setting].values[0] : TEXTS[setting].values.find((value) => value === stored);
-var readProvider = (stored) => MAKERS.find((maker) => maker === valueFor("provider", stored));
+var readProvider = (stored) => PROVIDERS.find((provider) => provider === valueFor("provider", stored));
 var readGateway = (stored) => GATEWAYS.find((gateway) => gateway === valueFor("gateway", stored));
 var readScope = (stored) => SCOPE_VALUES.find((scope) => scope === valueFor("scope", stored));
-var pairReason = (maker, via) => via === "direct-us" && !hasOwnUsAddress(maker) ? noUsAddress(maker) : void 0;
+var pairReason = (provider, via) => via === "direct-us" && !hasOwnUsAddress(provider) ? noUsAddress(provider) : void 0;
 function settingsFrom(record) {
-  const { provider, gateway, scope, models } = record;
-  const maker = readProvider(provider);
-  if (maker === void 0) return { skipped: notValid("provider") };
+  const { provider: stored, gateway, scope, models } = record;
+  const provider = readProvider(stored);
+  if (provider === void 0) return { skipped: notValid("provider") };
   const via = readGateway(gateway);
   if (via === void 0) return { skipped: notValid("gateway") };
-  const unserved = pairReason(maker, via);
+  const unserved = pairReason(provider, via);
   if (unserved !== void 0) return { skipped: unserved };
   const routed = readScope(scope);
   if (routed === void 0) return { skipped: notValid("scope") };
   const read2 = readModels(models);
   if ("invalid" in read2) return { skipped: notValid("models") };
-  return { provider: maker, gateway: via, scope: routed, models: read2.models };
+  return { provider, gateway: via, scope: routed, models: read2.models };
 }
 var settingsOf = (stored) => settingsFrom(migrate(stored).stored);
 function scopeOf(stored) {
@@ -711,10 +716,10 @@ var valueLineFrom = (setting, record) => {
   const value = valueFor(setting, shown);
   if (value === void 0)
     return `${setting}: ${String(shown)} (not valid: use one of ${TEXTS[setting].values.join(", ")})`;
-  const { provider, gateway } = record;
-  const maker = readProvider(provider);
+  const { provider: stored, gateway } = record;
+  const provider = readProvider(stored);
   const via = readGateway(gateway);
-  const unserved = maker === void 0 || via === void 0 ? void 0 : pairReason(maker, via);
+  const unserved = provider === void 0 || via === void 0 ? void 0 : pairReason(provider, via);
   if (unserved !== void 0 && setting !== "scope")
     return `${setting}: ${value} (${unserved})`;
   const settings = settingsFrom(record);
@@ -731,8 +736,8 @@ var modelsLinesFrom = (record) => {
     return [`models: ${shown} (not valid: ${read2.invalid})`];
   return [
     `models: ${shown}`,
-    ...MAKERS.map(
-      (maker) => `${maker} model: ${modelOf(maker, "direct", read2.models[maker])} (OpenRouter: ${modelOf(maker, "openrouter", read2.models[maker])})`
+    ...PROVIDERS.map(
+      (provider) => `${provider} model: ${modelOf(provider, "direct", read2.models[provider])} (OpenRouter: ${modelOf(provider, "openrouter", read2.models[provider])})`
     )
   ];
 };
@@ -925,7 +930,7 @@ async function configCommand($, e, setting, options) {
 var BUDGET_CHARS = 12e3;
 var ROLE_CAP = 500;
 var NO_DESCRIPTION = "An agent with no description.";
-var DEFAULT_ROLE = "General-purpose agent for researching complex questions, searching for code, and executing multi-step tasks. When you are searching for a keyword or file and are not confident that you will find the right match in the first few tries use this agent to perform the search for you.";
+var FIXED_ROLE = "General-purpose agent for researching complex questions, searching for code, and executing multi-step tasks. When you are searching for a keyword or file and are not confident that you will find the right match in the first few tries use this agent to perform the search for you.";
 var OMISSION_MARKER = "\n[middle of the brief omitted]\n";
 var HEAD_SHARE = 2 / 3;
 var CONTEXT_CAP_CHARS = 3e3;
@@ -1572,12 +1577,12 @@ var ENGINE = "engine";
 var GENERAL_PURPOSE = "general-purpose";
 var CLAUDE_AGENT = "claude";
 var FORK = "fork";
-var DEFAULT_ROLE_AGENTS = /* @__PURE__ */ new Set([
+var FIXED_ROLE_AGENTS = /* @__PURE__ */ new Set([
   GENERAL_PURPOSE,
   CLAUDE_AGENT
 ]);
 var ROUTED_AGENTS = /* @__PURE__ */ new Set([
-  ...DEFAULT_ROLE_AGENTS,
+  ...FIXED_ROLE_AGENTS,
   "Explore",
   "Plan"
 ]);
@@ -1625,7 +1630,7 @@ function routable(spawn, scope) {
 function roleFor(agent) {
   const offer = offered.get(agent);
   const own = offer === void 0 || offer.source === BUILT_IN;
-  return DEFAULT_ROLE_AGENTS.has(agent) && own ? DEFAULT_ROLE : roleText(offer?.description);
+  return FIXED_ROLE_AGENTS.has(agent) && own ? FIXED_ROLE : roleText(offer?.description);
 }
 async function routeSpawn($, spawn, next, options) {
   const callerSet = callerEffort.delete(spawn.tool_use_id);
@@ -1765,7 +1770,7 @@ function register(on, options) {
       ...described,
       description: `${described.description}
 
-${BRIEF_GUIDANCE}`
+${BRIEF_TEXT}`
     };
   }).catch(passOn);
   on("agent.spawn", ($, e, next) => routeSpawn($, e, next, options)).catch(

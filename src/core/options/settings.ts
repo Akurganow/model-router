@@ -6,12 +6,12 @@ import {
 	holders,
 	type KeyHolder,
 	type Keys,
-	MAKERS,
-	type Maker,
 	type ModelNames,
 	type NoChoice,
+	PROVIDERS,
+	type Provider,
 } from "#core/providers/provider.ts";
-import { hasOwnUsAddress, modelOf } from "#core/scoring/maker-registry.ts";
+import { hasOwnUsAddress, modelOf } from "#core/scoring/provider-registry.ts";
 import { errorText } from "#utils/error.ts";
 import { textOf } from "#utils/text.ts";
 import { migrate, type StoredRecord } from "./migrate.ts";
@@ -49,7 +49,7 @@ type ValueText<V extends string> = {
 // Each entry is checked against its own values, so a value with no label fails the type check.
 const TEXTS: Readonly<Record<ValueSetting, ValueText<string>>> = {
 	provider: {
-		values: MAKERS,
+		values: PROVIDERS,
 		about: "whose model scores subagent calls",
 		question: "Which provider's model should score subagent calls?",
 		consequences: {
@@ -58,7 +58,7 @@ const TEXTS: Readonly<Record<ValueSetting, ValueText<string>>> = {
 			google: "Google's decision model",
 			perplexity: "Perplexity's decision model",
 		},
-	} satisfies ValueText<Maker>,
+	} satisfies ValueText<Provider>,
 	gateway: {
 		values: GATEWAYS,
 		about: "how OpenRouter is used for the provider",
@@ -108,8 +108,8 @@ export const valueFor = (
 		: TEXTS[setting].values.find((value) => value === stored);
 
 // One typed reader per setting, so no cast is needed to narrow a stored text.
-const readProvider = (stored: unknown): Maker | undefined =>
-	MAKERS.find((maker) => maker === valueFor("provider", stored));
+const readProvider = (stored: unknown): Provider | undefined =>
+	PROVIDERS.find((provider) => provider === valueFor("provider", stored));
 const readGateway = (stored: unknown): Gateway | undefined =>
 	GATEWAYS.find((gateway) => gateway === valueFor("gateway", stored));
 const readScope = (stored: unknown): Scope | undefined =>
@@ -117,25 +117,25 @@ const readScope = (stored: unknown): Scope | undefined =>
 
 // The reason a valid provider and a valid gateway route nothing together: `direct-us` with a
 // provider that has no US-only address of its own. Undefined for every other pair.
-const pairReason = (maker: Maker, via: Gateway): string | undefined =>
-	via === "direct-us" && !hasOwnUsAddress(maker)
-		? noUsAddress(maker)
+const pairReason = (provider: Provider, via: Gateway): string | undefined =>
+	via === "direct-us" && !hasOwnUsAddress(provider)
+		? noUsAddress(provider)
 		: undefined;
 
 // The settings of a record the ladder already ran on.
 function settingsFrom(record: StoredRecord): Settings | NoChoice {
-	const { provider, gateway, scope, models } = record;
-	const maker = readProvider(provider);
-	if (maker === undefined) return { skipped: notValid("provider") };
+	const { provider: stored, gateway, scope, models } = record;
+	const provider = readProvider(stored);
+	if (provider === undefined) return { skipped: notValid("provider") };
 	const via = readGateway(gateway);
 	if (via === undefined) return { skipped: notValid("gateway") };
-	const unserved = pairReason(maker, via);
+	const unserved = pairReason(provider, via);
 	if (unserved !== undefined) return { skipped: unserved };
 	const routed = readScope(scope);
 	if (routed === undefined) return { skipped: notValid("scope") };
 	const read = readModels(models);
 	if ("invalid" in read) return { skipped: notValid("models") };
-	return { provider: maker, gateway: via, scope: routed, models: read.models };
+	return { provider, gateway: via, scope: routed, models: read.models };
 }
 
 /**
@@ -279,13 +279,13 @@ const valueLineFrom = (setting: ValueSetting, record: StoredRecord): string => {
 	const value = valueFor(setting, shown);
 	if (value === undefined)
 		return `${setting}: ${String(shown)} (not valid: use one of ${TEXTS[setting].values.join(", ")})`;
-	const { provider, gateway } = record;
-	const maker = readProvider(provider);
+	const { provider: stored, gateway } = record;
+	const provider = readProvider(stored);
 	const via = readGateway(gateway);
 	const unserved =
-		maker === undefined || via === undefined
+		provider === undefined || via === undefined
 			? undefined
-			: pairReason(maker, via);
+			: pairReason(provider, via);
 	if (unserved !== undefined && setting !== "scope")
 		return `${setting}: ${value} (${unserved})`;
 	const settings = settingsFrom(record);
@@ -311,16 +311,16 @@ const modelsLinesFrom = (record: StoredRecord): string[] => {
 		return [`models: ${shown} (not valid: ${read.invalid})`];
 	return [
 		`models: ${shown}`,
-		...MAKERS.map(
-			(maker) =>
-				`${maker} model: ${modelOf(maker, "direct", read.models[maker])} (OpenRouter: ${modelOf(maker, "openrouter", read.models[maker])})`,
+		...PROVIDERS.map(
+			(provider) =>
+				`${provider} model: ${modelOf(provider, "direct", read.models[provider])} (OpenRouter: ${modelOf(provider, "openrouter", read.models[provider])})`,
 		),
 	];
 };
 
 /**
  * Returns the lines of the `models` setting, read after the migration ladder. The first line shows
- * the value as stored, or which entry is not valid. A valid value then gets one line per maker with
+ * the value as stored, or which entry is not valid. A valid value then gets one line per provider with
  * the model name for each path.
  */
 export const modelsLines = (stored: Stored): string[] =>

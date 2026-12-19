@@ -21,7 +21,7 @@ import { createBeforeToolCall, SPAWN_TOOL } from "#adapters/openclaw/router.ts";
 import { PLUGIN_ID } from "#adapters/openclaw/settings.ts";
 import type { BeforeToolCallResult } from "#adapters/openclaw/types.ts";
 import { scoringReply } from "#core/__tests__/support/replies.ts";
-import { DEFAULT_ROLE, prepareBrief, roleText } from "#core/brief/brief.ts";
+import { FIXED_ROLE, prepareBrief, roleText } from "#core/brief/brief.ts";
 import { LINE_PREFIX, skippedLine } from "#core/output/line.ts";
 import {
 	KEY_UNSET,
@@ -385,7 +385,7 @@ describe("what Jev is asked", () => {
 		await s.call();
 		assert.equal(s.scoring.requests.length, 1);
 		assert.deepEqual(stateOf(s), {
-			role: DEFAULT_ROLE,
+			role: FIXED_ROLE,
 			description: "",
 			task: prepareBrief(TASK),
 		});

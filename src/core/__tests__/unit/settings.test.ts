@@ -36,7 +36,7 @@ import {
 	valueFor,
 	valueLine,
 } from "#core/options/settings.ts";
-import { collectKeys, GATEWAYS, MAKERS } from "#core/providers/provider.ts";
+import { collectKeys, GATEWAYS, PROVIDERS } from "#core/providers/provider.ts";
 
 test("lists the value settings", () => {
 	assert.deepEqual(VALUE_SETTINGS, ["provider", "gateway", "scope"]);
@@ -59,7 +59,7 @@ test("isValueSetting accepts the value settings and refuses other input", () => 
 });
 
 test("isValue accepts the listed values of its own setting only", () => {
-	for (const value of MAKERS) {
+	for (const value of PROVIDERS) {
 		assert.equal(isValue("provider", value), true, value);
 		assert.equal(isValue("scope", value), false, value);
 	}
@@ -152,7 +152,7 @@ test("direct-us is valid with typesafe and openai, and openrouter-us with every 
 			scope: "core",
 			models: {},
 		});
-	for (const provider of MAKERS)
+	for (const provider of PROVIDERS)
 		assert.deepEqual(settingsOf({ provider, gateway: "openrouter-us" }), {
 			provider,
 			gateway: "openrouter-us",
@@ -275,7 +275,7 @@ test("key status lines name the provider", () => {
 
 test("a dialog puts the current value first and keeps the declared order", () => {
 	for (const [setting, values] of [
-		["provider", MAKERS],
+		["provider", PROVIDERS],
 		["gateway", GATEWAYS],
 		["scope", SCOPE_VALUES],
 	] as const)
@@ -329,9 +329,11 @@ test("labels carry the consequences of each value", () => {
 
 test("pick maps an exact label to its value and refuses anything else", () => {
 	for (const setting of VALUE_SETTINGS) {
-		const values = { provider: MAKERS, gateway: GATEWAYS, scope: SCOPE_VALUES }[
-			setting
-		];
+		const values = {
+			provider: PROVIDERS,
+			gateway: GATEWAYS,
+			scope: SCOPE_VALUES,
+		}[setting];
 		for (const current of values) {
 			const { options } = ask(setting, current);
 			for (const label of options) {
@@ -557,7 +559,7 @@ test("the bad-call text lists the value settings", () => {
 
 test("each value setting has a command description listing its values", () => {
 	assert.deepEqual(Object.keys(COMMAND_DESCRIPTIONS), [...VALUE_SETTINGS]);
-	assert.ok(COMMAND_DESCRIPTIONS.provider.includes(MAKERS.join(", ")));
+	assert.ok(COMMAND_DESCRIPTIONS.provider.includes(PROVIDERS.join(", ")));
 	assert.ok(COMMAND_DESCRIPTIONS.gateway.includes(GATEWAYS.join(", ")));
 	assert.ok(COMMAND_DESCRIPTIONS.scope.includes(SCOPE_VALUES.join(", ")));
 	for (const text of Object.values(COMMAND_DESCRIPTIONS))
@@ -649,7 +651,7 @@ test("the report shows a models object as JSON", () => {
 	);
 });
 
-test("the report names the entry that is not valid and gives no maker lines and no key lines", () => {
+test("the report names the entry that is not valid and gives no provider lines and no key lines", () => {
 	assert.equal(
 		settingsReport({ models: "{openai:a/b}" }, [], { typesafe: "key-1" }),
 		"provider: typesafe\ngateway: direct\nscope: core\nmodels: {openai:a/b} (not valid: openai:a/b)",

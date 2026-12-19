@@ -21,8 +21,13 @@ var slotSetting = (slot) => `${slot}_model`;
 var SLOT_SETTINGS = SLOTS.map(slotSetting);
 
 // src/core/providers/provider.ts
-var MAKERS = ["typesafe", "openai", "google", "perplexity"];
-var KEY_HOLDERS = [...MAKERS, "openrouter"];
+var PROVIDERS = [
+  "typesafe",
+  "openai",
+  "google",
+  "perplexity"
+];
+var KEY_HOLDERS = [...PROVIDERS, "openrouter"];
 var GATEWAYS = [
   "direct",
   "auto",
@@ -134,10 +139,10 @@ var OPENROUTER_DECISIONS = {
   )
 };
 
-// src/core/scoring/maker-module.ts
+// src/core/scoring/provider-module.ts
 var BEARER = { name: "Authorization", prefix: "Bearer " };
 
-// src/core/scoring/makers/google.ts
+// src/core/scoring/provider-modules/google.ts
 var GOOGLE_KEY = { name: "x-goog-api-key", prefix: "" };
 var DIRECT = {
   url: "https://generativelanguage.googleapis.com/v1beta/decisions",
@@ -220,7 +225,7 @@ var OPENAI_DECISIONS = {
   )
 };
 
-// src/core/scoring/makers/openai.ts
+// src/core/scoring/provider-modules/openai.ts
 var DIRECT2 = {
   url: "https://api.openai.com/v1/decisions",
   format: OPENAI_DECISIONS,
@@ -258,7 +263,7 @@ var SYSTEM_ONE = {
   )
 };
 
-// src/core/scoring/makers/perplexity.ts
+// src/core/scoring/provider-modules/perplexity.ts
 var DIRECT3 = {
   url: "https://api.perplexity.ai/v1/decisions",
   format: SYSTEM_ONE,
@@ -293,7 +298,7 @@ var perplexity = {
   }
 };
 
-// src/core/scoring/makers/typesafe.ts
+// src/core/scoring/provider-modules/typesafe.ts
 var DIRECT4 = {
   url: "https://api.typesafe.ai/v1/systemone",
   format: SYSTEM_ONE,
@@ -335,7 +340,7 @@ var DEFAULT_SCOPE = SCOPE_VALUES[0];
 // src/core/options/settings.ts
 var TEXTS = {
   provider: {
-    values: MAKERS,
+    values: PROVIDERS,
     about: "whose model scores subagent calls",
     question: "Which provider's model should score subagent calls?",
     consequences: {

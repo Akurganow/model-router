@@ -7,7 +7,7 @@ import {
 	useWorld,
 } from "#adapters/omp/__tests__/support/fakes.ts";
 import { createExtension } from "#adapters/omp/router.ts";
-import { DEFAULT_ROLE, roleText } from "#core/brief/brief.ts";
+import { FIXED_ROLE, roleText } from "#core/brief/brief.ts";
 import { skippedLine } from "#core/output/line.ts";
 import {
 	agentDiscoveryFailed,
@@ -69,7 +69,7 @@ test("extended: seance is skipped with its own reason and the rest are scored", 
 	]);
 });
 
-test("extended: each item sends its own agent's description, and the task agent the default role", async () => {
+test("extended: each item sends its own agent's description, and the task agent the fixed role text", async () => {
 	extend(world);
 	install();
 	const named = ROUTED.map((agent) => ({ task: `a ${agent}`, agent }));
@@ -78,11 +78,11 @@ test("extended: each item sends its own agent's description, and the task agent 
 		assert.equal(
 			roleSentFor(task),
 			agent === "task"
-				? DEFAULT_ROLE
+				? FIXED_ROLE
 				: roleText(world.agents.find((a) => a.name === agent)?.description),
 			agent,
 		);
-	assert.equal(roleSentFor("no agent"), DEFAULT_ROLE);
+	assert.equal(roleSentFor("no agent"), FIXED_ROLE);
 });
 
 test("extended: each skipped item names its reason and the rest are still scored", async () => {

@@ -7,8 +7,8 @@ const MASK = "***";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
-// A client sees the variables that carry no secret, its own model key, and the TypeSafe key.
-export function clientEnv(
+// A harness sees the variables that carry no secret, its own model key, and the TypeSafe key.
+export function harnessEnv(
 	source: Env,
 	ownKeys: readonly string[],
 ): Record<string, string> {
@@ -21,7 +21,7 @@ export function clientEnv(
 	return env;
 }
 
-// Every secret-named variable counts, not only the client's own, so a stray key is masked too.
+// Every secret-named variable counts, not only the harness's own, so a stray key is masked too.
 export function scrub(text: string, source: Env): string {
 	const values = Object.entries(source)
 		.filter(

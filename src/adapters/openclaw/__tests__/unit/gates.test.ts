@@ -15,7 +15,7 @@ import {
 } from "#adapters/openclaw/__tests__/support/gate-fakes.ts";
 import { readSpawn } from "#adapters/openclaw/params.ts";
 import type { OpenClawConfig } from "#adapters/openclaw/types.ts";
-import { DEFAULT_ROLE, NO_DESCRIPTION, roleText } from "#core/brief/brief.ts";
+import { FIXED_ROLE, NO_DESCRIPTION, roleText } from "#core/brief/brief.ts";
 import {
 	agentDiscoveryFailed,
 	agentUnknown,
@@ -29,7 +29,7 @@ test("a plain spawn of the requesting agent itself is routed", () => {
 	assert.deepEqual(gate(), {
 		outcome: "route",
 		target: REQUESTER,
-		role: DEFAULT_ROLE,
+		role: FIXED_ROLE,
 		effort: { kind: "set" },
 		task: "do the work",
 		description: "",
@@ -297,24 +297,21 @@ const describe = (description: unknown) =>
 test("the requesting agent itself with a requester description sends roleText of it", () => {
 	const role = routed(gate({ config: describe("Plans the release.") })).role;
 	assert.equal(role, roleText("Plans the release."));
-	assert.notEqual(role, DEFAULT_ROLE);
+	assert.notEqual(role, FIXED_ROLE);
 });
 
-test("the requesting agent itself without a description sends the default role", () => {
+test("the requesting agent itself without a description sends the fixed role text", () => {
 	for (const description of [undefined, "", "   ", 3, null])
 		assert.equal(
 			routed(gate({ config: describe(description) })).role,
-			DEFAULT_ROLE,
+			FIXED_ROLE,
 		);
-	assert.equal(routed(gate({ config: {} })).role, DEFAULT_ROLE);
+	assert.equal(routed(gate({ config: {} })).role, FIXED_ROLE);
 });
 
-test("the requesting agent itself without a requester id sends the default role", () => {
+test("the requesting agent itself without a requester id sends the fixed role text", () => {
 	const config = describe("Plans the release.");
-	assert.equal(
-		routed(gate({ requester: undefined, config })).role,
-		DEFAULT_ROLE,
-	);
+	assert.equal(routed(gate({ requester: undefined, config })).role, FIXED_ROLE);
 });
 
 test("another agent with a description sends roleText of it", () => {

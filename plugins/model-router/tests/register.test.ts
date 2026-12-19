@@ -1,8 +1,8 @@
 import { expect, test } from "claude-code/testing";
 import { ANSWER, agentCall, callOnce, KEYED, PROMPT } from "./harness.ts";
 
-// The plugin folder cannot import src/core/brief/brief.ts, so the test pins the start of the fixed role.
-const DEFAULT_ROLE_PREFIX =
+// The plugin folder cannot import src/core/brief/brief.ts, so the test pins the start of the fixed role text.
+const FIXED_ROLE_PREFIX =
 	"General-purpose agent for researching complex questions, searching";
 const EXTENDED = { options: { api_key: "test-key", scope: "extended" } };
 
@@ -23,13 +23,11 @@ test(
 
 for (const subagentType of [undefined, "claude"] as const)
 	test(
-		`${subagentType ?? "general-purpose"} is routed with the fixed default role`,
+		`${subagentType ?? "general-purpose"} is routed with the fixed role text`,
 		KEYED,
 		async ($, on) => {
 			const { h } = await callOnce($, on, { subagent_type: subagentType });
-			expect(JSON.parse(h.sent ?? "").state.role).toContain(
-				DEFAULT_ROLE_PREFIX,
-			);
+			expect(JSON.parse(h.sent ?? "").state.role).toContain(FIXED_ROLE_PREFIX);
 			expect(h.received.model).toBe("haiku");
 		},
 	);

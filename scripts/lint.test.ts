@@ -52,9 +52,11 @@ const SCORING = "A scoring/ file imports nothing from decision/ or options/";
 const FORMAT =
 	"A wire format imports only its own folder, scoring/failure.ts, scoring/reply.ts, parts/part.ts, brief/brief.ts and utils/";
 const ROUTE =
-	"route.ts imports no wire format, nothing from transport/, nothing from makers/ and neither maker-registry.ts nor maker-module.ts";
-const MAKER_MODULE = "A file of makers/ imports no other file of makers/";
-const MAKERS_OUTSIDE = "Only scoring/maker-registry.ts imports from makers/";
+	"route.ts imports no wire format, nothing from transport/, nothing from provider-modules/ and neither provider-registry.ts nor provider-module.ts";
+const PROVIDER_MODULE =
+	"A file of provider-modules/ imports no other file of provider-modules/";
+const PROVIDER_MODULES_OUTSIDE =
+	"Only scoring/provider-registry.ts imports from provider-modules/";
 const TESTS_IMPORT = "A source file imports nothing from a __tests__ folder";
 const ENTRY_OPENCLAW = "The bundle entry imports nothing from OpenClaw";
 const ENTRY_ADAPTER = "The bundle entry imports no other adapter";
@@ -177,7 +179,7 @@ const faults: Fault[] = [
 	{
 		form: "a format imports a scoring file outside its list",
 		file: "src/core/scoring/formats/layers.ts",
-		code: 'import { e } from "#core/scoring/maker-registry.ts";',
+		code: 'import { e } from "#core/scoring/provider-registry.ts";',
 		category: RESTRICTED,
 		message: FORMAT,
 	},
@@ -261,76 +263,76 @@ const faults: Fault[] = [
 	{
 		form: "route.ts names a type of the registry with import().X",
 		file: "src/core/scoring/route.ts",
-		code: 'export type E = import("./maker-registry.ts").Endpoint;',
+		code: 'export type E = import("./provider-registry.ts").Endpoint;',
 		category: PLUGIN,
 		message: ROUTE,
 	},
 	{
 		form: "route.ts imports the registry",
 		file: "src/core/scoring/route.ts",
-		code: 'import { r } from "./maker-registry.ts";',
+		code: 'import { r } from "./provider-registry.ts";',
 		category: PLUGIN,
 		message: ROUTE,
 	},
 	{
 		form: "route.ts names a type of the module types with import().X through an alias",
 		file: "src/core/scoring/route.ts",
-		code: 'export type M = import("#core/scoring/maker-module.ts").Endpoint;',
+		code: 'export type M = import("#core/scoring/provider-module.ts").Endpoint;',
 		category: PLUGIN,
 		message: ROUTE,
 	},
 	{
 		form: "route.ts imports a provider module through an alias",
 		file: "src/core/scoring/route.ts",
-		code: 'import { o } from "#core/scoring/makers/openai.ts";',
+		code: 'import { o } from "#core/scoring/provider-modules/openai.ts";',
 		category: PLUGIN,
 		message: ROUTE,
 	},
 	{
-		form: "a file of makers/ imports another file of makers/ with ./",
-		file: "src/core/scoring/makers/openai.ts",
+		form: "a file of provider-modules/ imports another file of provider-modules/ with ./",
+		file: "src/core/scoring/provider-modules/openai.ts",
 		code: 'import { g } from "./google.ts";',
 		category: PLUGIN,
-		message: MAKER_MODULE,
+		message: PROVIDER_MODULE,
 	},
 	{
-		form: "a file of makers/ imports another file of makers/ through an alias",
-		file: "src/core/scoring/makers/openai.ts",
-		code: 'import { t } from "#core/scoring/makers/typesafe.ts";',
+		form: "a file of provider-modules/ imports another file of provider-modules/ through an alias",
+		file: "src/core/scoring/provider-modules/openai.ts",
+		code: 'import { t } from "#core/scoring/provider-modules/typesafe.ts";',
 		category: PLUGIN,
-		message: MAKER_MODULE,
+		message: PROVIDER_MODULE,
 	},
 	{
-		form: "a file of makers/ re-exports another file of makers/ with export … from",
-		file: "src/core/scoring/makers/openai.ts",
+		form: "a file of provider-modules/ re-exports another file of provider-modules/ with export … from",
+		file: "src/core/scoring/provider-modules/openai.ts",
 		code: 'export { g1 } from "./google.ts";',
 		category: PLUGIN,
-		message: MAKER_MODULE,
+		message: PROVIDER_MODULE,
 	},
 	{
-		form: "a file of makers/ imports another file of makers/ with import()",
-		file: "src/core/scoring/makers/openai.ts",
+		form: "a file of provider-modules/ imports another file of provider-modules/ with import()",
+		file: "src/core/scoring/provider-modules/openai.ts",
 		code: 'export const g2 = () => import("./google.ts");',
 		category: PLUGIN,
-		message: MAKER_MODULE,
+		message: PROVIDER_MODULE,
 	},
 	{
-		form: "a file of makers/ names a type of another file of makers/ with import().X",
-		file: "src/core/scoring/makers/openai.ts",
+		form: "a file of provider-modules/ names a type of another file of provider-modules/ with import().X",
+		file: "src/core/scoring/provider-modules/openai.ts",
 		code: 'export type G3 = import("./google.ts").Google;',
 		category: PLUGIN,
-		message: MAKER_MODULE,
+		message: PROVIDER_MODULE,
 	},
 	{
-		form: "a file of makers/ names another file of makers/ with typeof import()",
-		file: "src/core/scoring/makers/openai.ts",
-		code: 'export type G4 = typeof import("#core/scoring/makers/google.ts");',
+		form: "a file of provider-modules/ names another file of provider-modules/ with typeof import()",
+		file: "src/core/scoring/provider-modules/openai.ts",
+		code: 'export type G4 = typeof import("#core/scoring/provider-modules/google.ts");',
 		category: PLUGIN,
-		message: MAKER_MODULE,
+		message: PROVIDER_MODULE,
 	},
 	{
 		form: "the registry imports decision",
-		file: "src/core/scoring/maker-registry.ts",
+		file: "src/core/scoring/provider-registry.ts",
 		code: 'import { l } from "#core/decision/ladder.ts";',
 		category: RESTRICTED,
 		message: SCORING,
@@ -338,44 +340,44 @@ const faults: Fault[] = [
 	{
 		form: "ask.ts imports a provider module with ./",
 		file: "src/core/scoring/ask.ts",
-		code: 'import { o } from "./makers/openai.ts";',
+		code: 'import { o } from "./provider-modules/openai.ts";',
 		category: PLUGIN,
-		message: MAKERS_OUTSIDE,
+		message: PROVIDER_MODULES_OUTSIDE,
 	},
 	{
 		form: "ask.ts imports a provider module through an alias",
 		file: "src/core/scoring/ask.ts",
-		code: 'import { t } from "#core/scoring/makers/typesafe.ts";',
+		code: 'import { t } from "#core/scoring/provider-modules/typesafe.ts";',
 		category: PLUGIN,
-		message: MAKERS_OUTSIDE,
+		message: PROVIDER_MODULES_OUTSIDE,
 	},
 	{
 		form: "ask.ts re-exports a provider module with export … from",
 		file: "src/core/scoring/ask.ts",
-		code: 'export { g1 } from "./makers/google.ts";',
+		code: 'export { g1 } from "./provider-modules/google.ts";',
 		category: PLUGIN,
-		message: MAKERS_OUTSIDE,
+		message: PROVIDER_MODULES_OUTSIDE,
 	},
 	{
 		form: "a script imports a provider module with import()",
 		file: "scripts/calibrate.ts",
-		code: 'export const o2 = () => import("#core/scoring/makers/openai.ts");',
+		code: 'export const o2 = () => import("#core/scoring/provider-modules/openai.ts");',
 		category: PLUGIN,
-		message: MAKERS_OUTSIDE,
+		message: PROVIDER_MODULES_OUTSIDE,
 	},
 	{
 		form: "a script names a type of a provider module with import().X",
 		file: "scripts/calibrate.ts",
-		code: 'export type G3 = import("#core/scoring/makers/google.ts").Google;',
+		code: 'export type G3 = import("#core/scoring/provider-modules/google.ts").Google;',
 		category: PLUGIN,
-		message: MAKERS_OUTSIDE,
+		message: PROVIDER_MODULES_OUTSIDE,
 	},
 	{
 		form: "a script names a provider module with typeof import()",
 		file: "scripts/calibrate.ts",
-		code: 'export type T4 = typeof import("#core/scoring/makers/typesafe.ts");',
+		code: 'export type T4 = typeof import("#core/scoring/provider-modules/typesafe.ts");',
 		category: PLUGIN,
-		message: MAKERS_OUTSIDE,
+		message: PROVIDER_MODULES_OUTSIDE,
 	},
 	{
 		form: "route.ts imports transport code through an alias",
@@ -778,25 +780,25 @@ const clean: Record<string, string[]> = {
 		'import { r } from "#core/output/reasons.ts";',
 		'import { q } from "#core/parts/part.ts";',
 		'import { k } from "./ask.ts";',
-		'import { e } from "./maker-registry.ts";',
+		'import { e } from "./provider-registry.ts";',
 		"export const v = [p, r, q, k, e];",
 	],
-	"src/core/scoring/makers/openai.ts": [
-		'import { s } from "#core/scoring/maker-module.ts";',
+	"src/core/scoring/provider-modules/openai.ts": [
+		'import { s } from "#core/scoring/provider-module.ts";',
 		'import { f } from "#core/scoring/formats/system-one.ts";',
 		"export const v = [s, f];",
 	],
-	"src/core/scoring/maker-registry.ts": [
-		'import { o } from "./makers/openai.ts";',
-		'import { g } from "#core/scoring/makers/google.ts";',
+	"src/core/scoring/provider-registry.ts": [
+		'import { o } from "./provider-modules/openai.ts";',
+		'import { g } from "#core/scoring/provider-modules/google.ts";',
 		"export const v = [o, g];",
 	],
 	"src/core/scoring/ask.ts": [
-		'import { e } from "./maker-registry.ts";',
+		'import { e } from "./provider-registry.ts";',
 		"export const v = e;",
 	],
 	"scripts/calibrate.ts": [
-		'import { e } from "#core/scoring/maker-registry.ts";',
+		'import { e } from "#core/scoring/provider-registry.ts";',
 		"export const v = e;",
 	],
 	"src/core/scoring/route.ts": [

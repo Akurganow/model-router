@@ -1,13 +1,13 @@
 name: evals
 
-# Runs a real headless client against the plugin installed from this
+# Runs a real headless harness against the plugin installed from this
 # repository, once for Claude Code and once for omp, and asserts that the
 # first subagent spawn was routed. The cases are in evals/cases.json.
 #
 # It runs on manual dispatch only, because every run costs model usage. It
 # never runs on a pull request or after a release.
 #
-# Secrets are named, never inherited. A client job sees only its own model
+# Secrets are named, never inherited. A harness job sees only its own model
 # key and the TypeSafe key, and only in the step that runs the cases.
 #   ANTHROPIC_API_KEY   key for Claude Code
 #   OPENROUTER_API_KEY  key for OpenRouter, which serves the omp case's model
@@ -15,13 +15,13 @@ name: evals
 on:
   workflow_dispatch:
     inputs:
-      clients:
-        description: Clients separated by spaces, such as "claude omp", or empty for all
+      harnesses:
+        description: Harnesses separated by spaces, such as "claude omp", or empty for all
         type: string
         required: false
         default: ""
       ref:
-        description: Tag or branch to install the plugin from, or empty for the ref of this run. It must hold scripts/build.ts, .github/actions/setup-node, .github/actions/setup-claude-code and .github/actions/setup-omp with its minimum and latest pins
+        description: Tag or branch to install the plugin from, or empty for the ref of this run. It must hold scripts/build.ts, a scripts/evals.ts that takes --harness, .github/actions/setup-node, .github/actions/setup-claude-code and .github/actions/setup-omp with its minimum and latest pins
         type: string
         required: false
         default: ""
@@ -39,7 +39,7 @@ permissions:
 
 jobs:
   claude:
-    if: ${{ inputs.clients == '' || contains(format(' {0} ', inputs.clients), ' claude ') }}
+    if: ${{ inputs.harnesses == '' || contains(format(' {0} ', inputs.harnesses), ' claude ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -81,7 +81,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
-        run: node scripts/evals.ts run --client claude --out "$RUNNER_TEMP/results"
+        run: node scripts/evals.ts run --harness claude --out "$RUNNER_TEMP/results"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -94,7 +94,7 @@ jobs:
           overwrite: true
 
   omp:
-    if: ${{ inputs.clients == '' || contains(format(' {0} ', inputs.clients), ' omp ') }}
+    if: ${{ inputs.harnesses == '' || contains(format(' {0} ', inputs.harnesses), ' omp ') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -138,7 +138,7 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
-        run: node scripts/evals.ts run --client omp --out "$RUNNER_TEMP/results"
+        run: node scripts/evals.ts run --harness omp --out "$RUNNER_TEMP/results"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}

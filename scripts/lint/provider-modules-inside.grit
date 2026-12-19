@@ -2,8 +2,8 @@ language js
 
 // A plugin and not an override: a noRestrictedImports override replaces the
 // scoring/** one for the same files.
-// A file of makers/ names a sibling by a ./ specifier or by the
-// #core/scoring/makers/ alias. Every file of makers/ is a provider module, so
+// A file of provider-modules/ names a sibling by a ./ specifier or by the
+// #core/scoring/provider-modules/ alias. Every file of provider-modules/ is a provider module, so
 // the rule needs no exception.
 // JsModuleSource is the specifier of a static import, a bare import and an
 // export … from. An import() call holds its argument as an expression.
@@ -15,7 +15,7 @@ or {
 	`import($specifier)`,
 	TsImportType() as $specifier
 } where {
-	$specifier <: r"[^\"']*[\"'](?:\./|#core/scoring/makers/)[\s\S]*",
-	$filename <: r".*/src/core/scoring/makers/[^/]*\.ts",
-	register_diagnostic(span=$specifier, message="A file of makers/ imports no other file of makers/.", severity="error")
+	$specifier <: r"[^\"']*[\"'](?:\./|#core/scoring/provider-modules/)[\s\S]*",
+	$filename <: r".*/src/core/scoring/provider-modules/[^/]*\.ts",
+	register_diagnostic(span=$specifier, message="A file of provider-modules/ imports no other file of provider-modules/.", severity="error")
 }

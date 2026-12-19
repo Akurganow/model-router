@@ -2,13 +2,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Attempt } from "#core/providers/provider.ts";
-import { MAKERS } from "#core/providers/provider.ts";
-import { endpointOf, MODULES, modelOf } from "#core/scoring/maker-registry.ts";
+import { PROVIDERS } from "#core/providers/provider.ts";
+import {
+	endpointOf,
+	MODULES,
+	modelOf,
+} from "#core/scoring/provider-registry.ts";
 
-const attemptOf = (maker: string, path: string): Attempt =>
-	({ maker, path, holder: "typesafe", key: "test-key" }) as Attempt;
+const attemptOf = (provider: string, path: string): Attempt =>
+	({ provider, path, holder: "typesafe", key: "test-key" }) as Attempt;
 
-test("endpointOf gives undefined for an inherited name and for an unknown maker or path", () => {
+test("endpointOf gives undefined for an inherited name and for an unknown provider or path", () => {
 	for (const name of ["toString", "other"]) {
 		assert.equal(endpointOf(attemptOf(name, "direct")), undefined, name);
 		assert.equal(endpointOf(attemptOf("typesafe", name)), undefined, name);
@@ -94,36 +98,36 @@ test("endpointOf carries the model that the attempt's stored name translates to"
 });
 
 test("every slug that holds a slash starts with its module's vendor", () => {
-	for (const maker of MAKERS) {
-		const { vendor, openrouterNames, paths } = MODULES[maker];
+	for (const provider of PROVIDERS) {
+		const { vendor, openrouterNames, paths } = MODULES[provider];
 		for (const slug of [
 			...Object.values(openrouterNames),
 			paths.openrouter.model,
 		]) {
 			if (slug.includes("/"))
-				assert.match(slug, new RegExp(`^~?${vendor}/`), `${maker}: ${slug}`);
+				assert.match(slug, new RegExp(`^~?${vendor}/`), `${provider}: ${slug}`);
 		}
 	}
 });
 
 test("every slug on a Decisions route holds a slash", () => {
-	for (const maker of MAKERS) {
-		const { openrouterRoute, openrouterNames, paths } = MODULES[maker];
+	for (const provider of PROVIDERS) {
+		const { openrouterRoute, openrouterNames, paths } = MODULES[provider];
 		if (openrouterRoute === "decisions")
 			for (const slug of [
 				...Object.values(openrouterNames),
 				paths.openrouter.model,
 			])
-				assert.ok(slug.includes("/"), `${maker}: ${slug}`);
+				assert.ok(slug.includes("/"), `${provider}: ${slug}`);
 	}
 });
 
 test("the model a module defaults to on the direct path maps to its OpenRouter default", () => {
-	for (const maker of MAKERS)
+	for (const provider of PROVIDERS)
 		assert.equal(
-			modelOf(maker, "openrouter", MODULES[maker].paths.direct.model),
-			modelOf(maker, "openrouter", undefined),
-			maker,
+			modelOf(provider, "openrouter", MODULES[provider].paths.direct.model),
+			modelOf(provider, "openrouter", undefined),
+			provider,
 		);
 });
 
@@ -133,7 +137,7 @@ test("endpointOf gives undefined on the provider's US path for a provider with n
 });
 
 test("endpointOf gives each US endpoint its address", () => {
-	const rows: [maker: string, path: string, url: string][] = [
+	const rows: [provider: string, path: string, url: string][] = [
 		["typesafe", "direct-us", "https://api.us.typesafe.ai/v1/systemone"],
 		["openai", "direct-us", "https://us.api.openai.com/v1/decisions"],
 		["typesafe", "openrouter-us", "https://us.openrouter.ai/api/v1/systemone"],
@@ -145,13 +149,17 @@ test("endpointOf gives each US endpoint its address", () => {
 			"https://us.openrouter.ai/api/v1/decisions",
 		],
 	];
-	for (const [maker, path, url] of rows)
-		assert.equal(endpointOf(attemptOf(maker, path))?.url, url, maker + path);
+	for (const [provider, path, url] of rows)
+		assert.equal(
+			endpointOf(attemptOf(provider, path))?.url,
+			url,
+			provider + path,
+		);
 });
 
 test("a US endpoint differs from the endpoint of its path without -us in the address only", () => {
-	for (const maker of MAKERS) {
-		const { paths } = MODULES[maker];
+	for (const provider of PROVIDERS) {
+		const { paths } = MODULES[provider];
 		for (const [us, plain] of [
 			["direct-us", "direct"],
 			["openrouter-us", "openrouter"],
@@ -161,15 +169,15 @@ test("a US endpoint differs from the endpoint of its path without -us in the add
 			assert.deepEqual(
 				{ ...endpoint, url: "" },
 				{ ...paths[plain], url: "" },
-				`${maker} ${us}`,
+				`${provider} ${us}`,
 			);
 		}
 	}
 });
 
 test("modelOf gives a stored name as written on the provider's US path and translated on OpenRouter's", () => {
-	const named = (maker: string, path: string, storedModel: string) =>
-		endpointOf({ ...attemptOf(maker, path), storedModel } as Attempt)?.model;
+	const named = (provider: string, path: string, storedModel: string) =>
+		endpointOf({ ...attemptOf(provider, path), storedModel } as Attempt)?.model;
 	assert.equal(named("typesafe", "direct-us", "jev-1.14.0"), "jev-1.14.0");
 	assert.equal(named("openai", "direct-us", "gpt-7-sol"), "gpt-7-sol");
 	assert.equal(

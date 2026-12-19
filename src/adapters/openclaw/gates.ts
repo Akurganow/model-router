@@ -1,4 +1,4 @@
-import { DEFAULT_ROLE, NO_DESCRIPTION, roleText } from "#core/brief/brief.ts";
+import { FIXED_ROLE, NO_DESCRIPTION, roleText } from "#core/brief/brief.ts";
 import type { Settings } from "#core/options/settings.ts";
 import {
 	agentDiscoveryFailed,
@@ -192,11 +192,7 @@ export function gateSpawn(input: GateInput): Gate {
 	return {
 		outcome: "route",
 		target,
-		role: roleOf(
-			input,
-			target,
-			isRequesterSpawn ? DEFAULT_ROLE : NO_DESCRIPTION,
-		),
+		role: roleOf(input, target, isRequesterSpawn ? FIXED_ROLE : NO_DESCRIPTION),
 		effort: effortRule(input, chosen),
 		chosen,
 		task,

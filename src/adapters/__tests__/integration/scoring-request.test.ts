@@ -19,7 +19,7 @@ import {
 	scoringReply,
 	systemOneAnswer,
 } from "#core/__tests__/support/replies.ts";
-import { DEFAULT_ROLE } from "#core/brief/brief.ts";
+import { FIXED_ROLE } from "#core/brief/brief.ts";
 import { createFakeClock } from "#utils/__tests__/support/fake-clock.ts";
 
 const TASK = "Rename the helper in util.ts and run the tests.";
@@ -37,7 +37,7 @@ test("Claude Code sends one request with the role, the description, the task and
 	assert.deepEqual(bodies, [
 		{
 			model: "jev-1.16.0",
-			state: { role: DEFAULT_ROLE, description: DESCRIPTION, task: TASK },
+			state: { role: FIXED_ROLE, description: DESCRIPTION, task: TASK },
 			questions: QUESTIONS,
 		},
 	]);

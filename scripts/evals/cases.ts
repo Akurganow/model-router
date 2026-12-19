@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
-import { ADAPTERS } from "./adapters.ts";
+import { DRIVERS } from "./drivers.ts";
 import { get, isRecord } from "./stream.ts";
-import type { Evidence } from "./types.ts";
+import type { Observed } from "./types.ts";
 
 const ASSERTIONS = ["spawned", "routed", "line", "answered"] as const;
 type Assertion = (typeof ASSERTIONS)[number];
 
 export type Case = {
 	id: string;
-	client: string;
+	harness: string;
 	model: string;
 	keyEnv: string;
 	prompt: string;
@@ -18,7 +18,7 @@ export type Case = {
 	assert: Assertion[];
 };
 
-const FAILURES: Record<Assertion, (e: Evidence, c: Case) => string | null> = {
+const FAILURES: Record<Assertion, (e: Observed, c: Case) => string | null> = {
 	spawned: (e) => (e.spawns >= 1 ? null : "no subagent was spawned"),
 	routed: (e) => (e.routed ? null : "the first spawn was not routed"),
 	line: (e) => (e.line !== null ? null : "no decision line"),
@@ -28,8 +28,8 @@ const FAILURES: Record<Assertion, (e: Evidence, c: Case) => string | null> = {
 			: "the reply lacks the subagent's answer",
 };
 
-export function check(c: Case, evidence: Evidence): string[] {
-	return c.assert.flatMap((name) => FAILURES[name](evidence, c) ?? []);
+export function check(c: Case, observed: Observed): string[] {
+	return c.assert.flatMap((name) => FAILURES[name](observed, c) ?? []);
 }
 
 const isText = (v: unknown): v is string => typeof v === "string" && v !== "";
@@ -38,13 +38,13 @@ const isNames = (v: unknown): v is string[] =>
 
 function caseProblems(c: unknown, at: string): string[] {
 	if (!isRecord(c)) return [`${at}: expected an object`];
-	const { client, files, assert: asserts, answer } = c;
+	const { harness, files, assert: asserts, answer } = c;
 	const problems: string[] = [];
-	for (const field of ["id", "client", "model", "keyEnv", "prompt"])
+	for (const field of ["id", "harness", "model", "keyEnv", "prompt"])
 		if (!isText(c[field]))
 			problems.push(`${at}: ${field} must be a non-empty string`);
-	if (isText(client) && !(client in ADAPTERS))
-		problems.push(`${at}: unknown client ${client}`);
+	if (isText(harness) && !(harness in DRIVERS))
+		problems.push(`${at}: unknown harness ${harness}`);
 	if (!isRecord(files)) problems.push(`${at}: files must be an object`);
 	if (!isNames(asserts) || asserts.length === 0) {
 		problems.push(`${at}: assert must be a non-empty list`);

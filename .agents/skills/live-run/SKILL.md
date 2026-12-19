@@ -28,7 +28,7 @@ The bans of [Live runs](../../../AGENTS.md#live-runs) in `AGENTS.md` hold at eve
 12. Run a harness that has no turn cap under a time limit.
 13. For Hermes under a fresh home, plan 20 minutes for the first command, because it builds the home's dependency environment, as [Hermes project skills and home](../../../docs/clients.md#hermes-project-skills-and-home) says.
 14. For Claude Code and omp, when the question is whether the first spawn routes after a change to `src/`, a plugin folder or a pinned client version, plan the evals workflow instead of a local run.
-15. Plan it for the clients the change touches: `gh workflow run evals.yml --ref <branch> -f clients=omp`.
+15. Plan it for the clients the change touches: `gh workflow run evals.yml --ref <branch> -f harnesses=omp`.
 16. Add `-f omp=minimum` to test the minimum omp pin.
 17. For any other question, plan a local run.
 
