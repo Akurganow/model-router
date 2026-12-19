@@ -306,7 +306,7 @@ model-router L1 middle model unset · caller effort · p=0.62/0.70 · typesafe j
 model-router skipped, key unset
 ```
 
-A routed line reads `L<level> <model or slot state> · <effort or kept label> · p=<tier>/<work>`. The model is the slot string as you wrote it. The slot state is `<slot> model unset`, as [the rule of an unset slot](#models) says. [The routing line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line) says what else it holds.
+A routed line reads `L<level> <model or slot state> · <effort or kept label> · p=<tier>/<work>`. The model is the slot string as you wrote it. The slot state is `<slot> model unset`, as [the rule of an unset slot](#models) says. [The shared routing line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line) says what else it holds.
 
 A skipped line reads `skipped, <reason>`. [The gates and what follows them](#which-spawns-are-routed) list the reasons. The plugin logs one warning when a hook timeout makes it inert, as [the floor of the hook timeout](#hook-timeout) says.
 

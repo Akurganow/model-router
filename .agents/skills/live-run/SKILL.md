@@ -93,7 +93,7 @@ Run the harness yourself: in print mode where that shows the fact, and in an int
 - Isolate: `PI_CONFIG_DIR=<folder relative to home>` and `PI_CODING_AGENT_DIR=<copy>/agent`, as [omp project skills and folders](../../../docs/harnesses.md#omp-project-skills-and-folders) says.
   Add `PI_NATIVES_DIR=<absolute path in scratch>` when the real configuration folder must stay untouched, because a start can touch its `natives/<version>` entry, as the same section says.
 - Run: `omp -p --model <provider/model-id> "<prompt>"`, as the [omp tool_call cost and timeout](https://github.com/Akurganow/model-router/wiki/Evidence-omp#omp-tool_call-cost-and-timeout) run ran it, with the planned model, because [omp project skills and folders](../../../docs/harnesses.md#omp-project-skills-and-folders) puts an explicit model before the saved default.
-- Read the line: with no UI, omp prints it to standard error, as [The routing line](../../../plugins/model-router-omp/README.md#the-routing-line) says.
+- Read the line: with no UI, omp prints it to standard error, as [The routing line of omp](../../../plugins/model-router-omp/README.md#the-routing-line) says.
 
 ### OpenClaw
 
@@ -103,7 +103,7 @@ Run the harness yourself: in print mode where that shows the fact, and in an int
   For a run with no channel and no model, set `OPENCLAW_DISABLE_BONJOUR=1`, `OPENCLAW_NO_RESPAWN=1`, `OPENCLAW_SKIP_CHANNELS=1`, `OPENCLAW_SKIP_CRON=1` and `OPENCLAW_NO_AUTO_UPDATE=1`; [OpenClaw runtime, logs and environment](../../../docs/harnesses.md#openclaw-runtime-logs-and-environment) says what each switches off.
   Start that run's Gateway with `--bind loopback --auth token` and the token in `OPENCLAW_GATEWAY_TOKEN`, as [OpenClaw project skills and the Gateway](../../../docs/harnesses.md#openclaw-project-skills-and-the-gateway) says.
 - Run: start the Gateway with `openclaw gateway run`, with `gateway.tools.allow` naming `sessions_spawn`, then send `POST /tools/invoke` with `tool` `sessions_spawn` and its `args`, as [OpenClaw project skills and the Gateway](../../../docs/harnesses.md#openclaw-project-skills-and-the-gateway) says and the [OpenClaw hook and spawn](https://github.com/Akurganow/model-router/wiki/Evidence-OpenClaw#openclaw-hook-and-spawn) runs ran it.
-- Read the line: `openclaw logs --follow --plain`, as [The routing line](../../../plugins/model-router-openclaw/README.md#the-routing-line) says.
+- Read the line: `openclaw logs --follow --plain`, as [The routing line of OpenClaw](../../../plugins/model-router-openclaw/README.md#the-routing-line) says.
 - After the run: send `SIGINT` or `SIGTERM` to the Gateway process this run started, and wait for it to exit before you delete the copy, as [OpenClaw project skills and the Gateway](../../../docs/harnesses.md#openclaw-project-skills-and-the-gateway) says.
   Stop no Gateway the run did not start.
 
