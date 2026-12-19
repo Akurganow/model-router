@@ -475,7 +475,8 @@ tool. Three dispatches and what the plugin does with them:
 The scoring model answers another question: how much work the task takes once the
 judgment is settled, as a work level from 0 to 2. The level rests on the middle
 and moves to an end only when the model gives that end more than a fitted factor
-times the middle's probability: 1.41 for either end. The
+times the middle's probability, as
+[the table of the pick rule](docs/model-choice.md#the-pick-rule) gives it. The
 factors are fitted to Jev, and the other providers use them unfitted. The effort ladder then gives
 the effort for the model and the work level:
 

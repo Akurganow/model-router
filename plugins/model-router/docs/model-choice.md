@@ -113,7 +113,7 @@ fitting set below. It held 172 cases, with other labels for 18 of them and other
 levels 1 and 2. Two annotators had labelled its added cases blind, and a third
 had settled their disagreements.
 
-Since the fit, three annotators who saw no tier text labelled every case
+Since the first fit, three annotators who saw no tier text labelled every case
 blind. 18 labels were decided anew, and 26 cases were added for kinds of brief
 the set lacked, each with the label that most of the three gave it. The tier texts
 of levels 1 and 2 were reworded, and the factors were kept. With the present
@@ -126,21 +126,14 @@ On 2026-12-17, 23 tier labels were raised, 7 from 0 to 1 and 16 from 1 to 2.
 Each was a case that Jev put above its label, and a reading of the brief
 found the label too low or in doubt. A label in doubt took the higher tier.
 Every other number in this document was measured against the labels as they
-stood before that date. One `scripts/calibrate.ts` run on `jev-1.16.0` on
-2026-12-18, with the factors unchanged, gave 94% tier agreement, 187 of the
-198 cases, and 89% work agreement, 176 cases, with 0 tier picks below the
-label and 11 above. On 2026-12-19, one `scripts/calibrate.ts --record` run
-on `jev-1.16.0` with the same factors gave 188 tier agreements, 0 below and 10 above, and 176 work
-agreements, 3 below and 19 above. A grid fit on its probabilities counted a
-pick below the label two or three times as costly as one above. It kept both
-tier factors and the upward work factor, and lowered the downward work factor
-from 2.38 to 1.41. On the same answers that moved 4 work picks from level 1 to
-level 0, each to its label, for 180 agreements, 3 below and 15 above. A 5-fold
-cross-validation of that factor alone gave 179 or 180 held-out agreements. A
-run with the new factor gave 188 tier and 178 work agreements.
+stood before that date. The refit below was measured against the present
+labels. One `scripts/calibrate.ts --record` run on `jev-1.16.0` on 2026-12-19,
+with the factors of the first fit, gave 95% tier agreement, 188 of the 198
+cases, with 0 picks below the label and 10 above, and 89% work agreement, 176
+cases, with 3 below and 19 above.
 
-One `scripts/calibrate.ts --record` run on `jev-1.14.0` wrote the probabilities
-for the fitting set. `scripts/compare-rules.ts` then scored
+For the first fit, a `--record` run of `scripts/calibrate.ts` on `jev-1.14.0`
+wrote the probabilities for the fitting set. `scripts/compare-rules.ts` then scored
 each rule module in `scripts/rules/` offline, with 5-fold cross-validation.
 Each rule fitted its parameters on the training folds only. The
 [rule measurements](https://github.com/Akurganow/model-router/issues/57#issuecomment-6627372979)
@@ -152,14 +145,26 @@ and commit `f089899` record the run. "Under" means a pick below the label.
 | old: near ties up, work prior `[0.5, 1, 0.5]` | 84% | 6% / 10% | 90% | 6% / 4% |
 | new: stay at the middle | 88% | 6% / 5% | 90% | 4% / 6% |
 
-On the fitting set, the fitted factors give 89% tier agreement and 91% work
-agreement on the same run. The factors fit for
-agreement with the labels.
+On the fitting set, the factors of the first fit gave 89% tier agreement and
+91% work agreement on the same run. That fit counted every miss alike.
 Other rule families scored within one or two cases of the ratio rule on tier.
 Absolute thresholds per end matched its accuracy with about three times the
 doubt. Fitting to a quality-loss cap overfit, and held-out under-routing rose
 to 7-8%. A cost matrix built on token prices alone under-routed 24% of tier
 cases.
+
+The refit of 2026-12-19 checked every factor on `jev-1.16.0`, on the
+probabilities of the run above. An ad hoc grid search over 2^(k/4), with no
+script in this repository, counted a pick below the label two and then three
+times as costly as one above, so that border cases lean upward. Both weights
+kept both tier factors and the upward work factor, and lowered the downward
+work factor from 2.38 to 1.41. On the same answers, the new factor moved 4 work
+picks from level 1 to level 0, each to its label: work agreement rose to 91%,
+180 cases, with 3 below and 15 above. A 5-fold cross-validation of that factor
+alone gave 179 or 180 held-out agreements. A fresh run with the new factor
+gave 95% tier agreement, 188 cases, with 0 below and 10 above, and 90% work
+agreement, 178 cases, with 3 below and 17 above. The two work counts differ by
+Jev's own variance between runs.
 
 ### The trade-off
 
@@ -171,15 +176,17 @@ grow.
 
 For work, the old prior was the same rule with a factor of 2 on both ends.
 The first fit moved the downward factor to 2.38 and the upward factor to 1.41.
-Under-routing falls from 6% to 4%. Over-routing rises from 4% to 6%.
-Agreement stays at 90%.
+Under-routing fell from 6% to 4%, over-routing rose from 4% to 6%, and
+agreement stayed at 90%. The refit lowered the downward factor to 1.41. On the
+present labels, work over-routing falls from 10% to 8%, and under-routing stays
+at 2%.
 
 The factors depend on the model that scored the run. Measure again before the
 pinned model changes.
 
 ### The upward factor of the tier question
 
-The fit above set this factor to 1.41. The calibration set labels
+The first fit set this factor to 1.41. The calibration set labels
 cases, not the briefs that agents write, so a second measurement on
 `jev-1.14.0` in December 2026 checked the factor on real subagent briefs from
 Claude Code sessions. Two annotators who saw no tier text sorted each brief
@@ -199,9 +206,9 @@ Briefs that the tier question sends to the large model, by factor:
 | other, third set (212 briefs) | 10 | 20 |
 
 Below 0.59, lookup briefs start to move up: 3 of 57 at 0.55 and 5 at 0.50.
-On the 198 calibration cases, 0.71 gives 176 tier agreements, 1 pick too low
+On the 198 calibration cases, 0.71 gave 176 tier agreements, 1 pick too low
 and 21 too high, where 1.41 gave 171, 9 and 18. The share of all measured
-briefs sent to the large model goes from 19% to 32%.
+briefs sent to the large model went from 19% to 32%.
 
 The same measurement tried new tier texts and a new brief text. A gain that one set of briefs showed was not repeated on another, and
 neither change shipped.
@@ -348,7 +355,8 @@ in `src/core/parts/work.ts`:
   wrong result that would look right.
 
 The work level follows [the pick rule](#the-pick-rule). An end wins
-only when Jev gives it more than 1.41 times the middle's probability.
+only when Jev gives it more than the factor in
+[the table of factors](#the-pick-rule) times the middle's probability.
 
 Staying at level 1 suits the work question, because level 1 maps to `medium` on Sonnet and
 Opus. *Model configuration* gives `medium` as Claude Code's default effort for
