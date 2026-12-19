@@ -124,7 +124,7 @@ The plugin skips an item, with the reason in [the routing line](#the-routing-lin
 
 Every routed agent gets the roles that [the role table](#models) lists, each while omp has a model for it: `@smol` at level 0, `@midl` at level 1 and `@slow` at level 2. A set role replaces a bundled agent's own role at every level. Each level also sets the effort, as [the effort ladder](#effort) says.
 
-A project's plugin settings may set `scope` to either value. A project value overrides your global one in both directions. `gateway` differs: a project may only narrow it. [The extended scope](PRIVACY.md#the-extended-scope) says what a project that sets `extended` changes.
+A project's plugin settings may set `scope` to either value. A project value overrides your global one in both directions. `gateway` differs: a project may only narrow it. [The `extended` scope](PRIVACY.md#the-extended-scope) says what a project that sets `extended` changes.
 
 ## Change the settings
 

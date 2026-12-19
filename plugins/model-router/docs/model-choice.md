@@ -155,7 +155,7 @@ cases.
 
 ### The trade-off
 
-The old tier rule moved a near tie up, to the larger model. That sent 17 of
+The old rule for the tier question moved a near tie up, to the larger model. That sent 17 of
 the 172 cases of the fitting set to a larger model than their label. The new
 rule halves over-routing from 10% to 5% and leaves under-routing at 6%. A pick
 too low can fail and pay for a second attempt, so the 6% matters. It did not
