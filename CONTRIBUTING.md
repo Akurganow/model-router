@@ -79,7 +79,7 @@ every commit as a [conventional commit](#commits).
   ban, Biome holds it.
   - `brief/`: the task text that leaves the machine, condensed and masked.
   - `parts/`: the questions `tier` and `work`, the yes/no questions that the
-    tier rule reads, their shared types and the pick rule. It imports only
+    tier question's pick reads, their shared types and the pick rule. It imports only
     `parts/part.ts` and `utils/`.
   - `providers/`: the providers, the key holders, the paths, the values of the
     `gateway` setting with the paths each allows, the key names, `PATH_RULES`
@@ -129,7 +129,7 @@ every commit as a [conventional commit](#commits).
     its reason stays in `scoring/`.
 
   [The add-provider skill](.agents/skills/add-provider/SKILL.md) holds the
-  steps of adding a scoring provider. No check reads the skill, so a pull
+  steps of adding a provider. No check reads the skill, so a pull
   request that renames or moves a place it names changes the skill too.
 - `plugins/model-router` is the Claude Code plugin.
 - `plugins/model-router-omp` is the omp plugin.
