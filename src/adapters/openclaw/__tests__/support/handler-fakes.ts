@@ -1,4 +1,4 @@
-// The api, scoring fetch and clock that stand in for OpenClaw and the scoring provider.
+// The api, scoring fetch and clock that stand in for OpenClaw and the provider.
 
 import { createBeforeToolCall, SPAWN_TOOL } from "#adapters/openclaw/router.ts";
 import type { OpenClawConfig, ToolContext } from "#adapters/openclaw/types.ts";

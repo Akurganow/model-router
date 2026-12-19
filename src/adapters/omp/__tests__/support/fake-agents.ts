@@ -1,7 +1,7 @@
 import type { DiscoveredAgent } from "#adapters/omp/types.ts";
 import { TASK_DESCRIPTION } from "./fakes.ts";
 
-// The agents omp discovers for the extended scope. A bundled model is not a user choice, a user agent's is.
+// The agents omp discovers for the `extended` scope. A bundled model is not a user choice, a user agent's is.
 export const AGENTS: readonly DiscoveredAgent[] = [
 	{ name: "task", source: "bundled", description: TASK_DESCRIPTION },
 	{
@@ -43,7 +43,7 @@ export const AGENTS: readonly DiscoveredAgent[] = [
 	},
 ];
 
-// Puts the world under the extended scope, with a user agent that sets no model.
+// Puts the world under the `extended` scope, with a user agent that sets no model.
 export const extend = (world: {
 	project: Record<string, unknown>;
 	agents: DiscoveredAgent[];

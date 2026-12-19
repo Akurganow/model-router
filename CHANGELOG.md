@@ -3,6 +3,35 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.2 - 2026-12-19
+#### Bug Fixes
+- (**docs**) use the glossary words in the plugin documents (bab243b)
+- (**skills**) name both gates a Hermes task with a level meets first (008177e)
+- (**skills**) hold the facts in the setup skills, not a link to a README (6c93344)
+- name the missing-Node case in the Hermes setup skill and give a link its own text (42c879a)
+#### Documentation
+- (**harnesses**) record how Hermes routes a continued task (b56459e)
+- state the continued task and the CI jobs more exactly (e7dfc61)
+- use the glossary words in the contributor documents (ab02a76)
+- name the place of the Node version, not the number (2514930)
+#### Tests
+- (**hermes**) import the delegation modules from their Hermes v1 paths (aabaf55)
+- use the glossary words in test comments (ecc2560)
+#### Continuous Integration
+- (**deps**) update dependency nousresearch/hermes-agent to v1 (86e5851)
+- (**deps**) update dependency node to v26 (bbea1a8)
+- (**deps**) update dependency openclaw to v2026.12.15 (0403cd2)
+- (**deps**) update dependency @oh-my-pi/pi-coding-agent to v19.8.2 (e1d696c)
+- (**deps**) update npm tools (6da265b)
+- (**deps**) update actions (e380915)
+#### Miscellaneous Chores
+- (**deps**) configure Biome 2.6 to leave Markdown and YAML alone (1f4f69d)
+- (**deps**) replace dependency @tsconfig/node24 with @tsconfig/node26 (ddfc0fe)
+- name the node types in both tsconfig files (53d2ebd)
+
+- - -
+
+
 ## v0.32.1 - 2026-12-19
 #### Bug Fixes
 - fix what the reviews of the new wording found (dd8d7f5)

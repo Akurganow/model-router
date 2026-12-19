@@ -123,7 +123,7 @@ The OpenClaw facts behind these steps are in [OpenClaw install and update](harne
 **Deviation: no Gateway in the package job.**
 The job calls the installed bundle's `register()` on a recording API in each of OpenClaw's six registration modes.
 It does not start a Gateway.
-No Gateway or model provider runs in CI.
+No workflow starts a Gateway, and this job calls no model.
 `openclaw plugins inspect --runtime` loads the plugin in `tool-discovery` mode, where it registers only its config tool ([OpenClaw install and update](harnesses.md#openclaw-install-and-update)).
 So the job shows that the bundle registers its hook, tool and commands in the modes that hold them, and nothing in the others.
 It does not show that a running Gateway accepts them.
@@ -135,7 +135,7 @@ It runs the plugin's Python tests on Python 3.11 and 3.14, validates the plugin,
 It then runs the tests again under Hermes's own interpreter, where one test compares the plugin's default route with Hermes's bundled default backend.
 The plugin uses Hermes modules that Hermes does not publish for plugins, and the validate step warns about them ([Hermes install scan and validate](harnesses.md#hermes-install-scan-and-validate)).
 So the job runs against the latest release, to catch a release that moves one.
-No Hermes session or model provider runs in CI, and no key is set.
+No workflow starts a Hermes session, and this job calls no model and sets no key.
 
 **Publication.**
 The release workflow's `publish` job runs after a release, with npm trusted publishing and no stored token.

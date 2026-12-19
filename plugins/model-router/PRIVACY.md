@@ -7,7 +7,7 @@ what the plugin sends, where it goes, and what the plugin keeps. Effective
 ## Where requests go
 
 The plugin asks a scoring model to score each Agent tool call it routes. Under
-the default `core` scope, only the four built-in agents route. [The extended
+the default `core` scope, only the four built-in agents route. [The `extended`
 scope](#the-extended-scope) adds the others. The model answers on one or two
 paths:
 
@@ -114,7 +114,7 @@ picks applies after the request left. That list is the whole request, and
 With Claude Code's `--debug` flag, the plugin writes each request body to your
 debug log, in numbered pieces when it is long. No key is ever written.
 
-## The extended scope
+## The `extended` scope
 
 Under `extended`, the plugin routes every Agent call that passes no model and
 no name, except a fork. That includes your user, project and plugin agents.

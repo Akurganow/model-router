@@ -116,7 +116,7 @@ a later hook or a policy blocks was already sent. That list is the whole
 request, and
 [the plugin sends no telemetry](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#no-telemetry).
 
-## The extended scope
+## The `extended` scope
 
 Under `extended`, the plugin routes the spawn of every other configured agent
 that does not set its own model, as well as
