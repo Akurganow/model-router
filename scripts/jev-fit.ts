@@ -1,6 +1,6 @@
 // The default model of the plugins and the model the factors were fitted on can differ.
 // plugins/model-router/docs/model-choice.md#how-the-factors-were-measured records the fit; jev-fit.test.ts keeps the two equal.
-export const FITTED_ON = "jev-1.14.0";
+export const FITTED_ON = "jev-1.16.0";
 
 /** Returns the warning for a run that Jev answered as `model`. Never throws. */
 export const fitWarning = (model: string): string =>

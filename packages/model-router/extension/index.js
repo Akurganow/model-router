@@ -1549,7 +1549,7 @@ var tier = {
 };
 
 // src/core/parts/work.ts
-var WORK_DOWN = 2 ** 1.25;
+var WORK_DOWN = 2 ** 0.5;
 var WORK_UP = 2 ** 0.5;
 var WORK_INSTRUCTIONS = "How much work does completing `task` take for an agent whose role is `role`, once the judgment is settled? Count the steps, the files and the edge cases to verify.";
 var WORK_TEXTS = [

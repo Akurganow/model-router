@@ -97,7 +97,7 @@ and picks the ends on demand, so the factors rest on measurement.
 | question | down, to level 0 | up, to level 2 |
 | --- | --- | --- |
 | tier | 2^0.25 = 1.19 | 2^-0.5 = 0.71 |
-| work | 2^1.25 = 2.38 | 2^0.5 = 1.41 |
+| work | 2^0.5 = 1.41 | 2^0.5 = 1.41 |
 
 `TIER_DOWN` and `TIER_UP` sit in `src/core/parts/tier.ts`. `WORK_DOWN` and
 `WORK_UP` sit in `src/core/parts/work.ts`.
@@ -108,8 +108,8 @@ and picks the ends on demand, so the factors rest on measurement.
 added later names its source, its license and the basis of its label. Labels
 that the brief supports both ways carry `contested`.
 
-The factors were fitted on an earlier state of the set, called the fitting set
-below. It held 172 cases, with other labels for 18 of them and other tier texts for
+The factors were first fitted on an earlier state of the set, called the
+fitting set below. It held 172 cases, with other labels for 18 of them and other tier texts for
 levels 1 and 2. Two annotators had labelled its added cases blind, and a third
 had settled their disagreements.
 
@@ -129,7 +129,15 @@ Every other number in this document was measured against the labels as they
 stood before that date. One `scripts/calibrate.ts` run on `jev-1.16.0` on
 2026-12-18, with the factors unchanged, gave 94% tier agreement, 187 of the
 198 cases, and 89% work agreement, 176 cases, with 0 tier picks below the
-label and 11 above.
+label and 11 above. On 2026-12-19, one `scripts/calibrate.ts --record` run
+on `jev-1.16.0` with the same factors gave 188 tier agreements, 0 below and 10 above, and 176 work
+agreements, 3 below and 19 above. A grid fit on its probabilities counted a
+pick below the label two or three times as costly as one above. It kept both
+tier factors and the upward work factor, and lowered the downward work factor
+from 2.38 to 1.41. On the same answers that moved 4 work picks from level 1 to
+level 0, each to its label, for 180 agreements, 3 below and 15 above. A 5-fold
+cross-validation of that factor alone gave 179 or 180 held-out agreements. A
+run with the new factor gave 188 tier and 178 work agreements.
 
 One `scripts/calibrate.ts --record` run on `jev-1.14.0` wrote the probabilities
 for the fitting set. `scripts/compare-rules.ts` then scored
@@ -162,7 +170,7 @@ too low can fail and pay for a second attempt, so the 6% matters. It did not
 grow.
 
 For work, the old prior was the same rule with a factor of 2 on both ends.
-The fit moves the downward factor to 2.38 and the upward factor to 1.41.
+The first fit moved the downward factor to 2.38 and the upward factor to 1.41.
 Under-routing falls from 6% to 4%. Over-routing rises from 4% to 6%.
 Agreement stays at 90%.
 
@@ -340,8 +348,7 @@ in `src/core/parts/work.ts`:
   wrong result that would look right.
 
 The work level follows [the pick rule](#the-pick-rule). An end wins
-only when Jev gives it more than 2.38 times the middle's probability for
-level 0, or more than 1.41 times for level 2.
+only when Jev gives it more than 1.41 times the middle's probability.
 
 Staying at level 1 suits the work question, because level 1 maps to `medium` on Sonnet and
 Opus. *Model configuration* gives `medium` as Claude Code's default effort for
