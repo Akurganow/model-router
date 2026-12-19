@@ -224,7 +224,7 @@ Every plugin offers the choices in
 [Your choices](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#your-choices).
 Here, set `provider`, `gateway` or `scope` in `/settings`, under Plugins. To route the `task` agent
 only, the effective `scope` must stay `core`. A project's `scope` overrides
-yours, as [The `extended` scope](#the-extended-scope) says. Remove the keys from
+yours, as [the section on `extended`](#the-extended-scope) says. Remove the keys from
 omp's credential store and from these variables. Disable the plugin and nothing
 is sent.
 
