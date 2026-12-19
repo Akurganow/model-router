@@ -145,8 +145,8 @@ It publishes only while the `NPM_PUBLISH` variable is `true` and the registry la
 **Download cache.**
 Each job restores the downloads of npm, Bun and uv from a GitHub Actions cache, so with unchanged lockfiles those installs fetch no package from a registry.
 A registry download can fail, and npm treats a failed download of an optional dependency as success.
-Biome, esbuild and TypeScript ship their binaries as optional platform packages, so such a failure shows only when a later step runs them.
-So after the root `npm ci`, the `check` job, the release job and the evals run each of the three once, and a missing binary sends `npm ci` once more.
+Biome, esbuild, jscpd and TypeScript ship their binaries as optional platform packages, so such a failure shows only when a later step runs them.
+So after the root `npm ci`, the `check` job, the release job and the evals run each of these binaries that the job uses once, and a missing binary sends `npm ci` once more.
 npm keys its cache on the lockfiles the job installs, and checks every cached tarball against the lockfile's digest when it reads it.
 Bun and uv check a digest only when they download, so a cache must hold only what an installer wrote.
 `setup-omp` saves Bun's cache right after the install, because the evals job that uses it later runs a model session.

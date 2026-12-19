@@ -1,8 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { errorText } from "#utils/error.ts";
 import { README_OUTPUT } from "./build/outputs.ts";
 import {
@@ -13,8 +10,8 @@ import {
 } from "./build/readme.ts";
 import { loadSource, type Source } from "./build/source.ts";
 import { anchorsOf } from "./markdown-anchors.ts";
+import { jobBlock, ROOT, read } from "./repo-files.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const source = loadSource(ROOT);
 const START = "<!-- install:start -->";
 const END = "<!-- install:end -->";
@@ -62,7 +59,7 @@ test("a heading sign inside a fenced code block makes no anchor", () => {
 });
 
 test("every in-page link of the README lands on a heading", () => {
-	const text = readFileSync(join(ROOT, README_OUTPUT), "utf8");
+	const text = read(README_OUTPUT);
 	const anchors = anchorsOf(text);
 	for (const [, target] of text.matchAll(/\]\(#([^)]+)\)/g))
 		assert.ok(anchors.has(target ?? ""), `README.md links to #${target}`);
@@ -226,28 +223,12 @@ const CI_PATH = ".github/workflows/ci.yml";
 const SYSTEM_RUNNERS: Readonly<Record<string, string>> = {
 	Ubuntu: "ubuntu-latest",
 };
-/**
- * Returns the lines of one job in ci.yml. The workflow indents each job two
- * spaces under jobs: and its keys four, so a job ends at the next line indented
- * two spaces.
- */
-const jobBlock = (workflow: string, job: string): string => {
-	const lines = workflow.split("\n");
-	const first = lines.indexOf(`  ${job}:`);
-	assert.notEqual(first, -1, `${CI_PATH} has no ${job} job`);
-	const length = lines
-		.slice(first + 1)
-		.findIndex((line) => /^ {2}\S/.test(line));
-	return lines
-		.slice(first, length === -1 ? undefined : first + 1 + length)
-		.join("\n");
-};
 
 const runnerLine = (system: string) =>
 	new RegExp(`^ {4}runs-on: ${SYSTEM_RUNNERS[system]}$`, "m");
 
 test("each CI claim matches the install job of the workflow", () => {
-	const workflow = readFileSync(join(ROOT, CI_PATH), "utf8");
+	const workflow = read(CI_PATH);
 	const block = jobBlock(workflow, "install");
 	const runLines = block.split("\n").map((line) => line.trim());
 	for (const harness of [source.claude, source.omp]) {
@@ -270,7 +251,7 @@ test("the OpenClaw CI claim matches the package job of the workflow", () => {
 	const { ciSystems, ciLine = "" } = source.openclaw.install;
 	assert.deepEqual(ciSystems, ["Ubuntu"]);
 	for (const system of ciSystems) assert.ok(ciLine.includes(system), ciLine);
-	const block = jobBlock(readFileSync(join(ROOT, CI_PATH), "utf8"), "package");
+	const block = jobBlock(read(CI_PATH), "package");
 	for (const system of ciSystems) assert.match(block, runnerLine(system));
 	const runLines = block.split("\n").map((line) => line.trim());
 	const [install = "", , inspect = ""] = installCommands(
@@ -303,7 +284,7 @@ test("the OpenClaw install commands name the npm package and the plugin id", () 
 test("the Hermes CI claim matches the hermes job of the workflow", () => {
 	const { ciSystems } = source.hermes.install;
 	assert.deepEqual(ciSystems, ["Ubuntu"]);
-	const block = jobBlock(readFileSync(join(ROOT, CI_PATH), "utf8"), "hermes");
+	const block = jobBlock(read(CI_PATH), "hermes");
 	for (const system of ciSystems) assert.match(block, runnerLine(system));
 	const runLines = block.split("\n").map((line) => line.trim());
 	const [install = "", backend = ""] = installCommands(

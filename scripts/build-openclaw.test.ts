@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import {
 	PLUGIN_ID,
 	readKeys,
@@ -16,10 +15,9 @@ import { OPENCLAW_OUTPUTS } from "./build/outputs.ts";
 import { type Schema, validate } from "./build/schema.ts";
 import { loadSource } from "./build/source.ts";
 import { buildBundle, MAX_BUNDLE_BYTES } from "./build.ts";
+import { ROOT, read } from "./repo-files.ts";
 import { useTempRoot } from "./temp-root.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const source = loadSource(ROOT);
 const [rendered] = renderOpenclaw(source);
 const manifest = JSON.parse(rendered?.text ?? "{}");

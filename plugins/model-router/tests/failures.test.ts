@@ -1,8 +1,9 @@
 import type { On } from "claude-code";
-import { expect, test } from "claude-code/testing";
+import { type Engine, expect, test } from "claude-code/testing";
 import {
 	ANSWER,
 	callOnce,
+	type Harness,
 	harness,
 	KEYED,
 	offerAll,
@@ -38,14 +39,19 @@ test("a malformed answer passes through", KEYED, async ($, on) => {
 	expect(h.logs).toEqual(["skipped, bad reply"]);
 });
 
-test("a slow Jev passes through after the timeout", KEYED, async ($, on) => {
-	const h = harness(on, { text: ANSWER([1, 0, 0]), delayMs: 60000 });
+// The routing limit is 10 s: the log is still empty 1 ms before it.
+const runPastLimit = async ($: Engine, h: Harness) => {
 	await offerAll($);
 	const pending = runAgent($, h);
 	await h.clock.advance(9999);
 	expect(h.logs).toEqual([]);
 	await h.clock.advance(1);
 	await pending;
+};
+
+test("a slow Jev passes through after the timeout", KEYED, async ($, on) => {
+	const h = harness(on, { text: ANSWER([1, 0, 0]), delayMs: 60000 });
+	await runPastLimit($, h);
 	expect(h.received.model).toBeUndefined();
 	expect(h.logs).toEqual(["skipped, timeout"]);
 	await h.clock.advance(60000);
@@ -128,12 +134,7 @@ test(
 	{ options: BOTH_KEYS },
 	async ($, on) => {
 		const h = harness(on, SLOW_FALLBACK);
-		await offerAll($);
-		const pending = runAgent($, h);
-		await h.clock.advance(9999);
-		expect(h.logs).toEqual([]);
-		await h.clock.advance(1);
-		await pending;
+		await runPastLimit($, h);
 		expect(h.fetched).toBe(2);
 		expect(h.received.model).toBeUndefined();
 		expect(h.logs).toEqual(["skipped, typesafe HTTP 503, openrouter timeout"]);

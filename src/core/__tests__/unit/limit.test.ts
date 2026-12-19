@@ -9,6 +9,14 @@ import {
 import { createFakeClock } from "#utils/__tests__/support/fake-clock.ts";
 import type { Clock } from "#utils/clock.ts";
 
+type Spy = ReturnType<typeof mock.fn>;
+
+const assertRemovedWhatWasAdded = (added: Spy, removed: Spy) => {
+	const [event, listener] = removed.mock.calls[0]?.arguments ?? [];
+	assert.equal(event, "abort");
+	assert.equal(listener, added.mock.calls[0]?.arguments[1]);
+};
+
 describe("raceDeadline", () => {
 	const DEADLINE_MS = 5000;
 
@@ -126,11 +134,7 @@ describe("raceDeadline", () => {
 			host.signal,
 		);
 		assert.equal(added.mock.calls[0]?.arguments[0], "abort");
-		assert.equal(removed.mock.calls[0]?.arguments[0], "abort");
-		assert.equal(
-			removed.mock.calls[0]?.arguments[1],
-			added.mock.calls[0]?.arguments[1],
-		);
+		assertRemovedWhatWasAdded(added, removed);
 	});
 
 	it("returns nothing when the clock or the signal throws", async () => {
@@ -213,10 +217,6 @@ describe("limitSignal", () => {
 		assert.equal(time.live(), 0);
 		time.fire();
 		assert.equal(signal.aborted, false);
-		assert.equal(removed.mock.calls[0]?.arguments[0], "abort");
-		assert.equal(
-			removed.mock.calls[0]?.arguments[1],
-			added.mock.calls[0]?.arguments[1],
-		);
+		assertRemovedWhatWasAdded(added, removed);
 	});
 });

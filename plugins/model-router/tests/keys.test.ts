@@ -1,4 +1,5 @@
-import { expect, test } from "claude-code/testing";
+import type { On } from "claude-code";
+import { type Engine, expect, test } from "claude-code/testing";
 import { callOnce } from "./harness.ts";
 
 const VARIABLE_KEY = "typesafe-var-key";
@@ -166,15 +167,18 @@ for (const [name, options, env, key, address] of [
 		expect([...h.logs, ...h.debug].join("\n")).not.toContain(key);
 	});
 
+const BOTH_VARIABLES = {
+	TYPESAFE_API_KEY: VARIABLE_KEY,
+	OPENROUTER_API_KEY: OPENROUTER_VARIABLE_KEY,
+};
+const callWithBothVariables = ($: Engine, on: On) =>
+	callOnce($, on, {}, { env: BOTH_VARIABLES });
+
 test(
 	"the default reads no OpenRouter key",
 	{ options: { api_key: "", openrouter_api_key: "openrouter-option-key" } },
 	async ($, on) => {
-		const env = {
-			TYPESAFE_API_KEY: VARIABLE_KEY,
-			OPENROUTER_API_KEY: OPENROUTER_VARIABLE_KEY,
-		};
-		const { h } = await callOnce($, on, {}, { env });
+		const { h } = await callWithBothVariables($, on);
 		expect(h.envReads).toEqual(["TYPESAFE_API_KEY"]);
 		expect(h.requests.map((r) => r.url)).toEqual([TYPESAFE_URL]);
 		expect(h.auth).toBe(`Bearer ${VARIABLE_KEY}`);
@@ -185,11 +189,7 @@ test(
 	"an openrouter value reads no TypeSafe key",
 	{ options: { gateway: "openrouter", api_key: "", openrouter_api_key: "" } },
 	async ($, on) => {
-		const env = {
-			TYPESAFE_API_KEY: VARIABLE_KEY,
-			OPENROUTER_API_KEY: OPENROUTER_VARIABLE_KEY,
-		};
-		const { h } = await callOnce($, on, {}, { env });
+		const { h } = await callWithBothVariables($, on);
 		expect(h.envReads).toEqual(["OPENROUTER_API_KEY"]);
 		expect(h.requests.map((r) => r.url)).toEqual([OPENROUTER_URL]);
 	},

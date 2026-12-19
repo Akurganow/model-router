@@ -11,7 +11,7 @@
 		"#scripts/*": "./scripts/*"
 	},
 	"scripts": {
-		"check": "tsc -p src && tsc -p scripts && node scripts/set-version.ts --check && npm test && biome ci --error-on-warnings .",
+		"check": "tsc -p src && tsc -p scripts && node scripts/set-version.ts --check && npm test && biome ci --error-on-warnings . && jscpd .",
 		"check:plugin-types": "tsc -p .",
 		"test": "node --test --test-timeout=60000 'src/**/*.test.ts' 'scripts/*.test.ts' 'plugins/model-router-*/tests/*.test.ts'",
 		"fix": "biome check --write ."
@@ -23,6 +23,8 @@
 		"@tsconfig/strictest": "2.0.9",
 		"@types/node": "26.6.11",
 		"esbuild": "0.28.2",
+		"jscpd": "5.4.3",
+		"lefthook": "2.3.1",
 		"typescript": "7.0.2"
 	}
 }

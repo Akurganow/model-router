@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { type Schema, validate } from "./build/schema.ts";
 import { loadSchema, loadSource } from "./build/source.ts";
+import { ROOT } from "./repo-files.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const schema = loadSchema(ROOT);
 // JSON.parse is untyped, so each test can break a copy at any depth.
 const source = () => JSON.parse(JSON.stringify(loadSource(ROOT)));

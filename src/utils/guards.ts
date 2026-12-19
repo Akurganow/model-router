@@ -3,6 +3,20 @@ import { nonEmpty } from "./text.ts";
 export const isRecord = (v: unknown): v is Record<string, unknown> =>
 	typeof v === "object" && v !== null;
 
+/** An object read for the named fields, each of which may be absent or of any type. */
+type Fields<K extends string> = Partial<Record<K, unknown>>;
+
+/**
+ * Returns the value as an object whose named fields may be absent or of any
+ * type, or undefined when it is not an object. Never throws. Unlike isRecord,
+ * it names the fields, so they read with a dot under
+ * noPropertyAccessFromIndexSignature.
+ */
+export const fieldsOf = <K extends string>(
+	value: unknown,
+): Fields<K> | undefined =>
+	isRecord(value) ? (value as Fields<K>) : undefined;
+
 /** Tells whether a value is an object made by a literal or `Object.create(null)`, not an array, a class instance or null. */
 export const isPlainObject = (
 	value: unknown,

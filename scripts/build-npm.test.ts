@@ -3,7 +3,6 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { copyNpmFiles, generatedFiles, listCopies } from "./build/copies.ts";
 import { formatRendered } from "./build/json.ts";
 import { renderNpm } from "./build/npm.ts";
@@ -18,10 +17,9 @@ import { type Schema, validate } from "./build/schema.ts";
 import { loadSchema, loadSource } from "./build/source.ts";
 import { packResult } from "./check-npm-pack.ts";
 import { anchorsOf } from "./markdown-anchors.ts";
+import { ROOT, read } from "./repo-files.ts";
 import { useTempRoot } from "./temp-root.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
-const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 const source = loadSource(ROOT);
 const rendered = renderNpm(source);
 const textOf = (path: string) =>

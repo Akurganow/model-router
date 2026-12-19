@@ -186,10 +186,9 @@ for (const [name, global, project, expected] of rules)
 		assert.deepEqual(await gives(), expected);
 	});
 
-test("a provider takes its key from omp's credential and the other from the variable", async () => {
+// Puts the openrouter key in its variable. With the typesafe key given too, "auto" tries the direct path, then the gateway.
+async function assertTypesafeAuto(typesafeKey: string) {
 	setEnv(KEY_VARIABLES.openrouter, "env-or-key");
-	world.credential = async (provider) =>
-		provider === "typesafe" ? KEY : undefined;
 	const attempts = await findAttempts(world.ctx(), {
 		provider: "typesafe",
 		gateway: "auto",
@@ -199,7 +198,7 @@ test("a provider takes its key from omp's credential and the other from the vari
 			provider: "typesafe",
 			path: "direct",
 			holder: "typesafe",
-			key: KEY,
+			key: typesafeKey,
 			timeout: 5000,
 			retries: 0,
 		},
@@ -211,35 +210,20 @@ test("a provider takes its key from omp's credential and the other from the vari
 		},
 	]);
 	assert.deepEqual(world.asked, ["typesafe", "openrouter"]);
+}
+
+test("a provider takes its key from omp's credential and the other from the variable", async () => {
+	world.credential = async (provider) =>
+		provider === "typesafe" ? KEY : undefined;
+	await assertTypesafeAuto(KEY);
 });
 
 test("a credential store that throws falls through to the variable and the next provider is still read", async () => {
 	setEnv(KEY_VARIABLES.typesafe, "env-ts-key");
-	setEnv(KEY_VARIABLES.openrouter, "env-or-key");
 	world.credential = async () => {
 		throw new Error("store locked");
 	};
-	const attempts = await findAttempts(world.ctx(), {
-		provider: "typesafe",
-		gateway: "auto",
-	});
-	assert.deepEqual(attempts, [
-		{
-			provider: "typesafe",
-			path: "direct",
-			holder: "typesafe",
-			key: "env-ts-key",
-			timeout: 5000,
-			retries: 0,
-		},
-		{
-			provider: "typesafe",
-			path: "openrouter",
-			holder: "openrouter",
-			key: "env-or-key",
-		},
-	]);
-	assert.deepEqual(world.asked, ["typesafe", "openrouter"]);
+	await assertTypesafeAuto("env-ts-key");
 });
 
 // findKey takes the result of omp's lookup as it comes. The rule names no key holder, so one holder stands for all.

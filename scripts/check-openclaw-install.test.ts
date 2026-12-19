@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { createPlugin } from "#adapters/openclaw/index.ts";
 import { SPAWN_TOOL } from "#adapters/openclaw/router.ts";
 import type { OpenClawApi } from "#adapters/openclaw/types.ts";
@@ -12,9 +11,9 @@ import {
 	registrationProblems,
 } from "./check-openclaw-install.ts";
 import { EXIT_USAGE } from "./exit-codes.ts";
+import { ROOT } from "./repo-files.ts";
 import { useTempRoot } from "./temp-root.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const TREE = join(ROOT, "packages", "model-router");
 const VERSION = "1.2.3";
 const EXPECTED = { name: "@akurganow/model-router", version: VERSION };

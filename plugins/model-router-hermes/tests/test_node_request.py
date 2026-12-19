@@ -124,15 +124,14 @@ class NodeRequestTest(RouterCase):
 
 
 class BudgetHandoffTest(RouterCase):
-    def shared_router(self, stub, clock, constants=None):
-        return make_router(
-            script=stub.script, clock=clock, constants=constants or short_constants(8000, 1000)
-        )
-
-    def test_node_gets_the_remaining_budget_and_the_run_ends_after_the_grace(self):
+    def shared_router(self):
         clock = FakeClock()
         stub = self.stub(reply=skip_reply())
-        router = self.shared_router(stub, clock)
+        router = make_router(script=stub.script, clock=clock, constants=short_constants(8000, 1000))
+        return clock, stub, router
+
+    def test_node_gets_the_remaining_budget_and_the_run_ends_after_the_grace(self):
+        clock, stub, router = self.shared_router()
         with mock.patch.object(node, "run_node", wraps=node.run_node) as run:
             router.route({"goal": "g", "index": 0}, {})
             clock.advance(2.5)
@@ -145,18 +144,14 @@ class BudgetHandoffTest(RouterCase):
         self.assertEqual(len(first.args), 3)
 
     def test_budget_is_whole_milliseconds(self):
-        clock = FakeClock()
-        stub = self.stub(reply=skip_reply())
-        router = self.shared_router(stub, clock)
+        clock, stub, router = self.shared_router()
         router.route({"goal": "g", "index": 0}, {})
         clock.advance(0.0004)  # 7999.6 ms left: the run gets 7999, never more than the budget
         router.route({"goal": "g", "index": 1}, {})
         self.assertEqual(json.loads(stub.captured()["stdin"])["budgetMs"], 7999)
 
     def test_spent_budget_skips_later_tasks_until_the_record_idles(self):
-        clock = FakeClock()
-        stub = self.stub(reply=skip_reply())
-        router = self.shared_router(stub, clock)
+        clock, stub, router = self.shared_router()
         labels = []
 
         def step(index, wait):
@@ -174,9 +169,7 @@ class BudgetHandoffTest(RouterCase):
     def test_less_than_one_millisecond_left_is_a_timeout_without_a_run(self):
         for wait in (8.0, 7.9996):
             with self.subTest(wait):
-                clock = FakeClock()
-                stub = self.stub(reply=skip_reply())
-                router = self.shared_router(stub, clock)
+                clock, stub, router = self.shared_router()
                 router.route({"goal": "g", "index": 0}, {})
                 stub.capture.unlink()
                 clock.advance(wait)
@@ -185,9 +178,7 @@ class BudgetHandoffTest(RouterCase):
                 self.assertNodeNotRun(stub)
 
     def test_task_zero_opens_a_new_record(self):
-        clock = FakeClock()
-        stub = self.stub(reply=skip_reply())
-        router = self.shared_router(stub, clock)
+        clock, stub, router = self.shared_router()
         router.route({"goal": "g", "index": 0}, {})
         clock.advance(7.5)
         with mock.patch.object(node, "run_node", wraps=node.run_node) as run:

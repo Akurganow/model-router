@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { SLOT_SETTINGS } from "#core/decision/slots.ts";
 import { VALUE_SETTINGS } from "#core/options/settings.ts";
 import type { Schema } from "./build/schema.ts";
@@ -11,8 +10,8 @@ import {
 	loadSource,
 	type Source,
 } from "./build/source.ts";
+import { ROOT } from "./repo-files.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const schema = loadSchema(ROOT);
 
 const OPTION: Source["options"]["scope"] = { title: "t", description: "d" };

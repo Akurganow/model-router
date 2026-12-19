@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { generatedFiles } from "./build/copies.ts";
 import { EXIT_USAGE } from "./exit-codes.ts";
+import { ROOT } from "./repo-files.ts";
 import {
 	addedLines,
 	diffRange,
@@ -17,7 +17,6 @@ import {
 } from "./scan-owner-setup.ts";
 import { useTempRoot } from "./temp-root.ts";
 
-const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const PROCESS_TIMEOUT_MS = 60_000;
 
 // The samples are assembled at run time, so this file holds no marker for the scan to flag.

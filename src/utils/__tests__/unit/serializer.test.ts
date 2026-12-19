@@ -22,7 +22,8 @@ function held(log: string[], name: string) {
 	return { job, control };
 }
 
-test("jobs run in order, each after the one before it settles", async () => {
+// Two held jobs submitted to one serializer, with the second still waiting for the first.
+async function queued() {
 	const log: string[] = [];
 	const serial = serializer();
 	const a = held(log, "a");
@@ -30,6 +31,11 @@ test("jobs run in order, each after the one before it settles", async () => {
 	const first = serial(a.job);
 	const second = serial(b.job);
 	await idle();
+	return { log, a, b, first, second };
+}
+
+test("jobs run in order, each after the one before it settles", async () => {
+	const { log, a, b, first, second } = await queued();
 	assert.deepEqual(log, ["a"]);
 	a.control.resolve("one");
 	assert.equal(await first, "one");
@@ -40,13 +46,7 @@ test("jobs run in order, each after the one before it settles", async () => {
 });
 
 test("a failing job rejects its own caller, and the next job still runs", async () => {
-	const log: string[] = [];
-	const serial = serializer();
-	const a = held(log, "a");
-	const b = held(log, "b");
-	const first = serial(a.job);
-	const second = serial(b.job);
-	await idle();
+	const { log, a, b, first, second } = await queued();
 	a.control.reject(new Error("boom"));
 	await assert.rejects(first, { message: "boom" });
 	await idle();

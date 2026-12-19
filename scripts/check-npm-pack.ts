@@ -8,9 +8,8 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { errorText } from "#utils/error.ts";
 import { NPM_ROOT } from "./build/outputs.ts";
-import { EXIT_USAGE } from "./exit-codes.ts";
+import { EXIT_USAGE, exitCodeOf } from "./exit-codes.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const PACK_TIMEOUT_MS = 120_000;
@@ -165,13 +164,9 @@ export function main(args: string[], root: string): number {
 		);
 		return EXIT_USAGE;
 	}
-	try {
-		console.log(verifyPack(join(root, NPM_ROOT), destination).tarball);
-		return 0;
-	} catch (error) {
-		console.error(errorText(error));
-		return 1;
-	}
+	return exitCodeOf(() =>
+		console.log(verifyPack(join(root, NPM_ROOT), destination).tarball),
+	);
 }
 
 if (import.meta.main) process.exit(main(process.argv.slice(2), ROOT));

@@ -182,7 +182,8 @@ Edit metadata only in `metadata/source.json`. Then run
 `node scripts/build.ts` and commit the generated files with the change.
 Never edit a generated file by hand. CI fails when one differs from the
 builder's output. `generatedFiles` in `scripts/build/copies.ts` lists the
-generated files. In the root README only the region between
+generated files. A new bundle also goes into the exclusions of `biome.json`,
+`.jscpd.json` and `.coderabbit.yaml`. In the root README only the region between
 `<!-- install:start -->` and `<!-- install:end -->` is generated.
 The npm README, `packages/model-router/README.md`, is generated whole.
 
@@ -199,6 +200,7 @@ Run these commands from the repository root:
 
 ```sh
 npm ci
+npx lefthook install
 node scripts/build.ts
 claude plugin validate --strict plugins/model-router
 node scripts/check-surface.ts
@@ -207,6 +209,11 @@ npm run check
 ```
 
 - `npm ci` installs the development tools.
+- `npx lefthook install` installs the pre-commit hook of `lefthook.yml`.
+  `npm ci` does not install it, because `.npmrc` runs no install scripts. The
+  hook runs Biome on the staged files and jscpd on the whole tree, and refuses
+  the commit when either fails. Both read the files on disk, so an unstaged
+  edit counts too.
 - `node scripts/build.ts` writes the manifests, the catalogues and the README
   install region from `metadata/source.json`. It also builds the
   bundles from `src/` and writes the npm tree and the Hermes plugin's
@@ -233,7 +240,13 @@ npm run check
   - `npm test` runs the tests of `src/`, `scripts/` and every
     `plugins/model-router-*/tests` folder, each with a 60-second limit. CI
     runs the same script.
-  - Biome runs with warnings as errors.
+  - Biome runs with warnings as errors. Its rule `useLiteralKeys` is off:
+    it asks for `a.b` where TypeScript's `noPropertyAccessFromIndexSignature`
+    demands `a["b"]`.
+  - jscpd fails on a block of TypeScript, JavaScript or Python that appears
+    twice and reaches the `minTokens` and `minLines` of `.jscpd.json`. That
+    file leaves out the bundles and the npm tree, which copy `src/` by design,
+    and the git worktrees under `.claude/worktrees/`.
 - `npm run check` runs neither `claude plugin validate` nor
   `node scripts/check-surface.ts`. It runs no `claude plugin test` either.
 - `npm run fix` formats the code and applies the safe lint fixes.
@@ -475,6 +488,7 @@ CI runs these checks:
   calls of the plugin match `tools/surface.json`
 - `tsc -p src` and `tsc -p scripts`
 - `biome ci`
+- `jscpd`
 - Anthropic's plugin policy scan, with the prompt in `.github/policy/`. It skips
   drafts, so keep a pull request as a draft while it changes.
 - the generated-file check, on Ubuntu and macOS

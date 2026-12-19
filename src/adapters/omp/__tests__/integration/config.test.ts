@@ -62,6 +62,14 @@ const settle = async (dialogs: number) => {
 	}
 };
 
+const queueTwoScopeCalls = async () => {
+	const calls = [0, 1].map(() => world.callTool({ setting: "scope" }));
+	await settle(1);
+	await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+	assert.equal(world.dialogs.length, 1);
+	return calls;
+};
+
 test("the commands and the tool register under their names", () => {
 	install();
 	assert.deepEqual(Object.keys(world.commands).sort(), [
@@ -476,11 +484,7 @@ test("calls run one at a time, and a failed call does not block the next", async
 		new Promise((resolve) => {
 			release = resolve;
 		});
-	const first = world.callTool({ setting: "scope" });
-	const second = world.callTool({ setting: "scope" });
-	await settle(1);
-	await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
-	assert.equal(world.dialogs.length, 1);
+	const [first, second] = await queueTwoScopeCalls();
 	release(labelOf("scope", "extended"));
 	assert.equal(await first, "scope: extended");
 	await settle(2);
@@ -508,11 +512,7 @@ test("a dialog that fails gives its call the no-answer line, and the call behind
 		new Promise((resolve, reject) => {
 			open.push({ resolve, reject });
 		});
-	const first = world.callTool({ setting: "scope" });
-	const second = world.callTool({ setting: "scope" });
-	await settle(1);
-	await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
-	assert.equal(world.dialogs.length, 1);
+	const [first, second] = await queueTwoScopeCalls();
 	open[0]?.reject(new Error("dialog gone"));
 	assert.equal(await first, unchanged("scope", NO_ANSWER));
 	await settle(2);

@@ -11,22 +11,12 @@ import type {
 } from "#adapters/openclaw/types.ts";
 import { TOOL_NAME } from "#core/options/settings.ts";
 import { errorText } from "#utils/error.ts";
+import { fieldsOf } from "#utils/guards.ts";
 import { nonEmpty } from "#utils/text.ts";
 import { NPM_ROOT } from "./build/outputs.ts";
 import { EXIT_USAGE } from "./exit-codes.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
-
-// An object read for the named fields, each of which may be absent or of any type.
-type Fields<K extends string> = Partial<Record<K, unknown>>;
-/**
- * Returns the value as an object whose named fields may be absent or of any
- * type, or undefined when it is not an object. Never throws.
- */
-const fieldsOf = <K extends string>(value: unknown): Fields<K> | undefined =>
-	typeof value === "object" && value !== null
-		? (value as Fields<K>)
-		: undefined;
 
 /**
  * Lists what the report of `openclaw plugins inspect --runtime` gets wrong for
