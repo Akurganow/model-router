@@ -3,6 +3,30 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.1 - 2026-12-19
+#### Bug Fixes
+- fix what the reviews of the new wording found (dd8d7f5)
+- use one word for each glossary term in every text (e288039)
+#### Documentation
+- give the routing-line links their own texts (4f6d3bb)
+- lead the add-provider skill to the direct-us label (f429426)
+- name the two US paths in the glossary (ce9f167)
+- name the plugin in the title of model-choice.md (f740ac6)
+- rename docs/clients.md to docs/harnesses.md (6ccdc79)
+- correct the glossary rows after a second review (bc5de0c)
+- tell the harness of a plugin from the tool a contributor works in (62e589c)
+- correct the glossary and narrow the new rules after review (5cc17ca)
+- add a glossary and file-scoped rules for agents (0f3ce78)
+#### Continuous Integration
+- say that the evals ref must take --harness (40c9bea)
+#### Refactoring
+- fix what the reviews of the rename found (5f2d914)
+- call the routed line by its name in the evals (92f6697)
+- name providers, harnesses and the brief text as the glossary does (ee32783)
+
+- - -
+
+
 ## v0.32.0 - 2026-12-18
 #### Features
 - add the gateway values direct-us and openrouter-us (14c4414)
