@@ -3,7 +3,7 @@ description: >
   Installs the Hermes Agent release this file pins, checked out at its tag and
   checked against its commit, with the Python dependencies its uv.lock locks,
   and puts `hermes` on the PATH. The pin tracks the latest Hermes release: a
-  Renovate rule raises the tag and the commit together with no age delay
+  Renovate rule raises the tag and the commit together 7 days after a release
   (CONTRIBUTING.md, Dependencies).
 runs:
   using: composite

@@ -410,6 +410,14 @@ Renovate (`.github/renovate.json`) keeps every pinned version current:
 Renovate proposes updates after the same 14 days, once a week: one pull
 request per group, and a separate one for a group's major updates
 ([`separateMajorMinor`](https://github.com/renovatebot/renovate/blob/026bc94a7c9e1ba4dbb748afb7b0a19e7779729d/docs/usage/configuration-options.md#L5165-L5166)).
+The config extends Renovate's
+[`config:best-practices`](https://docs.renovatebot.com/upgrade-best-practices/)
+without two of its presets.
+[`security:minimumReleaseAgeNpm`](https://github.com/renovatebot/renovate/blob/f434daa935529736201aa6ec4e376eb2047009d8/lib/config/presets/internal/security.preset.ts#L65-L70)
+would lower the wait for npm packages to 3 days. Weekly lock file maintenance
+regenerates whole lockfiles, and Renovate checks no release age for the
+packages it brings
+([`lockFileMaintenance`](https://github.com/renovatebot/renovate/blob/f434daa935529736201aa6ec4e376eb2047009d8/docs/usage/key-concepts/minimum-release-age.md#L688-L697)).
 It reads security fixes from the repository's Dependabot alerts and proposes
 them at any time with no age delay
 ([`vulnerabilityAlerts`](https://github.com/renovatebot/renovate/blob/026bc94a7c9e1ba4dbb748afb7b0a19e7779729d/docs/usage/configuration-options.md#L5484-L5496)).
@@ -426,33 +434,33 @@ a package with bundled dependencies
 Renovate from raising the constraint. Remove the constraint and that rule
 together once an npm release fixes that issue.
 
-Two pins are exceptions to the 14-day rule, both in the `setup-openclaw`
-action that installs OpenClaw for CI only:
+Some pins wait 7 days instead of 14, on any day of the week. Two of them are
+in the `setup-openclaw` action that installs OpenClaw for CI only:
 
 - OpenClaw itself. CI installs the latest OpenClaw release, so a Renovate rule
-  raises the pin at any time with no age delay.
+  raises the pin 7 days after a release.
 - The npm that OpenClaw bundles there. OpenClaw pins an exact npm, and the
   action overrides it with a newer npm release when the pinned one carries
-  advisories. A Renovate rule raises that override with no age delay too.
+  advisories. A Renovate rule raises that override after 7 days too.
 
 The action installs from a copy under the runner's temp folder, so no
 `node_modules` folder lands in the checkout. The lockfile locks every package
 by digest, and no install script runs.
 
-Hermes Agent is the third exception. The `setup-hermes` action installs it for
+Hermes Agent is the third such pin. The `setup-hermes` action installs it for
 CI only. CI installs the latest Hermes release at its tag and checks the
 commit the tag points at, so a Renovate rule raises the tag and the commit
-together at any time with no age delay. The action clones Hermes under the
+together 7 days after a release. The action clones Hermes under the
 runner's temp folder, and `uv sync --frozen --no-build` installs only the
 wheels that Hermes's own `uv.lock` locks, so no package runs code at install
 time. The `uv` it uses and the action that installs `uv` keep the 14-day rule.
 
-The omp pins are the fourth exception. The `setup-omp` action installs omp for
+The omp pins are the fourth case. The `setup-omp` action installs omp for
 CI and the evals from one of two folders, and each folder's `bun.lock` locks
 every package by digest:
 
-- `latest/` pins the latest omp release. A Renovate rule raises it at any time
-  with no age delay.
+- `latest/` pins the latest omp release. A Renovate rule raises it 7 days
+  after a release.
 - `minimum/` pins the oldest omp the README supports, and Renovate leaves it
   alone. To raise it, a person edits `minimum/package.json`, runs
   `bun install --ignore-scripts` in that folder to refresh `bun.lock`, and

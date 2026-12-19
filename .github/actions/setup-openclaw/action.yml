@@ -11,7 +11,7 @@ runs:
     # node_modules folder lands in the checkout.
     # package.json overrides the npm that OpenClaw pins exactly. The bundled
     # brace-expansion and undici of that npm carry advisories, and the
-    # override installs a newer npm. It skips the 14-day age rule, an
+    # override installs a newer npm. It waits 7 days instead of 14, an
     # exception CONTRIBUTING.md records.
     # npm refuses a tarball whose digest differs from the lockfile. No
     # lifecycle script runs: the install script of OpenClaw only prepares its

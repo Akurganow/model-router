@@ -117,7 +117,7 @@ It then installs the tarball into a pinned OpenClaw, and checks the install repo
 It unpacks the tarball and installs the folder into a pinned omp, because omp installs a registry name, a git spec or a folder, not a tarball.
 The job runs once per omp pin, as the `install` job does, and runs the same load check after the omp install.
 Both harnesses keep their state and config under the runner's temp folder.
-The OpenClaw pin and the latest omp pin track the latest release, so Renovate rules raise them with no age delay ([CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
+The OpenClaw pin and the latest omp pin track the latest release, so Renovate rules raise them 7 days after a release, not 14 ([CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
 The OpenClaw facts behind these steps are in [OpenClaw install and update](harnesses.md#openclaw-install-and-update) and [OpenClaw entry and registration](harnesses.md#openclaw-entry-and-registration).
 
 **Deviation: no Gateway in the package job.**
