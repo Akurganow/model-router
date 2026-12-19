@@ -78,8 +78,8 @@ every commit as a [conventional commit](#commits).
 - `src/core/` holds one folder for each job. Where a line names an import
   ban, Biome holds it.
   - `brief/`: the task text that leaves the machine, condensed and masked.
-  - `parts/`: the questions `tier` and `work`, the yes/no questions that the
-    tier question's pick reads, their shared types and the pick rule. It imports only
+  - `parts/`: the questions `tier` and `work`, the yes/no questions that can
+    raise the tier level, their shared types and the pick rule. It imports only
     `parts/part.ts` and `utils/`.
   - `providers/`: the providers, the key holders, the paths, the values of the
     `gateway` setting with the paths each allows, the key names, `PATH_RULES`
