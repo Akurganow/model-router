@@ -1,20 +1,20 @@
 # About this repository's design
 
 This page explains why the repository is built the way it is.
-The client facts behind each reason are in [How each client loads a package](clients.md), and their evidence is on the [wiki's evidence pages](https://github.com/Akurganow/model-router/wiki#evidence-pages).
+The harness facts behind each reason are in [How each harness loads a package](harnesses.md), and their evidence is on the [wiki's evidence pages](https://github.com/Akurganow/model-router/wiki#evidence-pages).
 Every other fact here names its kind: a file or a run of this repository's CI, or documentation read on 2026-11-05.
 The build follows the one-source principle of the public repository [Akurganow/pegboard](https://github.com/Akurganow/pegboard).
 
 ## One source for every copy
 
-The clients read the same facts from different files.
-Claude Code reads `.claude-plugin/plugin.json` and the catalogue `.claude-plugin/marketplace.json` ([Claude Code](clients.md#manifest), [catalogue](clients.md#catalogue)).
-omp reads the `omp` block of `package.json` and the catalogue `.omp-plugin/marketplace.json`, with `.claude-plugin/marketplace.json` as a fallback ([omp manifest](clients.md#omp-manifest-and-settings), [omp catalogue](clients.md#omp-catalogue)).
-OpenClaw reads `openclaw.plugin.json` at the plugin root and the `openclaw` block of `package.json` ([OpenClaw package files](clients.md#openclaw-package-files)).
-Hermes Agent reads `plugin.yaml` at the plugin root ([Hermes package files](clients.md#hermes-package-files)).
+The harnesses read the same facts from different files.
+Claude Code reads `.claude-plugin/plugin.json` and the catalogue `.claude-plugin/marketplace.json` ([Claude Code](harnesses.md#manifest), [catalogue](harnesses.md#catalogue)).
+omp reads the `omp` block of `package.json` and the catalogue `.omp-plugin/marketplace.json`, with `.claude-plugin/marketplace.json` as a fallback ([omp manifest](harnesses.md#omp-manifest-and-settings), [omp catalogue](harnesses.md#omp-catalogue)).
+OpenClaw reads `openclaw.plugin.json` at the plugin root and the `openclaw` block of `package.json` ([OpenClaw package files](harnesses.md#openclaw-package-files)).
+Hermes Agent reads `plugin.yaml` at the plugin root ([Hermes package files](harnesses.md#hermes-package-files)).
 So the plugins have six generated manifests and catalogues, and each repeats the name, the licence, the links and a description.
-Anthropic's directory reads the privacy policy URL from `plugin.json` only, and omp's catalogue entry carries its own copy ([Claude Code](clients.md#manifest)).
-Every manifest carries the version, and of the two catalogues only omp's does, because omp upgrades only entries that declare one ([omp install and update](clients.md#omp-install-and-update)).
+Anthropic's directory reads the privacy policy URL from `plugin.json` only, and omp's catalogue entry carries its own copy ([Claude Code](harnesses.md#manifest)).
+Every manifest carries the version, and of the two catalogues only omp's does, because omp upgrades only entries that declare one ([omp install and update](harnesses.md#omp-install-and-update)).
 `scripts/manifests.ts` lists the files that carry it.
 
 A copy kept by hand drifts from its source, and nothing notices until a user does.
@@ -22,7 +22,7 @@ So `metadata/source.json` is the only hand-written source of the facts those fil
 `metadata/source.schema.json` checks its shape.
 The source holds no value list.
 The value lists in the manifests come from `src/`, so a manifest cannot offer a value the code does not know.
-The option texts are prose, so a test holds them to `src/` instead.
+The setting texts are prose, so a test holds them to `src/` instead.
 Each names every value of its setting.
 Each character limit in the source states the number `src/core/brief/brief.ts` enforces.
 
@@ -30,16 +30,16 @@ Each character limit in the source states the number `src/core/brief/brief.ts` e
 It writes the Claude manifest, both catalogues and the omp `package.json`.
 It writes the OpenClaw manifest `plugins/model-router-openclaw/openclaw.plugin.json`.
 It writes the Hermes manifest `plugins/model-router-hermes/plugin.yaml`, which holds JSON text, and `constants.json` beside it.
-It fills the install region of the root README between `<!-- install:start -->` and `<!-- install:end -->`, with one section for each client.
+It fills the install region of the root README between `<!-- install:start -->` and `<!-- install:end -->`, with one section for each harness.
 It builds the bundles from `src/`: the Claude Code hooks module, the omp extension, the OpenClaw entry `plugins/model-router-openclaw/index.js` with its setup entry `plugins/model-router-openclaw/setup-api.js`, which registers the config migration, and the Node program `plugins/model-router-hermes/route.mjs` that the Hermes shim starts.
 Nobody edits a generated file by hand, and [CI](#ci-checks-the-copies-and-the-installation) fails when one differs from the builder's output.
 
 Claude Code and omp need their own files, so one file could not serve both.
-Claude Code stops loading a plugin whose `userConfig` option holds an unknown key ([Claude Code](clients.md#manifest)).
-omp reads settings from a different block with a different schema, and it limits names to letters, digits, hyphens and dots ([omp manifest](clients.md#omp-manifest-and-settings), [omp catalogue](clients.md#omp-catalogue)).
-The source keeps the shared facts once, and each renderer shapes them for one client.
+Claude Code stops loading a plugin whose `userConfig` option holds an unknown key ([Claude Code](harnesses.md#manifest)).
+omp reads settings from a different block with a different schema, and it limits names to letters, digits, hyphens and dots ([omp manifest](harnesses.md#omp-manifest-and-settings), [omp catalogue](harnesses.md#omp-catalogue)).
+The source keeps the shared facts once, and each renderer shapes them for one harness.
 
-Each plugin needs a bundle, because Claude Code loads a hooks module that imports nothing outside the plugin folder except `claude-code` ([Claude Code](clients.md#hooks-module)).
+Each plugin needs a bundle, because Claude Code loads a hooks module that imports nothing outside the plugin folder except `claude-code` ([Claude Code](harnesses.md#hooks-module)).
 The builder bundles all the code a plugin needs into its one file, so each plugin runs on its own.
 
 **The npm tree.**
@@ -47,9 +47,9 @@ OpenClaw and omp both install the npm package `@akurganow/model-router`, so one 
 The builder writes its `package.json` and `README.md` from the source.
 It copies every other file byte for byte from a plugin folder: the licence, both bundles, the omp rule file, the OpenClaw manifest and the skills.
 Nobody edits the tree by hand, and the `check` job fails when it differs from the builder's output.
-OpenClaw's skills sit in `openclaw-skills/`, apart from `skills/`, because omp reads `skills/` of any package it installs ([omp manifest and settings](clients.md#omp-manifest-and-settings)).
-Each client then finds only the skills written for it ([OpenClaw package files](clients.md#openclaw-package-files)).
-The one package carries one version for both clients.
+OpenClaw's skills sit in `openclaw-skills/`, apart from `skills/`, because omp reads `skills/` of any package it installs ([omp manifest and settings](harnesses.md#omp-manifest-and-settings)).
+Each harness then finds only the skills written for it ([OpenClaw package files](harnesses.md#openclaw-package-files)).
+The one package carries one version for both harnesses.
 
 Three alternatives lost.
 Checking only the version, as `node scripts/set-version.ts --check` did before, left every other repeated fact to drift.
@@ -58,9 +58,9 @@ A CI job that commits the copies back would put changes on `main` that no pull r
 
 ## One version for every manifest
 
-Claude Code gives users a new copy only when the plugin's version changes ([Claude Code](clients.md#install-and-update)).
-omp upgrades only catalogue entries that declare a version ([omp install and update](clients.md#omp-install-and-update)).
-A version moved by hand in one file leaves users of one client on an old copy.
+Claude Code gives users a new copy only when the plugin's version changes ([Claude Code](harnesses.md#install-and-update)).
+omp upgrades only catalogue entries that declare a version ([omp install and update](harnesses.md#omp-install-and-update)).
+A version moved by hand in one file leaves users of one harness on an old copy.
 So the source holds the version once.
 
 `node scripts/set-version.ts X.Y.Z` writes the version into `metadata/source.json`.
@@ -99,12 +99,12 @@ After the omp install, `scripts/check-omp-load.ts` starts omp in rpc mode with a
 The plugin's commands come back only when omp loaded its extension, so the check proves the load and not only the install.
 The check then starts omp again and sends one prompt to a stub server on the runner.
 It passes when the request holds the brief text in a system message, so omp loaded the plugin's rule file too.
-The evals workflow keeps its secrets for the step that runs cases ([Claude Code](clients.md#install-and-update), [omp](clients.md#omp-install-and-update)).
+The evals workflow keeps its secrets for the step that runs cases ([Claude Code](harnesses.md#install-and-update), [omp](harnesses.md#omp-install-and-update)).
 Before the installs, the job runs `claude plugin validate --strict` on the plugin and on the Claude catalogue.
-Both an unknown field and a missing catalogue description raise warnings, and `--strict` fails on warnings ([Claude Code](clients.md#catalogue), [validate](clients.md#validate-and-test)).
-A validate run on the plugin applies none of the plugin directory's rules for hooks modules ([Claude Code](clients.md#validate-and-test)).
-So validation alone does not show that a client finds the plugin through the catalogue.
-The install does: omp reads `.omp-plugin/marketplace.json` before the Claude catalogue ([omp catalogue](clients.md#omp-catalogue)).
+Both an unknown field and a missing catalogue description raise warnings, and `--strict` fails on warnings ([Claude Code](harnesses.md#catalogue), [validate](harnesses.md#validate-and-test)).
+A validate run on the plugin applies none of the plugin directory's rules for hooks modules ([Claude Code](harnesses.md#validate-and-test)).
+So validation alone does not show that a harness finds the plugin through the catalogue.
+The install does: omp reads `.omp-plugin/marketplace.json` before the Claude catalogue ([omp catalogue](harnesses.md#omp-catalogue)).
 
 **Package.**
 The npm tree is committed, so the `package` job packs it as it stands.
@@ -118,22 +118,22 @@ It unpacks the tarball and installs the folder into a pinned omp, because omp in
 The job runs once per omp pin, as the `install` job does, and runs the same load check after the omp install.
 Both harnesses keep their state and config under the runner's temp folder.
 The OpenClaw pin and the latest omp pin track the latest release, so Renovate rules raise them with no age delay ([CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
-The OpenClaw facts behind these steps are in [OpenClaw install and update](clients.md#openclaw-install-and-update) and [OpenClaw entry and registration](clients.md#openclaw-entry-and-registration).
+The OpenClaw facts behind these steps are in [OpenClaw install and update](harnesses.md#openclaw-install-and-update) and [OpenClaw entry and registration](harnesses.md#openclaw-entry-and-registration).
 
 **Deviation: no Gateway in the package job.**
 The job calls the installed bundle's `register()` on a recording API in each of OpenClaw's six registration modes.
 It does not start a Gateway.
 No Gateway or model provider runs in CI.
-`openclaw plugins inspect --runtime` loads the plugin in `tool-discovery` mode, where it registers only its config tool ([OpenClaw install and update](clients.md#openclaw-install-and-update)).
+`openclaw plugins inspect --runtime` loads the plugin in `tool-discovery` mode, where it registers only its config tool ([OpenClaw install and update](harnesses.md#openclaw-install-and-update)).
 So the job shows that the bundle registers its hook, tool and commands in the modes that hold them, and nothing in the others.
 It does not show that a running Gateway accepts them.
 
 **Hermes.**
 The `hermes` job runs on Ubuntu.
 It installs the latest Hermes release at its tag and checks the commit the tag points at ([CONTRIBUTING.md](../CONTRIBUTING.md#dependencies)).
-It runs the plugin's Python tests on Python 3.11 and 3.14, validates the plugin, installs it from the checkout and sets the backend ([Hermes CI](clients.md#hermes-ci)).
+It runs the plugin's Python tests on Python 3.11 and 3.14, validates the plugin, installs it from the checkout and sets the backend ([Hermes CI](harnesses.md#hermes-ci)).
 It then runs the tests again under Hermes's own interpreter, where one test compares the plugin's default route with Hermes's bundled default backend.
-The plugin uses Hermes modules that Hermes does not publish for plugins, and the validate step warns about them ([Hermes install scan and validate](clients.md#hermes-install-scan-and-validate)).
+The plugin uses Hermes modules that Hermes does not publish for plugins, and the validate step warns about them ([Hermes install scan and validate](harnesses.md#hermes-install-scan-and-validate)).
 So the job runs against the latest release, to catch a release that moves one.
 No Hermes session or model provider runs in CI, and no key is set.
 

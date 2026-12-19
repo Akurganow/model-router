@@ -1,5 +1,5 @@
 """Shared test helpers: loads the plugin package from its hyphenated folder, stubs
-the Hermes modules a plain interpreter lacks, and builds routers, fake Hermes
+the Hermes modules a plain interpreter lacks, and builds `Router` objects, fake Hermes
 functions and Node stand-ins."""
 
 from __future__ import annotations

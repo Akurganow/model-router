@@ -309,9 +309,9 @@ test("every label is a value, a dash and a one-line consequence, never recommend
 test("labels carry the consequences of each value", () => {
 	assert.deepEqual(ask("provider", "typesafe").options, [
 		"typesafe - Jev from TypeSafe",
-		"openai - OpenAI's decision model",
-		"google - Google's decision model",
-		"perplexity - Perplexity's decision model",
+		"openai - OpenAI's scoring model",
+		"google - Google's scoring model",
+		"perplexity - Perplexity's scoring model",
 	]);
 	assert.deepEqual(ask("gateway", "direct").options, [
 		"direct - the provider's own API only",
@@ -322,7 +322,7 @@ test("labels carry the consequences of each value", () => {
 		"openrouter-us - OpenRouter's US-only API; needs a plan with in-region routing",
 	]);
 	assert.deepEqual(ask("scope", "core").options, [
-		"core - the default agents only",
+		"core - only the agents the README lists for core",
 		"extended - also other agents, as the README lists",
 	]);
 });
@@ -539,14 +539,14 @@ test("settingsReport gives key lines only when every setting is valid", () => {
 test("the tool description names the value settings and the dialog", () => {
 	assert.equal(
 		toolDescription(),
-		"Reads the router's settings. With no input it returns the provider, gateway, scope and models, and whether each key the settings allow is set. With a setting name (provider, gateway, scope) the plugin asks the person in its own dialog and writes their choice; never pass a value for these. With models and a string, the tool writes that string as the models setting at the person's request, for example {typesafe:jev-latest, openai:gpt-6-luna}. Never pass a key.",
+		"Reads the plugin's settings. With no input it returns the provider, gateway, scope and models, and whether each key the settings allow is set. With a setting name (provider, gateway, scope) the plugin asks the person in its own dialog and writes their choice; never pass a value for these. With models and a string, the tool writes that string as the models setting at the person's request, for example {typesafe:jev-latest, openai:gpt-6-luna}. Never pass a key.",
 	);
 });
 
 test("the read-only tool description joins what it returns", () => {
 	assert.equal(
 		readOnlyToolDescription(["the provider", "both models"]),
-		"Reads the router's settings. It returns the provider, both models, and whether each key the settings allow is set. It changes nothing and never returns a key.",
+		"Reads the plugin's settings. It returns the provider, both models, and whether each key the settings allow is set. It changes nothing and never returns a key.",
 	);
 });
 
@@ -587,7 +587,7 @@ test("the reasons of an unchanged value read after the setting name", () => {
 	);
 });
 
-test("the tool label names the router", () => {
+test("the tool label names the plugin", () => {
 	assert.match(TOOL_LABEL, /Model Router/);
 });
 

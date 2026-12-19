@@ -84,7 +84,7 @@ jobs:
 
       # Every hook and engine call is a line in the directory's review and in
       # the README. A change here is a decision, not a side effect.
-      - name: Check the mod's surface
+      - name: Check the plugin's surface
         run: node scripts/check-surface.ts
 
       - name: Run the tests
@@ -100,7 +100,7 @@ jobs:
         run: npm test
 
   # A user installs the committed files, so this job runs no build. It proves
-  # that each client accepts the manifests and catalogues as they are checked in.
+  # that each harness accepts the manifests and catalogues as they are checked in.
   # It runs once per omp pin: the minimum omp the README names, and the latest
   # omp release.
   install:

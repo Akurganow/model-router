@@ -9,7 +9,7 @@ description: >
 
 # model-router setup for Claude Code
 
-model-router scores each routed Agent call with the decision model of the chosen provider, on the provider's own API or through OpenRouter. It sets the subagent's model, one of haiku, sonnet or opus, and its effort.
+model-router scores each routed Agent call with the scoring model of the chosen provider, on the provider's own API or through OpenRouter. It sets the subagent's model, one of haiku, sonnet or opus, and its effort.
 
 ## What set up means
 
@@ -81,7 +81,7 @@ When the person wants another scoring model for one provider, follow these steps
 - The tool is `mcp__model-router__config`. It takes two optional inputs, `setting` and `models`.
 - With no input it prints a `provider` line, a `gateway` line, a `scope` line, the `models` lines, and one key line for each path the `gateway` value allows, in order, as in `typesafe key: set` or `openrouter key: unset`.
 - A provider line looks like `provider: typesafe`. A gateway line looks like `gateway: auto (typesafe, then openrouter)`. A scope line looks like `scope: core`.
-- A key counts as set when its plugin option or its environment variable holds a non-blank value.
+- A key counts as set when its setting or its environment variable holds a non-blank value.
 - The tool never returns a key, its length or any part of it.
 - With `setting` set to `provider`, `gateway` or `scope`, the plugin opens its own dialog. The person picks a value, and the plugin writes it. The reply is the new setting line.
 - With `models` set to a string, the plugin writes that text at once, with no dialog.
@@ -97,9 +97,9 @@ When the person wants another scoring model for one provider, follow these steps
 
 - `provider` takes `typesafe` (the default), `openai`, `google` or `perplexity`.
   - `typesafe - Jev from TypeSafe`
-  - `openai - OpenAI's decision model`
-  - `google - Google's decision model`
-  - `perplexity - Perplexity's decision model`
+  - `openai - OpenAI's scoring model`
+  - `google - Google's scoring model`
+  - `perplexity - Perplexity's scoring model`
   - [What each company does with the text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#what-each-company-does-with-the-text) says more.
 - `gateway` takes `direct` (the default), `auto`, `openrouter-first`, `openrouter`, `direct-us` or `openrouter-us`.
   - `direct - the provider's own API only`
@@ -116,25 +116,25 @@ When the person wants another scoring model for one provider, follow these steps
   - [The US-only hosts](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-us-only-hosts) says what each of the two US values promises and what it needs.
 - Claude Code hands the plugin an option's default in place of a stored value outside the option's list. So the tool then prints the default, and no setup line shows.
 - `scope` takes `core` (the default) or `extended`.
-  - `core - the default agents only`
+  - `core - only the agents the README lists for core`
   - `extended - also other agents, as the README lists`
   - Under `core`, the plugin routes a call to the built-in agents `general-purpose`, `claude`, `Explore` and `Plan`. A call with no `subagent_type` counts as `general-purpose`.
   - Under `extended`, it routes every Agent call that passes no `model` and no `name`, a fork excepted. That includes user, project and plugin agents.
   - Under `extended`, the routed model and effort replace the ones an agent's definition sets, and the agent's description and task text go to the company that scores.
 - `models` takes the short form, such as `{typesafe:jev-latest, openai:gpt-6-luna}`, or a JSON object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
-- A `models` value that is not valid prints as `models: <text> (not valid: <entry>)`, and it stops routing. A call the scope routes skips with `models not valid: run setup`. A call that passes through, as [Which calls are routed](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#which-calls-are-routed) lists, shows no line.
+- A `models` value that is not valid prints as `models: <text> (not valid: <entry>)`, and it stops routing. A call the scope covers skips with `models not valid: run setup`. A call that passes through, as [Which calls are routed](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#which-calls-are-routed) lists, shows no line.
 - A model name goes as written on the provider's own API, and that API's documentation lists the names. [The model name on each path](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-model-name-on-each-path) says what OpenRouter does with a name.
 - Claude Code has no per-level model setting. The plugin picks haiku for level 0, sonnet for level 1 and opus for level 2.
 - Claude Code ignores plugin options in project and local settings. Only the user's own settings and commands change `provider`, `gateway` and `scope`.
 
 ### Keys
 
-- Each key is a plugin option or a variable. The option wins when both exist.
-  - The TypeSafe key: the option `api_key` or the variable `TYPESAFE_API_KEY`. Get it at https://console.typesafe.ai/keys.
-  - The OpenAI key: the option `openai_api_key` or the variable `OPENAI_API_KEY`. Get it at https://platform.openai.com/api-keys.
-  - The Google key: the option `google_api_key` or the variable `GEMINI_API_KEY`. Get it at https://aistudio.google.com/docs/api-key. The plugin does not read `GOOGLE_API_KEY`.
-  - The Perplexity key: the option `perplexity_api_key` or the variable `PERPLEXITY_API_KEY`. Get it at https://console.perplexity.ai.
-  - The OpenRouter key: the option `openrouter_api_key` or the variable `OPENROUTER_API_KEY`. Get it at https://openrouter.ai.
+- Each key is a key setting or an environment variable. The key setting wins when both exist.
+  - The TypeSafe key: the setting `api_key` or the variable `TYPESAFE_API_KEY`. Get it at https://console.typesafe.ai/keys.
+  - The OpenAI key: the setting `openai_api_key` or the variable `OPENAI_API_KEY`. Get it at https://platform.openai.com/api-keys.
+  - The Google key: the setting `google_api_key` or the variable `GEMINI_API_KEY`. Get it at https://aistudio.google.com/docs/api-key. The plugin does not read `GOOGLE_API_KEY`.
+  - The Perplexity key: the setting `perplexity_api_key` or the variable `PERPLEXITY_API_KEY`. Get it at https://console.perplexity.ai.
+  - The OpenRouter key: the setting `openrouter_api_key` or the variable `OPENROUTER_API_KEY`. Get it at https://openrouter.ai.
 - The key of the chosen provider serves the direct path and the provider's US path, and the OpenRouter key serves the gateway path and OpenRouter's US path.
 - The plugin reads a key only for a holder the `provider` and `gateway` values allow. Each key goes only to the company that issued it.
 - The desktop app cannot set a plugin's key yet, and a saved key can read back as empty after a restart. The workaround is the variable in the `env` block of the user settings file, `~/.claude/settings.json`.
@@ -155,9 +155,9 @@ More than one can hold. Report every one that holds.
 - The environment variable `CLAUDE_CODE_EFFORT_LEVEL` is set. It outranks the plugin's effort, and the line shows `env effort`.
 - The person's organization `availableModels` list can replace the pick with another model.
 - The call passes `effort`. The plugin keeps it, and the line shows `caller effort`.
-- `models` is not valid. A call the scope routes skips with `models not valid: run setup`.
-- `gateway` is `direct-us` and `provider` is `google` or `perplexity`. A call the scope routes skips with `no US-only address for <provider>: run setup`.
-- A routed call skips and logs `skipped, <reason>`. The reasons are below.
+- `models` is not valid. A call the scope covers skips with `models not valid: run setup`.
+- `gateway` is `direct-us` and `provider` is `google` or `perplexity`. A call the scope covers skips with `no US-only address for <provider>: run setup`.
+- A call the scope covers skips and logs `skipped, <reason>`. The reasons are below.
 
 ### The routed line
 
@@ -204,7 +204,7 @@ Earlier versions took `auto`, `openrouter-first` and `openrouter` as values of `
 - A good result is a line that names a level, a model and an effort.
 - No line means a reason above holds. A `skipped` line names the reason.
 
-For the person: the plugin README at plugins/model-router/README.md has the same options, routing rules and troubleshooting.
+For the person: the plugin README at plugins/model-router/README.md has the same settings, routing rules and troubleshooting.
 
 ## Limits
 

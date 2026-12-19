@@ -104,7 +104,7 @@ const skipped = (reason: string): StoredItem => ({ line: skippedLine(reason) });
  * ladder's effort and the routing line, which names the picked slot's role or
  * the slot's state when it has none. The line shows
  * the effort the batch's facts allow, before the spawn's patterns are known.
- * Returns a skip line alone when the decision is a skip. Never throws.
+ * Returns a skipped line alone when the decision is a skip. Never throws.
  * omp composes the effort, the pick and the line here and does not call
  * outcomeOf: its effort plan reads the picked model and the omp settings, and
  * the line is built again at the spawn.

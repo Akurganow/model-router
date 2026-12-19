@@ -86,10 +86,10 @@ const namesModel = (model: string | undefined): boolean =>
 	model !== undefined && model.toLowerCase() !== NO_MODEL_VALUE;
 
 /**
- * Tells whether the router passes the spawn through without a skip reason: it
+ * Tells whether the plugin passes the spawn through without a skip reason: it
  * names a model, uses another runtime or an invalid agent, is visible, forks the
  * context, opens a session or starts a thread. Claude Code passes these calls
- * through, and so does the router. Never throws.
+ * through, and so does the plugin. Never throws.
  */
 function passesSilently(spawn: SpawnRequest): boolean {
 	return (
@@ -127,7 +127,7 @@ function subagentModelSet(input: GateInput, target: string | undefined) {
 }
 
 /**
- * Returns whether the router keeps the effort or sets it. The effort stays when
+ * Returns whether the plugin keeps the effort or sets it. The effort stays when
  * the spawn sets thinking, when the defaults set it, or under core scope when
  * the requester sets it. The first match decides. Under extended the requester's
  * or target's own value is replaced, which is the ladder effort too. Never

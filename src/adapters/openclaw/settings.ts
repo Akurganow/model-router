@@ -147,7 +147,7 @@ export type State = {
 	readonly keys: Keys;
 };
 
-/** Everything the plugin reads for one decision, in one sequence. The tool and the router both read it here. */
+/** Everything the plugin reads for one decision, in one sequence. The tool and `router.ts` both read it here. */
 export function readState(api: OpenClawApi, env: Environment): State {
 	const config = readLive(api);
 	const settings = readSettings(config, api.pluginConfig);

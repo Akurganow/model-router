@@ -148,7 +148,7 @@ class RegistrationTest(unittest.TestCase):
         ctx = FakeCtx(good_settings())
         for index in (0, 1):
             submodule("config_command").register_command(ctx, index)
-        provider = "Shows or changes whose model scores subagent calls: typesafe, openai, google, perplexity."
+        provider = "Shows or changes whose model scores subagent tasks: typesafe, openai, google, perplexity."
         gateway = "Shows or changes how OpenRouter is used for the provider: "
         self.assertEqual(
             [(e["name"], e["description"], e["args_hint"]) for e in ctx.commands],

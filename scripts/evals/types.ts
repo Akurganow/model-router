@@ -9,7 +9,7 @@ export type Observed = {
 	effort: string | null;
 	target: string | null;
 	reply: string | null;
-	// The model Jev answered as, read after the provider on the decision line.
+	// The model Jev answered as, read after the provider on the routed line.
 	jev: string | null;
 };
 

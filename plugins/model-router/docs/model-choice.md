@@ -1,6 +1,6 @@
-# Why the router chooses what it chooses
+# Why the plugin chooses what it chooses
 
-This page explains the router's three tiers, its default level, its effort
+This page explains the plugin's three levels, its pick rule, its effort
 ladder and its escalation rule. Each choice rests on an Anthropic source, named by
 title in italics and listed with its address under [Sources](#sources).
 
@@ -9,7 +9,8 @@ See the effort ladder in [README](../README.md#effort).
 ## The axis
 
 Anthropic sorts work by how clear the brief is and how much judgment it needs.
-The router asks the scoring model the same question about each subagent's task.
+The plugin asks the scoring model the same question about each subagent's task:
+the tier question, how much judgment the task needs.
 *Introducing Claude Sonnet 5.5* puts Sonnet on well-scoped everyday tasks and
 bug fixes, and finds Opus clearly stronger at complex, open-ended work.
 *Building with Claude Sonnet 5.5* says Sonnet fits best when the task has a
@@ -17,7 +18,7 @@ clear spec and a way to check the result. *Introducing Claude Haiku 5.5* suits
 Haiku to narrowly scoped tasks such as compaction, summarization and subagent
 work.
 
-## The three tiers
+## The three levels
 
 The scoring model scores the task against the three tier texts in `TIER_TEXTS` in
 `src/core/parts/tier.ts`:
@@ -42,55 +43,55 @@ standard method, or judge risks and flaws that are easy to miss.
 </td></tr>
 </table>
 
-Tier 0 rests on *Manage costs effectively*, which tells Claude Code users to
+Level 0 rests on *Manage costs effectively*, which tells Claude Code users to
 set `model: haiku` for simple subagent tasks. *Prompting Claude Haiku 5.5*
 adds that Haiku can report a code change as done without a check that
-exercises it. So the tier-0 text asks the brief for the check that proves the
+exercises it. So the level-0 tier text asks the brief for the check that proves the
 work done.
 
-Tier 1 rests on the `opusplan` alias in *Model configuration*. That alias plans
+Level 1 rests on the `opusplan` alias in *Model configuration*. That alias plans
 with Opus and switches to Sonnet for code generation and implementation. The
 workload table in *Building with Claude Sonnet 5.5* gives Sonnet bug fixes and
-checks against requirements. Tier 1 therefore holds named defects, stated
+checks against requirements. Level 1 therefore holds named defects, stated
 requirements and implementation from a given plan.
 
-Tier 2 rests on *Introducing Claude Sonnet 5.5*, which keeps complex,
+Level 2 rests on *Introducing Claude Sonnet 5.5*, which keeps complex,
 open-ended work that needs sustained judgment on Opus. *Choosing the right
 model* starts most workloads on Opus 5.5, and *Models overview* starts there
 when unsure.
 
 The two texts divide the work by the part the brief leaves open: routine in
-tier 1, and hard to get right or easy to get wrong unnoticed in tier 2. That
+level 1, and hard to get right or easy to get wrong unnoticed in level 2. That
 division rests on no source. It was chosen by measurement on `jev-1.14.0`.
 Against the earlier texts it sent fewer large tasks to the middle model and
 fewer middle tasks to the large one, on the case set and on briefs written
 afterwards.
 
-## The default level
+## The pick rule
 
-`fromMiddle`, in `src/core/parts/part.ts`, picks the level for both score questions.
-The scoring model returns a probability for each of the three levels. The router stays at the
+`fromMiddle`, in `src/core/parts/part.ts`, picks the level for the tier question and for the work question.
+The scoring model returns a probability for each of the three levels. The plugin stays at the
 middle level unless an end is more than a fixed factor times as likely as the
 middle. When both ends pass, the likelier end wins. Equal ends stay at the
 middle.
 
-The middle is the default level. In Claude Code, level 1 sets `sonnet` and
-the ladder's effort. In
+In Claude Code, level 1 sets `sonnet`, and
+the effort ladder sets the effort. In
 [OpenClaw](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-openclaw/README.md#routing),
 [Hermes](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-hermes/README.md#routing) and
 [omp](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-omp/README.md#routing), level 1 runs on the middle
 model where one is set, and keeps the model the harness would pick where none
-is. It sets the ladder's effort either way, unless the user set an effort. The
-router suggests the small model only on clear evidence. It suggests the
-large model for tier when that level has more than 0.71 of the middle's
-probability, as [the upward tier factor](#the-upward-tier-factor) explains.
+is. The effort ladder sets the effort either way, unless the user set an effort. The
+plugin suggests the small model only on clear evidence. For the tier question it suggests the
+large model when level 2 has more than 0.71 of the middle's
+probability, as [the upward factor of the tier question](#the-upward-factor-of-the-tier-question) explains.
 Two yes/no answers can make level 2 likelier before that test, as
 [the judgment and visible questions](#the-judgment-and-visible-questions)
 explain. The
 harnesses and routers surveyed in the
 [findings record](https://github.com/Akurganow/model-router/issues/57#issuecomment-6626365731)
 match this. Harnesses keep the user's model as the root, send side jobs down
-and send review or planning up. No source found routes with a middle default
+and send review or planning up. No source found routes from a middle level
 and picks the ends on demand, so the factors rest on measurement.
 
 | question | down, to level 0 | up, to level 2 |
@@ -108,14 +109,14 @@ added later names its source, its license and the basis of its label. Labels
 that the brief supports both ways carry `contested`.
 
 The factors were fitted on an earlier state of the set, called the fitting set
-below. It held 172 cases, with other labels for 18 of them and other texts for
-tiers 1 and 2. Two annotators had labelled its added cases blind, and a third
+below. It held 172 cases, with other labels for 18 of them and other tier texts for
+levels 1 and 2. Two annotators had labelled its added cases blind, and a third
 had settled their disagreements.
 
 Since the fit, three annotators who saw no tier text labelled every case
 blind. 18 labels were decided anew, and 26 cases were added for kinds of brief
-the set lacked, each with the label that most of the three gave it. The texts
-of tiers 1 and 2 were reworded, and the factors were kept. With the present
+the set lacked, each with the label that most of the three gave it. The tier texts
+of levels 1 and 2 were reworded, and the factors were kept. With the present
 texts, factors and yes/no questions, a `scripts/calibrate.ts` run on
 `jev-1.14.0` on 2026-12-11 gave 88% tier agreement, 174 of the 198 cases, and
 88% work agreement, 175 cases. The bar of the script is 85%, which is 169
@@ -156,7 +157,7 @@ cases.
 
 The old tier rule moved a near tie up, to the larger model. That sent 17 of
 the 172 cases of the fitting set to a larger model than their label. The new
-rule halves over-routing from 10% to 5% and leaves under-routing at 6%. A tier
+rule halves over-routing from 10% to 5% and leaves under-routing at 6%. A pick
 too low can fail and pay for a second attempt, so the 6% matters. It did not
 grow.
 
@@ -168,9 +169,9 @@ Agreement stays at 90%.
 The factors depend on the model that scored the run. Measure again before the
 pinned model changes.
 
-### The upward tier factor
+### The upward factor of the tier question
 
-The fit above set the upward tier factor to 1.41. The calibration set labels
+The fit above set this factor to 1.41. The calibration set labels
 cases, not the briefs that agents write, so a second measurement on
 `jev-1.14.0` in December 2026 checked the factor on real subagent briefs from
 Claude Code sessions. Two annotators who saw no tier text sorted each brief
@@ -179,7 +180,7 @@ document, a named API, a tool search) or other. The factor was then lowered
 from 1.41 to 0.71, which was chosen on two sets of briefs and confirmed on a
 third set that Jev had not scored before the choice.
 
-Briefs that the tier sends to the large model, by factor:
+Briefs that the tier question sends to the large model, by factor:
 
 | set | 1.41 | 0.71 |
 | --- | --- | --- |
@@ -194,14 +195,13 @@ On the 198 calibration cases, 0.71 gives 176 tier agreements, 1 pick too low
 and 21 too high, where 1.41 gave 171, 9 and 18. The share of all measured
 briefs sent to the large model goes from 19% to 32%.
 
-The same measurement tried new tier texts and a new brief text for the main
-agent. A gain that one set of briefs showed was not repeated on another, and
+The same measurement tried new tier texts and a new brief text. A gain that one set of briefs showed was not repeated on another, and
 neither change shipped.
 
 ### The judgment and visible questions
 
 The request asks two yes/no questions beside the tier and work questions.
-Their answers can raise the tier. `src/core/parts/tier.ts` holds them:
+Their answers can raise the tier level. `src/core/parts/tier.ts` holds them:
 
 - `judgment`: "Does `task` ask the agent for its own judgment?" Yes means that
   the agent must judge the quality of something, decide between options, name
@@ -214,18 +214,18 @@ Their answers can raise the tier. `src/core/parts/tier.ts` holds them:
 
 Each answer is the probability of yes. Let `j` be the `judgment` answer and
 `s` the `visible` answer, each clamped to the range from 0.01 to 0.99, so that
-no odds become zero or infinite. The router multiplies the tier's level-2
+no odds become zero or infinite. The plugin multiplies the tier question's level-2
 probability by a boost:
 
 ```text
 boost = max(1, (j / (1 - j)) ^ 1.5 * ((1 - s) / s) ^ 3 / 4)
 ```
 
-[The default level](#the-default-level) rule then picks the tier, with its
+[The pick rule](#the-pick-rule) then picks the tier level, with its
 factors, from the level-0 and level-1 probabilities and the boosted level-2
 probability. A task that asks for judgment, and whose wrong result the caller
 would not see, gets a boost above 1. The boost is never below 1, so the two
-answers can raise the tier and never lower it. `JUDGMENT_POWER`,
+answers can raise the tier level and never lower it. `JUDGMENT_POWER`,
 `VISIBLE_POWER` and `BOOST_DIVISOR` hold 1.5, 3 and 4. The work question and
 the effort do not use the two answers, and the routing line shows no number
 for them.
@@ -277,10 +277,10 @@ On the 198 calibration cases, the run on `jev-1.14.0` of 2026-12-11 that
 no tier pick too low and 24 too high. An offline count of the rule on recorded
 answers gave the same 174 agreements, 0 too low and 24 too high.
 
-## The role of the default agent
+## The fixed role text
 
-The scoring model reads the agent's role with the task. Claude Code's `general-purpose` and
-`claude` agents and omp's bundled `task` agent send one fixed text instead of
+The scoring model reads a role text with the task: the agent's description, or one fixed text. Claude Code's `general-purpose` and
+`claude` agents and omp's bundled `task` agent send one fixed role text instead of
 their harness's description. The text is `FIXED_ROLE` in `src/core/brief/brief.ts`.
 
 Under Claude Code's `extended` scope, a `general-purpose` or `claude` agent you
@@ -300,7 +300,7 @@ delegation backend only the goal, the context and the index of a task, so the
 plugin has no description to send.
 
 The harnesses word their descriptions differently, and a release can reword
-them again. A reworded role moves Jev's picks. `Explore`, `Plan` and omp's other
+them again. A reworded role text moves Jev's picks. `Explore`, `Plan` and omp's other
 agents keep their harness descriptions, so a harness rewording can still shift
 their picks. This was not measured. The fixed text keeps the Claude Code, omp and
 Hermes plugins on the input the calibration used. In `calibration.jsonl` every
@@ -309,21 +309,21 @@ general agent, as their `source` field shows.
 
 The measurement ran on 2026-11-05 with `jev-1.14.0`, on the fitting set of
 [How the factors were measured](#how-the-factors-were-measured). It used the
-122 of its 172 cases whose role starts with "General-purpose agent",
-with the same briefs and only the role swapped. The case that carries omp's `task` description
+122 of its 172 cases whose role text starts with "General-purpose agent",
+with the same briefs and only the role text swapped. The case that carries omp's `task` description
 is not among them. Two full runs of all 172 cases differed in 2 of 172
 tier picks.
 
-| Role variant | Agreement with labels, of 122 | Tier under-routing, of 122 |
+| Role text variant | Agreement with labels, of 122 | Tier under-routing, of 122 |
 | --- | --- | --- |
 | Calibrated `general-purpose` text | 112 | 9 |
 | The same text, repeat run | 113 | 8 |
 | omp's `task` description | 106 | 15 |
 | `claude` description | 106 | 15 |
-| No role | 104 | 16 |
+| No role text | 104 | 16 |
 
 Refitting the factors with 5-fold cross-validation (`scripts/rules/ratio-agree.ts`)
-on all 172 cases of the omp-role run gave 80% tier agreement, against 83% for the
+on all 172 cases of the run with omp's `task` description gave 80% tier agreement, against 83% for the
 current factors. Per-harness weights do not fix the shift. Fixing the input does.
 
 ## The work question and the arch
@@ -339,13 +339,13 @@ in `src/core/parts/work.ts`:
 - **2.** A long or delicate task: many steps or files, hidden edge cases, or a
   wrong result that would look right.
 
-The index follows [the default level](#the-default-level) rule. An end wins
+The work level follows [the pick rule](#the-pick-rule). An end wins
 only when Jev gives it more than 2.38 times the middle's probability for
-index 0, or more than 1.41 times for index 2.
+level 0, or more than 1.41 times for level 2.
 
-The middle is the default because index 1 maps to `medium` on Sonnet and
+Staying at level 1 suits the work question, because level 1 maps to `medium` on Sonnet and
 Opus. *Model configuration* gives `medium` as Claude Code's default effort for
-Opus 5.5, Sonnet 5.5 and Haiku 5.5. The router leaves that default only on
+Opus 5.5, Sonnet 5.5 and Haiku 5.5. The plugin leaves that default only on
 clear evidence.
 
 Haiku's row starts at `medium` and ends at `xhigh`. *Prompting Claude Haiku
@@ -360,8 +360,8 @@ cost and intelligence* measured Opus 5.5 at `xhigh` only 1.4 points above
 
 The plugin sets the subagent's model at `agent.spawn` and its effort on the
 subagent's requests, so the subagent starts with both. A call that names an
-effort gets a model and keeps its effort. A call that names a model is not
-routed.
+effort gets a model and keeps its effort. A call that names a model passes
+through.
 
 Claude Code resolves a subagent's model from the call's `model` first, then
 the agent definition, then `CLAUDE_CODE_SUBAGENT_MODEL`. A model that a mod
@@ -382,10 +382,10 @@ user's global effort for subagents, so the OpenClaw plugin keeps it and sets no
 > or two fix rounds in a row make no progress.
 >
 > - If the report shows skipped steps (a file not read, tests not run),
->   re-dispatch on the same tier at higher effort.
-> - Otherwise re-dispatch one tier up with a new brief that states what
+>   re-dispatch in the same slot at higher effort.
+> - Otherwise re-dispatch one slot up with a new brief that states what
 >   failed.
-> - Level 0 goes one tier up on its first failure, skipped steps included.
+> - Level 0 goes one slot up on its first failure, skipped steps included.
 > - Above opus, re-dispatch opus at `high`, then at `xhigh`. Use fable only
 >   when the user opted in. Otherwise stop and report.
 
@@ -402,8 +402,8 @@ Each part has a source:
 - *Optimizing for cost and intelligence* measured Haiku 5.5 and Sonnet 5.5
   executors. They called an Opus 5.5 advisor on none of 198 GPQA questions. A
   subagent seldom reports that it is stuck, so a failed check counts as well.
-- A tier-0 failure means the brief left a choice, and that is tier-1 work. So
-  level 0 does not retry on its own tier.
+- A level-0 failure means the brief left a choice, and that is level-1 work. So
+  level 0 does not retry on the same model.
 - *Models overview* moves to Fable 5.1 only when Opus 5.5 at higher effort
   still falls short.
 - *Model configuration* says Claude Code bills Fable requests to usage credits
@@ -412,18 +412,18 @@ Each part has a source:
 
 ## Known limits
 
-- Provider aliases point at older models. On Amazon Bedrock, Google Cloud's
+- Platform aliases point at older models. On Amazon Bedrock, Google Cloud's
   Agent Platform and Microsoft Foundry, *Model configuration* maps `sonnet` to
   Sonnet 4.5 and `haiku` to Haiku 4.5. Foundry maps `opus` to Opus 4.6 as
-  well. On these providers the tiers save less and run an older generation.
+  well. On these platforms the smaller models save less and run an older generation.
 - *Pricing* bills a Haiku 5.5 request at $0.50 / $2.50 per million tokens once
-  its prompt passes 100,000 tokens. That is five times the base rate. A tier-0
+  its prompt passes 100,000 tokens. That is five times the base rate. A level-0
   subagent that reads many files can cross that line.
-- On tier-1 tasks, Sonnet 5.5 at `medium` might cost more per solved task than
+- On level-1 tasks, Sonnet 5.5 at `medium` might cost more per solved task than
   Opus 5.5 at `low`. *Optimizing for cost and intelligence* measured Opus 5.5
   at `low` solving 87.4% of a SWE-bench Pro subset for $0.12 per solved task.
   Sonnet 5 at its default solved 77.4% for $0.84. Sonnet 5.5 is not in that
-  table, and tier-1 tasks are smaller than SWE-bench Pro. The question stays
+  table, and level-1 tasks are smaller than SWE-bench Pro. The question stays
   open.
 
 ## Sources

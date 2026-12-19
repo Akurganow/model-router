@@ -30,7 +30,7 @@ for (const [gateway, url] of [
 	["direct-us", "https://api.us.typesafe.ai/v1/systemone"],
 	["openrouter-us", "https://us.openrouter.ai/api/v1/systemone"],
 	// Claude Code hands the plugin the option's default for a stored value
-	// outside the option's list, as docs/clients.md, "Hooks module", says. So
+	// outside the option's list, as docs/harnesses.md, "Hooks module", says. So
 	// an unknown value never reaches the plugin here, and the call routes as
 	// the default.
 	["unknown", TYPESAFE_URL],
@@ -85,7 +85,7 @@ test(
 );
 
 test(
-	"when both providers fail the skip line names each in order",
+	"when both providers fail the skipped line names each in order",
 	{ options: { ...BOTH_KEYS, gateway: "openrouter-first" } },
 	async ($, on) => {
 		const h = await retried($, on, {

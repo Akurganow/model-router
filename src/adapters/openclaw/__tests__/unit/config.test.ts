@@ -155,7 +155,7 @@ describe("registration", () => {
 	it("registers the tool with its description text", () => {
 		assert.equal(
 			setup().tool().description,
-			"Reads the router's settings. It returns the provider, the gateway, the scope, the scoring models, the three models, and whether each key the settings allow is set. It changes nothing and never returns a key.",
+			"Reads the plugin's settings. It returns the provider, the gateway, the scope, the scoring models, the three models, and whether each key the settings allow is set. It changes nothing and never returns a key.",
 		);
 	});
 

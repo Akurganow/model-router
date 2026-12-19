@@ -50,13 +50,13 @@ type ValueText<V extends string> = {
 const TEXTS: Readonly<Record<ValueSetting, ValueText<string>>> = {
 	provider: {
 		values: PROVIDERS,
-		about: "whose model scores subagent calls",
-		question: "Which provider's model should score subagent calls?",
+		about: "whose model scores subagent tasks",
+		question: "Which provider's model should score subagent tasks?",
 		consequences: {
 			typesafe: "Jev from TypeSafe",
-			openai: "OpenAI's decision model",
-			google: "Google's decision model",
-			perplexity: "Perplexity's decision model",
+			openai: "OpenAI's scoring model",
+			google: "Google's scoring model",
+			perplexity: "Perplexity's scoring model",
 		},
 	} satisfies ValueText<Provider>,
 	gateway: {
@@ -75,10 +75,10 @@ const TEXTS: Readonly<Record<ValueSetting, ValueText<string>>> = {
 	} satisfies ValueText<Gateway>,
 	scope: {
 		values: SCOPE_VALUES,
-		about: "which agent calls the router routes",
-		question: "Which agent calls should the router route?",
+		about: "which tasks the plugin routes",
+		question: "Which tasks should the plugin route?",
 		consequences: {
-			core: "the default agents only",
+			core: "only the agents the README lists for core",
 			extended: "also other agents, as the README lists",
 		},
 	} satisfies ValueText<Scope>,
@@ -151,7 +151,7 @@ export const settingsOf = (stored: Stored): Settings | NoChoice =>
  * Returns the value the stored scope reads as: the default for a silent text,
  * and the default scope only when the stored scope itself is not valid. The
  * other settings play no part: a valid stored scope decides which calls get the
- * skip line of another setting that is not valid.
+ * skipped line of another setting that is not valid.
  */
 export function scopeOf(stored: Stored): Scope {
 	const { scope } = migrate(stored).stored;
@@ -384,11 +384,11 @@ export const modelsAlready = (
 	held === text ? unchanged("models", alreadyValue(text)) : undefined;
 
 export const toolDescription = (): string =>
-	`Reads the router's settings. With no input it returns the provider, gateway, scope and models, and whether each key the settings allow is set. With a setting name (${VALUE_SETTINGS.join(", ")}) the plugin asks the person in its own dialog and writes their choice; never pass a value for these. With models and a string, the tool writes that string as the models setting at the person's request, for example {typesafe:jev-latest, openai:gpt-6-luna}. Never pass a key.`;
+	`Reads the plugin's settings. With no input it returns the provider, gateway, scope and models, and whether each key the settings allow is set. With a setting name (${VALUE_SETTINGS.join(", ")}) the plugin asks the person in its own dialog and writes their choice; never pass a value for these. With models and a string, the tool writes that string as the models setting at the person's request, for example {typesafe:jev-latest, openai:gpt-6-luna}. Never pass a key.`;
 
 /** Returns the description of the read-only settings tool. `returned` lists what a call returns. */
 export const readOnlyToolDescription = (returned: readonly string[]): string =>
-	`Reads the router's settings. It returns ${returned.join(", ")}, and whether each key the settings allow is set. It changes nothing and never returns a key.`;
+	`Reads the plugin's settings. It returns ${returned.join(", ")}, and whether each key the settings allow is set. It changes nothing and never returns a key.`;
 
 export const TOOL_LABEL = "Model Router settings";
 

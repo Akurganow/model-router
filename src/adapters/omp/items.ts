@@ -78,7 +78,7 @@ const seanceGate = (name: string) =>
 		: undefined;
 
 // The batch reads the tool input, because the spawn event's patterns hold the agent's default when the item sets no model.
-// Source: docs/clients.md#omp-per-call-model.
+// Source: docs/harnesses.md#omp-per-call-model.
 const modelGate = (model: unknown) =>
 	model === undefined ? undefined : setsOwnModel("the item");
 

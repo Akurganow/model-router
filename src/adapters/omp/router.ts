@@ -67,7 +67,7 @@ function createRouter(omp: OmpImports, pi: Pi) {
 
 	/**
 	 * Scores the eligible items of a task call and reports one line per item.
-	 * Reports one skip line for every in-scope item when a batch gate closes or
+	 * Reports one skipped line for every in-scope item when a batch gate closes or
 	 * omp's tool call timeout leaves too little time to score. Returns nothing
 	 * when the call is not a task call, holds no eligible item, or holds none in
 	 * scope.
@@ -82,7 +82,7 @@ function createRouter(omp: OmpImports, pi: Pi) {
 		const eligible = eligibleItems(tasks);
 		if (eligible.length === 0) return;
 		const stored = await readSettings(omp, ctx.cwd);
-		// Unreadable settings leave the core scope's items to get the skip line.
+		// Unreadable settings leave the core scope's items to get the skipped line.
 		// Readable settings use their stored scope, even when another setting is
 		// not valid. The default applies only when the scope itself is not valid.
 		const scope = stored === undefined ? DEFAULT_SCOPE : scopeOf(stored);
@@ -118,9 +118,9 @@ function createRouter(omp: OmpImports, pi: Pi) {
 	 * as a suffix where the plugin sets one. The slots are read again, so a
 	 * role returned here resolved in this call. Returns nothing when the spawn
 	 * is not a task spawn, no routed decision matches, or a slot with no model
-	 * sets no effort. When a gate closes since the batch, it reports a skip line
-	 * for the item and returns nothing. When the line differs from the batch
-	 * line, it reports the new line for the item.
+	 * sets no effort. When a gate closes since the batch, it reports a skipped line
+	 * for the item and returns nothing. When the line differs from the batch's
+	 * routing line, it reports the new line for the item.
 	 */
 	async function onSpawn(
 		event: SpawnEvent,
@@ -131,7 +131,7 @@ function createRouter(omp: OmpImports, pi: Pi) {
 		const routed = taken?.stored.routed;
 		if (!taken || !routed) return;
 		const gates = await checkGates(omp, pi, ctx, event);
-		// omp drops a note that comes without a model, so a spawn-time line goes out like the batch line.
+		// omp drops a note that comes without a model, so a spawn-time line goes out like the routing line.
 		if ("closed" in gates)
 			return void report(ctx, [entry(taken.index, skippedLine(gates.closed))]);
 		const patterns = event.patterns ?? [];

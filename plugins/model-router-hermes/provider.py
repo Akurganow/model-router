@@ -17,7 +17,7 @@ class ModelRouterProvider(DelegationProvider):
         return CONSTANTS["backend"]
 
     def is_available(self):
-        # False would fail delegation closed; the router answers every task itself.
+        # False would fail delegation closed; the plugin answers every task itself.
         return True
 
     def task_parameters(self, config):

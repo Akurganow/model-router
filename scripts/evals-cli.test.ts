@@ -122,10 +122,10 @@ test("a failing case is named and exits 1", () => {
 	process.env[KEY_ENV] = "k";
 	process.env[TYPESAFE_KEY] = "k";
 	assert.equal(
-		main(run(), (c) => resultFor(c, ["no decision line"])),
+		main(run(), (c) => resultFor(c, ["no routed line"])),
 		1,
 	);
-	assert.deepEqual(out, ["one: FAIL no decision line"]);
+	assert.deepEqual(out, ["one: FAIL no routed line"]);
 });
 
 test("cases with the same warning print it once on stderr, keep it in each result and still pass", () => {

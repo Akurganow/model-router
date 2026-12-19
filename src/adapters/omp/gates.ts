@@ -71,7 +71,7 @@ export async function openBatch(
  * unset when it has none. omp finds a model for `smol` and `slow` by itself,
  * and for `midl` only when modelRoles names it. A role omp has no model for
  * would fail the child with `No model selected.` Never throws.
- * Source: docs/clients.md#omp-model-roles.
+ * Source: docs/harnesses.md#omp-model-roles.
  */
 export function slotModel(ctx: Context, slot: Slot): SlotModel {
 	const role = ROLE_MARK + ROLE_NAMES[slot];

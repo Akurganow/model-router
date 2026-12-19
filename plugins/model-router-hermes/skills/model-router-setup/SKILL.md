@@ -5,7 +5,7 @@ description: Use to set up model-router in Hermes Agent, to find why routing is 
 
 # model-router setup for Hermes Agent
 
-model-router is the `delegate_task` backend of Hermes Agent. It scores each delegated task with the decision model of the chosen provider, on the provider's own API or through OpenRouter. It sets the task's effort from a fixed ladder. It gives the task the person's `small_model` for lookup work, `middle_model` for bounded judgment or `large_model` for open judgment. It never routes the main turn.
+model-router is the `delegate_task` backend of Hermes Agent. It scores each delegated task with the scoring model of the chosen provider, on the provider's own API or through OpenRouter. It sets the task's effort from the effort ladder. It gives the task the person's `small_model` for lookup work, `middle_model` for bounded judgment or `large_model` for open judgment. It never routes the main turn.
 
 ## What set up means
 
@@ -89,9 +89,9 @@ When the person wants another scoring model for one provider, follow these steps
 
 - `provider` names whose model scores. It takes these values, and `typesafe` is the default:
   - `typesafe - Jev from TypeSafe`
-  - `openai - OpenAI's decision model`
-  - `google - Google's decision model`
-  - `perplexity - Perplexity's decision model`
+  - `openai - OpenAI's scoring model`
+  - `google - Google's scoring model`
+  - `perplexity - Perplexity's scoring model`
   - [What each company does with the text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#what-each-company-does-with-the-text) says more.
 - `gateway` says how OpenRouter is used to reach the provider. OpenRouter is a gateway, never a provider. It takes these values, and `direct` is the default:
   - `direct - the provider's own API only`
@@ -115,7 +115,7 @@ When the person wants another scoring model for one provider, follow these steps
 - A valid value from a session on a messaging platform prints `<setting> unchanged: only a local session can change it`, then the current line. Hermes CLI, TUI and Desktop sessions are local.
 - A failed write prints `<setting> unchanged: <reason>`.
 - A stored value outside a setting's values is not valid. Routing then skips every task with `<setting> not valid: run setup`, and the plugin sends no request.
-- Hermes passes such a stored value on as stored. The Desktop settings form refuses to save a value outside the choices, and it leaves such a stored value alone when it saves another field. [Hermes registration and settings](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#hermes-registration-and-settings) holds both facts.
+- Hermes passes such a stored value on as stored. The Desktop settings form refuses to save a value outside the choices, and it leaves such a stored value alone when it saves another field. [Hermes registration and settings](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#hermes-registration-and-settings) holds both facts.
 
 ### A retired provider value
 

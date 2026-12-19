@@ -17,7 +17,7 @@ globs:
   README uses absolute addresses only.
 - Each link has its own text. No two links on a page read the same.
 - What a harness itself does is a harness fact. It goes into
-  `docs/clients.md` as a plain statement. Its evidence goes onto the
+  `docs/harnesses.md` as a plain statement. Its evidence goes onto the
   harness's evidence page of the wiki, in the form that
   [Adding evidence](https://github.com/Akurganow/model-router/wiki#adding-evidence)
   gives.

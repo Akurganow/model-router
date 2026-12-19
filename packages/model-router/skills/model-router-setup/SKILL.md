@@ -8,7 +8,7 @@ description: >
 
 # model-router setup for Oh My Pi
 
-model-router scores each routed `task` spawn with the decision model of the chosen provider, on the provider's own API or through OpenRouter. It gives the spawn the `smol` role for lookup work, the `midl` role for bounded judgment, or the `slow` role for open judgment. It also sets the effort.
+model-router scores each routed `task` spawn with the scoring model of the chosen provider, on the provider's own API or through OpenRouter. It gives the spawn the `smol` role for lookup work, the `midl` role for bounded judgment, or the `slow` role for open judgment. It also sets the effort.
 
 ## What set up means
 
@@ -95,7 +95,7 @@ When the person wants another scoring model for one provider, follow these steps
 - The `gateway` line names the paths of its value in order, with the provider's name for the direct path and the provider's US path, as in `gateway: openrouter-first (openrouter, then openai)`.
 - A stored value outside its setting's list is not valid. The plugin then routes no task, and each task skips with `<setting> not valid: run setup`.
 - The tool prints `<setting>: <stored text> (not valid: use one of <values>)` for that setting, and each valid setting as `<setting>: <value>`, in the usual order. The gateway line names nobody, and no key line prints.
-- omp passes a stored value on as stored, so the skip line shows in omp, as [omp manifest and settings](https://github.com/Akurganow/model-router/blob/main/docs/clients.md#omp-manifest-and-settings) says.
+- omp passes a stored value on as stored, so the skipped line shows in omp, as [omp manifest and settings](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-manifest-and-settings) says.
 - The tool takes two optional inputs: `setting`, which is `provider`, `gateway` or `scope`, and `models`.
 - With `setting`, the plugin asks the person in its own dialog and writes the value the person picks. The tool takes no value from the agent for these.
 - With `models` set to a string, the plugin writes that text to the global setting at once, with no dialog.
@@ -110,9 +110,9 @@ When the person wants another scoring model for one provider, follow these steps
 
 - `provider` takes these values. `typesafe` is the default.
   - `typesafe - Jev from TypeSafe`
-  - `openai - OpenAI's decision model`
-  - `google - Google's decision model`
-  - `perplexity - Perplexity's decision model`
+  - `openai - OpenAI's scoring model`
+  - `google - Google's scoring model`
+  - `perplexity - Perplexity's scoring model`
   - [What each company does with the text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#what-each-company-does-with-the-text) says more.
 - `gateway` takes these values. `direct` is the default.
   - `direct - the provider's own API only`
@@ -173,7 +173,7 @@ To move a retired value, follow these steps in order:
 ### Scope
 
 - `scope` takes these values. `core` is the default.
-  - `core - the default agents only`
+  - `core - only the agents the README lists for core`
   - `extended - also other agents, as the README lists`
 - `core` is the default and routes the bundled `task` agent only.
 - `extended` routes every agent whose model the person did not set, bundled agents included.
@@ -190,7 +190,7 @@ To move a retired value, follow these steps in order:
 - A key counts as set when either place holds a non-blank value.
 - A key variable reaches the environment of every process omp starts.
 - The person adds a key with `/login typesafe` or `/login openrouter`, or with `omp login <provider>` outside a session. For OpenAI or Google, the person stores the credential the way omp stores one for that provider, or sets the variable. The plugin never asks for a key.
-- With no key for any path the `provider` and `gateway` settings allow, every call skips with `key unset`.
+- With no key for any path the `provider` and `gateway` settings allow, every item skips with `key unset`.
 
 ### Models
 
@@ -203,7 +203,7 @@ To move a retired value, follow these steps in order:
 
 ### The routed line
 
-- Each batch prints one line that starts with `model-router`. Entries are numbered by position in the call and joined with ` | `.
+- Each batch prints one routing line that starts with `model-router`. Entries are numbered by position in the call and joined with ` | `.
 - A routed entry reads `L<level> <role or slot state> · <effort or kept label> · p=<tier>/<work>`, such as `L1 @midl · medium · p=0.66/0.72`.
 - A level with no model shows the slot, as `L0 small model unset`, `L1 middle model unset` or `L2 large model unset`.
 - A kept label replaces the effort: `caller effort` when the item's own `effort` applies, `config effort` when a thinking level comes from omp's settings or the role, and `no model patterns` when the spawn has none.

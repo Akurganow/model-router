@@ -80,7 +80,7 @@ describe("Claude Code reply and effort edge cases", () => {
 	});
 });
 
-describe("decision line suffix", () => {
+describe("routing line suffix", () => {
 	const line = async (extra: Answers, run: Omit<Call, "reply"> = {}) =>
 		(await routed({ tier: 1, work: 1, ...extra }, run)).logs[0];
 	const BASE = "L1 sonnet · medium · p=0.90/0.90";

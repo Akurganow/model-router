@@ -85,7 +85,7 @@ test("the tool is essential, needs the write tier and takes an optional setting 
 	const tool = world.tools[TOOL_NAME];
 	assert.equal(
 		tool?.description,
-		"Reads the router's settings. With no input it returns the provider, gateway, scope and models, and whether each key the settings allow is set. With a setting name (provider, gateway, scope) the plugin asks the person in its own dialog and writes their choice; never pass a value for these. With models and a string, the tool writes that string as the models setting at the person's request, for example {typesafe:jev-latest, openai:gpt-6-luna}. Never pass a key.",
+		"Reads the plugin's settings. With no input it returns the provider, gateway, scope and models, and whether each key the settings allow is set. With a setting name (provider, gateway, scope) the plugin asks the person in its own dialog and writes their choice; never pass a value for these. With models and a string, the tool writes that string as the models setting at the person's request, for example {typesafe:jev-latest, openai:gpt-6-luna}. Never pass a key.",
 	);
 	assert.equal(tool?.loadMode, "essential");
 	assert.equal(tool?.approval, "write");
@@ -208,10 +208,10 @@ test("the scope dialog lists a stored extended first, then core", async () => {
 	await world.callTool({ setting: "scope" });
 	assert.deepEqual(world.dialogs, [
 		{
-			title: "Which agent calls should the router route?",
+			title: "Which tasks should the plugin route?",
 			options: [
 				"extended - also other agents, as the README lists",
-				"core - the default agents only",
+				"core - only the agents the README lists for core",
 			],
 		},
 	]);

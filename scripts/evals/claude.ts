@@ -5,7 +5,7 @@ import type { Driver, Observed } from "./types.ts";
 const SPAWN_TOOL = "Agent";
 // `$.ui.log` reaches a stream-json host as a system event of this subtype.
 const LOG_SUBTYPE = "ui_log";
-// The mod writes "L<tier> <model> · <effort> · p=<tier>/<work>"; the host may prefix its name.
+// The plugin writes "L<tier> <model> · <effort> · p=<tier>/<work>"; the host may prefix its name.
 const DECISION_LINE =
 	/^(?:model-router )?L(?<tier>[012]) (?<target>\S+) · (?<effort>caller effort|[^\s·]+) · p=\d+(?:\.\d+)?\/\d+(?:\.\d+)?/;
 

@@ -341,13 +341,13 @@ var DEFAULT_SCOPE = SCOPE_VALUES[0];
 var TEXTS = {
   provider: {
     values: PROVIDERS,
-    about: "whose model scores subagent calls",
-    question: "Which provider's model should score subagent calls?",
+    about: "whose model scores subagent tasks",
+    question: "Which provider's model should score subagent tasks?",
     consequences: {
       typesafe: "Jev from TypeSafe",
-      openai: "OpenAI's decision model",
-      google: "Google's decision model",
-      perplexity: "Perplexity's decision model"
+      openai: "OpenAI's scoring model",
+      google: "Google's scoring model",
+      perplexity: "Perplexity's scoring model"
     }
   },
   gateway: {
@@ -365,10 +365,10 @@ var TEXTS = {
   },
   scope: {
     values: SCOPE_VALUES,
-    about: "which agent calls the router routes",
-    question: "Which agent calls should the router route?",
+    about: "which tasks the plugin routes",
+    question: "Which tasks should the plugin route?",
     consequences: {
-      core: "the default agents only",
+      core: "only the agents the README lists for core",
       extended: "also other agents, as the README lists"
     }
   }

@@ -111,11 +111,11 @@ function routable(spawn: AgentSpawn, scope: Scope): boolean {
 }
 
 /**
- * Only Claude Code's own default agents send the fixed role text. An agent a user defines under the same name sends its own description.
+ * Only Claude Code's own built-in agents send the fixed role text. An agent a user defines under the same name sends its own description.
  */
 function roleFor(agent: string): string {
 	const offer = offered.get(agent);
-	// The mod registers after Claude Code's offers, so an agent with no offer is the built-in.
+	// The plugin registers after Claude Code's offers, so an agent with no offer is the built-in.
 	const own = offer === undefined || offer.source === BUILT_IN;
 	return FIXED_ROLE_AGENTS.has(agent) && own
 		? FIXED_ROLE

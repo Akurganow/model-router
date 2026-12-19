@@ -6,7 +6,7 @@ says what the plugin sends, where it goes, and what the plugin keeps. Effective
 
 ## Where requests go
 
-The plugin asks a decision model to score each `delegate_task` task it routes.
+The plugin asks a model to score each `delegate_task` task it routes.
 It never scores the main turn. The model answers on one or two paths:
 
 - the direct path: the provider's own API, with the provider's key
@@ -83,11 +83,11 @@ JSON body holds:
   most 3,000 characters, prepared the same way. Goal and context together stay
   within 12,000 characters, and the context is left out when less than 500
   characters of room remain
-- the agent text, the request's `role` field: one fixed text that ships with
+- the role text, the request's `role` field: one fixed text that ships with
   the plugin. Hermes passes this backend the goal, the context, the task's
   index and the parameters the plugin declares, so the plugin has no agent
   description to send.
-  [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-role-of-the-default-agent)
+  [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text)
   says why the text is fixed
 - the task's `description` parameter, when the delegating model sets one, or
   an empty description. The plugin masks its token-shaped strings as it masks
@@ -152,7 +152,7 @@ The companies' own pages are linked at
 
 The plugin keeps no file of its own. In memory it holds the routing-budget
 record, which has the start and end times of the current call, and the last 128
-distinct log lines. Both leave when the gateway or the plugin host stops.
+distinct routing lines. Both leave when the gateway or the plugin host stops.
 
 It reads a key only for a company that the `provider` and `gateway` settings
 allow. It reads the key through Hermes's own secret reader, from the variable

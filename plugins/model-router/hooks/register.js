@@ -600,13 +600,13 @@ var LABEL_SEPARATOR = " - ";
 var TEXTS = {
   provider: {
     values: PROVIDERS,
-    about: "whose model scores subagent calls",
-    question: "Which provider's model should score subagent calls?",
+    about: "whose model scores subagent tasks",
+    question: "Which provider's model should score subagent tasks?",
     consequences: {
       typesafe: "Jev from TypeSafe",
-      openai: "OpenAI's decision model",
-      google: "Google's decision model",
-      perplexity: "Perplexity's decision model"
+      openai: "OpenAI's scoring model",
+      google: "Google's scoring model",
+      perplexity: "Perplexity's scoring model"
     }
   },
   gateway: {
@@ -624,10 +624,10 @@ var TEXTS = {
   },
   scope: {
     values: SCOPE_VALUES,
-    about: "which agent calls the router routes",
-    question: "Which agent calls should the router route?",
+    about: "which tasks the plugin routes",
+    question: "Which tasks should the plugin route?",
     consequences: {
-      core: "the default agents only",
+      core: "only the agents the README lists for core",
       extended: "also other agents, as the README lists"
     }
   }
@@ -763,7 +763,7 @@ function modelsWrite(text) {
 }
 var modelsCallOf = (setting, models) => typeof models === "string" && setting === void 0 ? { text: models } : { refused: BAD_MODELS_CALL };
 var modelsAlready = (held, text) => held === text ? unchanged("models", alreadyValue(text)) : void 0;
-var toolDescription = () => `Reads the router's settings. With no input it returns the provider, gateway, scope and models, and whether each key the settings allow is set. With a setting name (${VALUE_SETTINGS.join(", ")}) the plugin asks the person in its own dialog and writes their choice; never pass a value for these. With models and a string, the tool writes that string as the models setting at the person's request, for example {typesafe:jev-latest, openai:gpt-6-luna}. Never pass a key.`;
+var toolDescription = () => `Reads the plugin's settings. With no input it returns the provider, gateway, scope and models, and whether each key the settings allow is set. With a setting name (${VALUE_SETTINGS.join(", ")}) the plugin asks the person in its own dialog and writes their choice; never pass a value for these. With models and a string, the tool writes that string as the models setting at the person's request, for example {typesafe:jev-latest, openai:gpt-6-luna}. Never pass a key.`;
 var BAD_MODELS_CALL = "Pass setting alone, or models as a text alone.";
 var badCall = () => `Unknown setting. Pass no setting, or one of: ${VALUE_SETTINGS.join(", ")}`;
 function describeCommand(setting) {

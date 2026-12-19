@@ -5,7 +5,7 @@ description: Use to check or change the model-router setup in OpenClaw, such as 
 
 # model-router setup for OpenClaw
 
-model-router scores each routed `sessions_spawn` call with the decision model of the chosen provider, on the provider's own API or through OpenRouter. It sets the subagent's `model` from the person's `small_model`, `middle_model` or `large_model`, and its `thinking` from a fixed ladder of efforts.
+model-router scores each routed `sessions_spawn` call with the scoring model of the chosen provider, on the provider's own API or through OpenRouter. It sets the subagent's `model` from the person's `small_model`, `middle_model` or `large_model`, and its `thinking` from the effort ladder.
 
 ## What set up means
 
@@ -111,9 +111,9 @@ openrouter key: unset
 
 - `provider` takes these values. `typesafe` is the default.
   - `typesafe - Jev from TypeSafe`
-  - `openai - OpenAI's decision model`
-  - `google - Google's decision model`
-  - `perplexity - Perplexity's decision model`
+  - `openai - OpenAI's scoring model`
+  - `google - Google's scoring model`
+  - `perplexity - Perplexity's scoring model`
   - [What each company does with the text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#what-each-company-does-with-the-text) says more.
 - `gateway` takes these values. `direct` is the default.
   - `direct - the provider's own API only`
@@ -159,7 +159,7 @@ openrouter key: unset
 ### Scope
 
 - `scope` takes these values. `core` is the default.
-  - `core - the default agents only`
+  - `core - only the agents the README lists for core`
   - `extended - also other agents, as the README lists`
 - `core` routes the spawn of the requesting agent itself: a spawn with no `agentId`, or with the requester's own id, and a `runtime` that is absent or `subagent`.
 - `extended` also routes the spawn of any other configured agent that does not set its own model.
@@ -194,9 +194,9 @@ openrouter key: unset
 
 - Level 0 sets `thinking` to `medium`, `high` or `xhigh`. Level 1 and 2 set `low`, `medium` or `high`. The work question picks the value. The plugin never sets `max`, `ultra`, `adaptive`, `minimal` or `off`.
 - The plugin keeps an effort the person set: the spawn's own `thinking` (the line shows `caller effort`), `agents.defaults.subagents.thinking`, or under `core` the requester's `subagents.thinking` (the line shows `config effort`).
-- Under `extended`, the ladder effort replaces a `subagents.thinking` set on the requesting or target agent. A global `agents.defaults.subagents.thinking` still wins.
+- Under `extended`, the effort ladder's effort replaces a `subagents.thinking` set on the requesting or target agent. A global `agents.defaults.subagents.thinking` still wins.
 
-### The log line
+### The routing line
 
 - OpenClaw shows no line in the chat. The plugin writes one line per routed or skipped spawn to the Gateway log. The line starts with `model-router`.
 - A routed line reads `L<level> <model or slot state> · <effort or kept label> · p=<tier>/<work>`. The model is the slot string as written. An unset slot shows `<slot> model unset`, and that spawn keeps OpenClaw's model.

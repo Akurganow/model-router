@@ -30,7 +30,7 @@ for (const tier of LEVELS)
 type Unset = {
 	readonly level: Level;
 	readonly role: "@smol" | "@midl" | "@slow";
-	// What the spawn hook returns as the model, and the notes after the batch line.
+	// What the spawn hook returns as the model, and the notes after the routing line.
 	readonly model: string | readonly string[] | undefined;
 	readonly after: readonly string[];
 };
