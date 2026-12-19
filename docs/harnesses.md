@@ -821,6 +821,8 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Hermes#
 - Hermes routes the tasks of a call in one loop, in index order, in the thread that runs the call. It builds the children after the loop ends.
   `delegate_task` is exempt from the generic sequential tool deadline, so Hermes puts no timeout around `route_task`.
 - The main session's turn is not routed through the provider. Only `delegate_task` tasks are, and internal callers that pass their own credentials bypass the backend.
+- `delegate_task` with `action='continue'` runs a finished child again, under its subagent id and its session id. While the parent's process still holds the child, the child resumes on the route it had, and Hermes calls no `route_task`.
+  After a restart Hermes calls `route_task` again, with the task's goal and the declared parameters the task carried, and without its context. The child keeps the model it ran on and takes the effort of the new route. A new route on another provider or base URL refuses the continue.
 - `label` is short text shown with the child's progress and result. Every result entry of a task routed by a non-default backend carries `route`, with the backend and what the child runs on, and `label` when the route sets one.
 - A delegated task takes the routed model and effort, each task of a call its own, in process and under `plugins.isolation: host`.
   The child session runs with the route's `model` and with `reasoning_config = {enabled: true, effort: <the route's effort>}`.
