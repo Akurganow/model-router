@@ -142,7 +142,7 @@ When the person wants another scoring model for one provider, follow these steps
   - Perplexity: `PERPLEXITY_API_KEY`, form secret `perplexity_api_key`. Get a key at https://console.perplexity.ai.
   - OpenRouter: `OPENROUTER_API_KEY`, form secret `openrouter_api_key`. Get a key at https://openrouter.ai.
 - The plugin's settings form in Hermes Desktop also sets each key, and Hermes stores it under that variable.
-- Hermes's own OpenRouter, OpenAI and Gemini providers and its Perplexity web search read the same keys, and a key saved for the plugin may serve the person's own Hermes session too. Setting `model.provider` keeps another provider. [Keys](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-hermes/README.md#keys) gives the facts, including the `GOOGLE_API_KEY` order and the `model.key_env` limit.
+- Hermes's own OpenRouter, OpenAI and Gemini providers and its Perplexity web search read the same keys, and a key saved for the plugin may serve the person's own Hermes session too. Setting `model.provider` keeps another provider. Hermes's own Gemini provider reads `GOOGLE_API_KEY` before `GEMINI_API_KEY`, unless `model.key_env` names a variable for it, so a Google key under `GOOGLE_API_KEY` is not used for scoring.
 - No other credential of Hermes serves as a scoring key.
 - A key in the environment is visible to every process Hermes starts.
 - With no key for any path the `gateway` setting allows, every task without a `level` skips with `key unset`.
@@ -151,7 +151,7 @@ When the person wants another scoring model for one provider, follow these steps
 
 - `models` takes the short form, such as `{typesafe:jev-latest, openai:gpt-6-luna}`, a JSON object, or a native object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
 - The person sets `models` in the settings form in Hermes Desktop, or with `hermes config set plugins.entries.model-router-hermes.settings.models '<text>'`. Run the command only on the person's word.
-- The Python passes the stored value to the Node step, which decides whether it is valid. A value that is not valid stops routing. A task with a level skips with `models not valid: run setup` after the `<setting> not valid` gate. A task without one meets that check in its Node step after every gate, so it can skip with an earlier reason, such as `key unset`. [The gates](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-hermes/README.md#the-gates) give the order.
+- The Python passes the stored value to the Node step, which decides whether it is valid. A value that is not valid stops routing. A task with a level skips with `models not valid: run setup` after the `<setting> not valid` gate. A task without one meets that check in its Node step after every gate, so it can skip with an earlier reason, such as `key unset`. The gates run in this order: `<setting> not valid: run setup`, `no US-only address for <provider>: run setup`, `key unset`, `subagent model set`, `node not found`, `timeout`.
 - A model name goes as written on the provider's own API, and that API's documentation lists the names. [The model name on each path](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-model-name-on-each-path) says what OpenRouter does with a name.
 - The plugin writes no setting when it loads.
 

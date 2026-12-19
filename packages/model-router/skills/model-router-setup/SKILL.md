@@ -165,7 +165,7 @@ To move a retired value, follow these steps in order:
 ### Scoring models
 
 - `models` takes the short form, such as `{typesafe:jev-latest, openai:gpt-6-luna}`, or a JSON object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
-- A `models` value that is not valid prints as `models: <text> (not valid: <entry>)`, and it stops routing. An item the scope covers skips with `models not valid: run setup`, unless an earlier gate skips it first. [Gate reasons](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-omp/README.md#gate-reasons) lists the order.
+- A `models` value that is not valid prints as `models: <text> (not valid: <entry>)`, and it stops routing. An item the scope covers skips with `models not valid: run setup`, unless an earlier gate closes first: the tool call timeout, `settings unreadable`, a `provider`, `gateway` or `scope` value that is not valid, or `no US-only address`.
 - The plugin reads `models` from the global settings only. A project's value never applies.
 - A model name goes as written on the provider's own API, and that API's documentation lists the names. [The model name on each path](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-model-name-on-each-path) says what OpenRouter does with a name.
 - The plugin writes no setting when it loads.
@@ -184,7 +184,7 @@ To move a retired value, follow these steps in order:
   - TypeSafe: the id `typesafe`, which `/login typesafe` stores, then `TYPESAFE_API_KEY`. Get a key at https://console.typesafe.ai/keys.
   - OpenAI: the id `openai`, then `OPENAI_API_KEY`. Get a key at https://platform.openai.com/api-keys.
   - Google: the id `google`, then `GEMINI_API_KEY`. Get a key at https://aistudio.google.com/docs/api-key. The plugin does not read `GOOGLE_API_KEY`.
-  - Perplexity: the id `perplexity`, then `PERPLEXITY_API_KEY`. Get a key at https://console.perplexity.ai. Scoring takes an API key. From omp 18.13.2 [a stored login is skipped](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-omp/README.md#keys) and the variable is read; an earlier omp hands the plugin the login's token.
+  - Perplexity: the id `perplexity`, then `PERPLEXITY_API_KEY`. Get a key at https://console.perplexity.ai. Scoring takes an API key. From omp 18.13.2 a stored login is skipped and the variable is read; an earlier omp hands the plugin the login's token.
   - OpenRouter: the id `openrouter`, which `/login openrouter` stores, then `OPENROUTER_API_KEY`. Get a key at https://openrouter.ai.
 - The key of the chosen provider serves the direct path and the provider's US path, and the OpenRouter key serves the gateway path and OpenRouter's US path.
 - A key counts as set when either place holds a non-blank value.
