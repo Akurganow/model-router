@@ -199,6 +199,7 @@ Run these commands from the repository root:
 
 ```sh
 npm ci
+npx lefthook install
 node scripts/build.ts
 claude plugin validate --strict plugins/model-router
 node scripts/check-surface.ts
@@ -207,6 +208,10 @@ npm run check
 ```
 
 - `npm ci` installs the development tools.
+- `npx lefthook install` installs the pre-commit hook of `lefthook.yml`.
+  `npm ci` does not install it, because `.npmrc` runs no install scripts. The
+  hook runs Biome on the staged files and jscpd on the whole tree, and refuses
+  the commit when either fails.
 - `node scripts/build.ts` writes the manifests, the catalogues and the README
   install region from `metadata/source.json`. It also builds the
   bundles from `src/` and writes the npm tree and the Hermes plugin's
@@ -233,7 +238,12 @@ npm run check
   - `npm test` runs the tests of `src/`, `scripts/` and every
     `plugins/model-router-*/tests` folder, each with a 60-second limit. CI
     runs the same script.
-  - Biome runs with warnings as errors.
+  - Biome runs with warnings as errors. Its rule `useLiteralKeys` is off:
+    it asks for `a.b` where TypeScript's `noPropertyAccessFromIndexSignature`
+    demands `a["b"]`.
+  - jscpd fails on a block of TypeScript, JavaScript or Python of 50 tokens
+    or more that appears twice. `.jscpd.json` holds its settings and leaves
+    out the bundles and the npm tree, which copy `src/` by design.
 - `npm run check` runs neither `claude plugin validate` nor
   `node scripts/check-surface.ts`. It runs no `claude plugin test` either.
 - `npm run fix` formats the code and applies the safe lint fixes.
@@ -475,6 +485,7 @@ CI runs these checks:
   calls of the plugin match `tools/surface.json`
 - `tsc -p src` and `tsc -p scripts`
 - `biome ci`
+- `jscpd`
 - Anthropic's plugin policy scan, with the prompt in `.github/policy/`. It skips
   drafts, so keep a pull request as a draft while it changes.
 - the generated-file check, on Ubuntu and macOS

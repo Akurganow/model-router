@@ -1,0 +1,13 @@
+# The checks a commit gets before it is made. CI runs the same tools on every
+# push, so the hook only brings a failure forward. .npmrc runs no install
+# scripts, so npm ci does not install the hook: run npx lefthook install once.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: biome
+      glob: "*.{js,mjs,ts,json,jsonc,grit}"
+      run: npx biome check --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
+    # A copy is found between files, so jscpd reads the whole tree, not only the staged files.
+    - name: jscpd
+      glob: "*.{js,mjs,ts,py}"
+      run: npx jscpd .

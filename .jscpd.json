@@ -1,0 +1,14 @@
+{
+	"format": ["typescript", "javascript", "python"],
+	"ignore": [
+		"plugins/model-router/hooks/register.js",
+		"plugins/model-router-omp/extension/index.js",
+		"plugins/model-router-openclaw/index.js",
+		"plugins/model-router-openclaw/setup-api.js",
+		"plugins/model-router-hermes/route.mjs",
+		"packages/**"
+	],
+	"gitignore": true,
+	"reporters": ["console"],
+	"exitCode": 1
+}
