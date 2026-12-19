@@ -1,9 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { errorText } from "#utils/error.ts";
 import { SOURCE_PATH } from "./build/source.ts";
-import { EXIT_USAGE } from "./exit-codes.ts";
+import { EXIT_USAGE, exitCodeOf } from "./exit-codes.ts";
 import { checkVersions } from "./manifests.ts";
 
 // Only the version line changes, so the file keeps the formatting biome ci checks.
@@ -42,13 +41,7 @@ export function main(args: string[], root: string): number {
 		console.error(USAGE);
 		return EXIT_USAGE;
 	}
-	try {
-		setVersion(root, version);
-		return 0;
-	} catch (error) {
-		console.error(errorText(error));
-		return 1;
-	}
+	return exitCodeOf(() => setVersion(root, version));
 }
 
 if (import.meta.main) process.exit(main(process.argv.slice(2), ROOT));

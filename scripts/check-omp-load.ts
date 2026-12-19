@@ -6,6 +6,7 @@ import { createInterface } from "node:readline";
 import type { Readable, Writable } from "node:stream";
 import { BRIEF_TEXT } from "#core/brief/brief-text.ts";
 import { errorText } from "#utils/error.ts";
+import { fieldsOf } from "#utils/guards.ts";
 import { EXIT_USAGE } from "./exit-codes.ts";
 
 // Written out apart from the plugin's settings list, so a renamed command fails this check.
@@ -34,17 +35,6 @@ const POLL_MS = 50;
 const STUB_STATUS = 500;
 // omp sends its system prompt as a system message or, for a reasoning model, a developer one.
 const SYSTEM_ROLES = ["system", "developer"];
-
-// An object read for the named fields, each of which may be absent or of any type.
-type Fields<K extends string> = Partial<Record<K, unknown>>;
-/**
- * Returns the value as an object whose named fields may be absent or of any
- * type, or undefined when it is not an object. Never throws.
- */
-const fieldsOf = <K extends string>(value: unknown): Fields<K> | undefined =>
-	typeof value === "object" && value !== null
-		? (value as Fields<K>)
-		: undefined;
 
 /**
  * Lists what an omp rpc reply to `get_available_commands` gets wrong: each

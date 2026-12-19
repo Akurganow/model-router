@@ -1,5 +1,19 @@
 import { nonEmpty } from "./text.ts";
 
+/** An object read for the named fields, each of which may be absent or of any type. */
+type Fields<K extends string> = Partial<Record<K, unknown>>;
+
+/**
+ * Returns the value as an object whose named fields may be absent or of any
+ * type, or undefined when it is not an object. Never throws.
+ */
+export const fieldsOf = <K extends string>(
+	value: unknown,
+): Fields<K> | undefined =>
+	typeof value === "object" && value !== null
+		? (value as Fields<K>)
+		: undefined;
+
 export const isRecord = (v: unknown): v is Record<string, unknown> =>
 	typeof v === "object" && v !== null;
 
