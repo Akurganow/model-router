@@ -2,8 +2,8 @@ name: Set up OpenClaw
 description: >
   Installs the OpenClaw version that package.json in this folder pins and
   package-lock.json locks by digest, and puts `openclaw` on the PATH. The pin
-  tracks the latest OpenClaw release: a Renovate rule raises it 7 days after
-  a release (CONTRIBUTING.md, Dependencies).
+  tracks the latest OpenClaw release: a Renovate rule raises it
+  (CONTRIBUTING.md, Dependencies).
 runs:
   using: composite
   steps:
@@ -11,8 +11,8 @@ runs:
     # node_modules folder lands in the checkout.
     # package.json overrides the npm that OpenClaw pins exactly. The bundled
     # brace-expansion and undici of that npm carry advisories, and the
-    # override installs a newer npm. It waits 7 days instead of 14, an
-    # exception CONTRIBUTING.md records.
+    # override installs a newer npm, which a Renovate rule raises
+    # (CONTRIBUTING.md, Dependencies).
     # npm refuses a tarball whose digest differs from the lockfile. No
     # lifecycle script runs: the install script of OpenClaw only prepares its
     # bundled plugins, and the plugin install and inspect commands the package
