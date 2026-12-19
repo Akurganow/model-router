@@ -30,8 +30,8 @@ runs:
     - name: Install Hermes Agent
       shell: bash
       env:
-        HERMES_TAG: v0.23.2
-        HERMES_COMMIT: ae2a81ccc00e9b7c06301523e5bb09608397149c
+        HERMES_TAG: v1.0.7
+        HERMES_COMMIT: 364f6582025d4c9c85690e1030924699f175b02d
       run: |
         dir="$RUNNER_TEMP/setup-hermes"
         git clone --quiet --depth 1 --branch "$HERMES_TAG" https://github.com/NousResearch/hermes-agent.git "$dir"
