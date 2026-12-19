@@ -74,7 +74,7 @@ test("the setup-openclaw action installs outside the checkout with scripts off",
 	assert.match(action, /openclaw --version/);
 });
 
-test("Renovate raises the OpenClaw pin with no age delay", () => {
+test("Renovate raises the OpenClaw pin after 7 days", () => {
 	const rules: {
 		matchPackageNames?: string[];
 		minimumReleaseAge?: unknown;
@@ -84,7 +84,7 @@ test("Renovate raises the OpenClaw pin with no age delay", () => {
 		matchPackageNames?.includes("openclaw"),
 	);
 	assert.ok(rule, "no rule for openclaw");
-	assert.equal(rule.minimumReleaseAge, null);
+	assert.equal(rule.minimumReleaseAge, "7 days");
 	assert.equal(rule.groupName, "openclaw");
 	// A later rule overrides an earlier one, so the OpenClaw rule must come after the npm group.
 	const npmGroup = rules.findIndex(
@@ -107,7 +107,7 @@ test("the setup-hermes action installs a pinned tag, checks its commit and build
 	assert.match(action, /hermes --version/);
 });
 
-test("Renovate raises the Hermes tag and commit together with no age delay", () => {
+test("Renovate raises the Hermes tag and commit together after 7 days", () => {
 	const config = json(".github/renovate.json");
 	const manager = (
 		config.customManagers as {
@@ -147,7 +147,7 @@ test("Renovate raises the Hermes tag and commit together with no age delay", () 
 	assert.equal(rule.allowedVersions?.startsWith("!/"), true);
 	assert.match("v2026.9.24", calendar);
 	assert.doesNotMatch("v0.23.0", calendar);
-	assert.equal(rule.minimumReleaseAge, null);
+	assert.equal(rule.minimumReleaseAge, "7 days");
 	assert.equal(rule.groupName, "hermes");
 });
 
@@ -386,7 +386,7 @@ test("the evals omp job stops when the ref predates the omp pin it picked", () =
 	assert.match(step, /exit 1/);
 });
 
-test("Renovate raises the latest omp pin at once and leaves the minimum to a person", () => {
+test("Renovate raises the latest omp pin after 7 days and leaves the minimum to a person", () => {
 	type Rule = {
 		matchManagers?: string[];
 		matchFileNames?: string[];
@@ -402,7 +402,7 @@ test("Renovate raises the latest omp pin at once and leaves the minimum to a per
 	const [latest, ...moreLatest] = forFile(`${SETUP_OMP}/latest/package.json`);
 	assert.ok(latest, "no rule for the latest omp pin");
 	assert.equal(moreLatest.length, 0);
-	assert.equal(latest.minimumReleaseAge, null);
+	assert.equal(latest.minimumReleaseAge, "7 days");
 	assert.deepEqual(latest.schedule, ["at any time"]);
 	assert.equal(latest.groupName, "omp latest");
 	const [minimum, ...moreMinimum] = forFile(
