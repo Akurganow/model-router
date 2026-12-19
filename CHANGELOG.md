@@ -3,6 +3,16 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.3 - 2026-12-19
+#### Bug Fixes
+- separate the first fit from the refit in model-choice.md (3d6c1c3)
+- refit the downward work factor on jev-1.16.0 (2cc16e4)
+#### Tests
+- pin the lower downward work factor with a 2-to-1 row (3f05ec3)
+
+- - -
+
+
 ## v0.32.2 - 2026-12-19
 #### Bug Fixes
 - (**docs**) use the glossary words in the plugin documents (bab243b)
