@@ -21,7 +21,7 @@ on:
         required: false
         default: ""
       ref:
-        description: Tag or branch to install the plugin from, or empty for the ref of this run. It must hold scripts/build.ts, .github/actions/setup-node, .github/actions/setup-claude-code and .github/actions/setup-omp with its minimum and latest pins
+        description: Tag or branch to install the plugin from, or empty for the ref of this run. It must hold scripts/build.ts, a scripts/evals.ts that takes --harness, .github/actions/setup-node, .github/actions/setup-claude-code and .github/actions/setup-omp with its minimum and latest pins
         type: string
         required: false
         default: ""
