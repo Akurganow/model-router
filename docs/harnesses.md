@@ -587,6 +587,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-OpenCla
 - The plugin hook `subagent_spawning` was removed before 2026.10.10. Only `subagent_spawned` remains, and it observes a launch without changing it.
 - Swarm's `agents.run` calls the `sessions_spawn` tool from the run's tool catalogue, whose entries carry the `before_tool_call` wrapper.
   The hook sees `toolName` `sessions_spawn` and the swarm keys, such as `collect` and `groupId`, and a returned `params` applies.
+- A `sessions_spawn` with `collect: true` and no `agentId` runs the agent of `tools.swarm.defaultAgentId` when that value is not blank, and the requester's own `tools.swarm` replaces the top-level one key by key.
 - `hooks.timeouts.<hookName>` overrides `hooks.timeoutMs`, which overrides the plugin's `timeoutMs`.
   Both operator fields take positive integers up to 600000 ms.
 - A `before_tool_call` handler gets 15 seconds by default, and a thrown error or a timeout blocks the tool call.

@@ -16,6 +16,7 @@ import {
 import { readSpawn } from "#adapters/openclaw/params.ts";
 import type { OpenClawConfig } from "#adapters/openclaw/types.ts";
 import { FIXED_ROLE, NO_DESCRIPTION, roleText } from "#core/brief/brief.ts";
+import type { Settings } from "#core/options/settings.ts";
 import {
 	agentDiscoveryFailed,
 	agentUnknown,
@@ -428,6 +429,43 @@ test("settings unreadable comes after every other skip of the spawn of the reque
 		skipped(gate({ config: undefined, chosen: NO_MODELS })),
 		UNREADABLE,
 	);
+});
+
+// A collector that names no agent runs the agent of `tools.swarm.defaultAgentId`.
+const swarm = (worker: object, requester: object = {}): OpenClawConfig => ({
+	...agents({ entries: { [REQUESTER]: requester, [OTHER]: worker } }),
+	tools: { swarm: { defaultAgentId: OTHER } },
+});
+const collector = (config: OpenClawConfig, chosen: Settings = extended) =>
+	gate({ params: { task: "t", collect: true }, config, chosen });
+
+test("under core a collector with a default agent is outside the scope, and a plain spawn is routed", () => {
+	const config = swarm({});
+	assert.equal(
+		skipped(collector(config, SETTINGS)),
+		"writer is outside the core scope",
+	);
+	assert.equal(routed(gate({ config })).target, "main");
+});
+
+test("under extended a collector's default agent is routed with its own description, or skipped for its own model", () => {
+	const { target, role } = routed(
+		collector(swarm({ description: "Writes docs." })),
+	);
+	assert.equal(target, "writer");
+	assert.match(role, /Writes docs\./);
+	assert.equal(
+		skipped(collector(swarm({ model: "x/y" }))),
+		"writer sets its own model",
+	);
+});
+
+test("the requester's own default agent wins over the top-level one, a blank one too", () => {
+	const own = (defaultAgentId: unknown) =>
+		collector(swarm({}, { tools: { swarm: { defaultAgentId } } }), SETTINGS);
+	assert.equal(skipped(own("digger")), "digger is outside the core scope");
+	for (const blank of ["", "  ", null])
+		assert.equal(routed(own(blank)).target, "main");
 });
 
 // OpenClaw reads the older `agents.list: [{ id }]` roster when `agents.entries` is absent, and matches ids after normalising them.

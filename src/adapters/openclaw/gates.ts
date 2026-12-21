@@ -155,6 +155,22 @@ function roleOf(input: GateInput, target: string | undefined, blank: string) {
 }
 
 /**
+ * Returns the agent a spawn names, or undefined when it names none. A collector
+ * without an agent id names the default agent of OpenClaw's swarm. As OpenClaw's
+ * `resolveSwarmConfig` (src/agents/subagents/swarm/swarm-config.ts) merges it,
+ * the requester's own key wins over the top-level one, even when blank. Never
+ * throws.
+ */
+function namedAgent(input: GateInput): string | undefined {
+	const { spawn, config, requester } = input;
+	if (spawn.agent.kind === "id") return spawn.agent.id;
+	if (!spawn.collect) return undefined;
+	const path = ["tools", "swarm", "defaultAgentId"];
+	const own = agentField(config, requester, ...path);
+	return nonEmpty(own === undefined ? at(config, ...path) : own);
+}
+
+/**
  * Returns the gate outcome of a spawn: pass for a spawn without a task or one
  * that passes silently, skip with a reason, or route with its target, role,
  * effort rule, task and description. The first failing check decides. A setting
@@ -167,8 +183,8 @@ export function gateSpawn(input: GateInput): Gate {
 	const { spawn, requester, chosen, config } = input;
 	const { task } = spawn;
 	if (task === undefined || passesSilently(spawn)) return PASS;
-	const named = spawn.agent.kind === "id" ? spawn.agent.id : undefined;
-	// "The spawn of the requesting agent itself": no agent id, or the requester's own id.
+	const named = namedAgent(input);
+	// "The spawn of the requesting agent itself": no agent named, or the requester's own id.
 	const isRequesterSpawn =
 		named === undefined ||
 		(requester !== undefined && sameAgent(named, requester));

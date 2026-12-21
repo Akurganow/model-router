@@ -47,6 +47,7 @@ export type SpawnRequest = {
 	readonly context: "fork" | "isolated" | undefined;
 	readonly mode: "run" | "session" | undefined;
 	readonly thread: boolean;
+	readonly collect: boolean;
 };
 
 const SUBAGENT_RUNTIME = "subagent";
@@ -80,7 +81,7 @@ function readRuntime(params: Params): SpawnRequest["runtime"] {
  * not text, which reads as `invalid`. Never throws.
  */
 export function readSpawn(params: Params): SpawnRequest {
-	const { task, taskName, visible, context, mode, thread } = params;
+	const { task, taskName, visible, context, mode, thread, collect } = params;
 	return {
 		task: typeof task === "string" ? task : undefined,
 		agent: readAgent(params),
@@ -92,5 +93,6 @@ export function readSpawn(params: Params): SpawnRequest {
 		context: context === "fork" || context === "isolated" ? context : undefined,
 		mode: mode === "run" || mode === "session" ? mode : undefined,
 		thread: thread === true,
+		collect: collect === true,
 	};
 }
