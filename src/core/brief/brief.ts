@@ -43,20 +43,29 @@ const AUTH_SCHEMES = [
 	"Token",
 	"vapid",
 ].join("|");
-const AUTH_HEAD = `\\bAuthorization["']?\\s*[:=]\\s*`;
+const QUOTES = ['"', "'", "`"];
+const OPEN_QUOTE = `[${QUOTES.join("")}]?`;
+const AUTH_NAME = "\\bAuthorization";
+const AUTH_SIGN = "\\s*[:=]\\s*";
+const AUTH_HEAD = `${AUTH_NAME}["']?${AUTH_SIGN}`;
 const AUTH_SCHEME = `(?:${AUTH_SCHEMES})[ \\t]+`;
-// A credential inside quotes or backticks ends at the first unescaped one of the same kind, or at the end of its line.
-const quotedRun = (quote: string) =>
-	`[^${quote}\\\\\\n]*(?:\\\\.[^${quote}\\\\\\n]*)*`;
+// A credential inside quotes ends at the first unescaped quote of the same kind, or at the end of its line.
+// Quotes that hold nothing leave the credential after them, and a "${" can hold quotes of its own, so both take the mask to the end of the line.
+const quotedCredential = (quote: string) => {
+	const opened = `(?<=${quote}(?:${AUTH_NAME}${AUTH_SIGN})?${AUTH_SCHEME})`;
+	const whole = `(?=[^\\s${quote}])(?![^${quote}\\n]*\\$\\{)`;
+	const run = `[^${quote}\\\\\\n]*`;
+	return `${opened}${whole}${run}(?:\\\\.${run})*`;
+};
 
 const SECRET_NAME =
 	"(?:[A-Za-z0-9_]*(?:KEY|TOKEN|SECRET|PASS(?:WORD|PHRASE))|(?:[A-Za-z0-9_]*_)?(?:PASS(?:WD)?|PWD))";
 const SECRET_FLAG =
 	"--?[A-Za-z0-9_-]*(?:key|token|secret|pass(?:word|phrase|wd)?|pwd)";
 const FLAG_START = "(?<![A-Za-z0-9_-])";
-// Each operator is read whole, so no part of one is masked in place of the value. An arrow assigns only after a quoted name: "token => verify(token)" is a function.
-const ASSIGNMENT = `(?:["']\\s*=>|["']?\\s*(?::=|:(?!=)|={1,3}(?![=>])))`;
-// "key" or "pass" after another word is prose, as in "Primary key: user_id", unless that word is one of these or the value looks like a secret.
+// Each operator is read whole, so no part of one is masked in place of the value. An arrow assigns only when the name or the value is quoted: "token => verify(token)" is a function.
+const ASSIGNMENT = `(?:["']\\s*=>|\\s*=>(?=\\s*["'])|["']?\\s*(?::=|:(?!=)|={1,3}(?![=>])))`;
+// "key" or "pass" after another word is prose, as in "Primary key: user_id". After one of these words it names a secret.
 const KEY_KINDS = [
 	"api",
 	"access",
@@ -68,13 +77,20 @@ const KEY_KINDS = [
 	"signing",
 	"master",
 	"license",
+	"root",
+	"admin",
+	"db",
+	"database",
+	"ssh",
 ].join("|");
 const AFTER_PROSE_WORD = `(?<=[A-Za-z][ \\t])(?<!\\b(?:${KEY_KINDS})[ \\t])`;
-const SECRET_LOOK = "(?=\\S*[0-9])(?=\\S*[A-Za-z])\\S{8,}";
-const PROSE_NAME = `${AFTER_PROSE_WORD}(?:key|pass)${ASSIGNMENT}(?!\\s*${SECRET_LOOK})`;
-// An opening fence is no value: masking it would leave the block's lines in the text. The whole line is matched, because an inline triple-backtick run can hold a secret.
-const OPENING_FENCE = "(?:`{3,}[^\\n`]*|~{3,}[^\\n~]*)\\n";
-const SECRET_VALUE = `(?!${OPENING_FENCE}|${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
+const SECRET_LOOK = "(?=\\S*[0-9])(?=\\S*[A-Za-z])\\S{6,}";
+// Prose sets a space after the sign and quotes nothing. "PASS=x" and "pass = \"x\"" are code.
+const PROSE_ASSIGNMENT = `${AFTER_PROSE_WORD}(?:key|pass)["']?(?::| =)(?=\\s)(?!\\s*(?:["']|${SECRET_LOOK}))`;
+// The words that open the note condense writes for a block. The note is no value.
+const NOTE_START = "[an exact block of ";
+const VALUE = `(?!\\${NOTE_START})(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
+const SECRET_VALUE = `(?!${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])${VALUE}`;
 
 // Each prefix ends in the whole run of its token's alphabet, so a longer token is masked whole.
 export const TOKEN_PREFIXES: Readonly<Record<string, string>> = {
@@ -100,7 +116,7 @@ export const TOKEN_PREFIXES: Readonly<Record<string, string>> = {
 // These orders keep a secret from leaking, and a test pins each. The AWS secret rule runs before the token prefixes, which would mask the id it needs.
 // The PEM rule runs before the name and flag rules, which would eat the header after "key:" or "--key" and leave the body. The Bearer rule runs before the password, name, flag and -p rules, which would mask the word Bearer and leave the token.
 // The name rule runs before the flag rule, which would mask the "=" of "--pass = x" and leave the value.
-// A value never starts another secret's name or flag, so the last value of a run is the one masked. It never starts with an opening fence, so condense still finds the block.
+// A value never starts another secret's name or flag, so the last value of a run is the one masked.
 export const REDACTIONS: readonly Redaction[] = [
 	{
 		name: "PEM private key",
@@ -119,15 +135,7 @@ export const REDACTIONS: readonly Redaction[] = [
 	{
 		name: "Authorization header",
 		pattern: new RegExp(
-			`(${AUTH_HEAD}["'\`]?${AUTH_SCHEME})(?:${[
-				`(?<="${AUTH_SCHEME})${quotedRun('"')}`,
-				`(?<='${AUTH_SCHEME})${quotedRun("'")}`,
-				`(?<="${AUTH_HEAD}${AUTH_SCHEME})${quotedRun('"')}`,
-				`(?<='${AUTH_HEAD}${AUTH_SCHEME})${quotedRun("'")}`,
-				// With nothing before the closing backtick, the credential follows the template, so the whole line goes.
-				`(?<=\`(?:${AUTH_HEAD})?${AUTH_SCHEME})(?=[^\\s\`])${quotedRun("`")}`,
-				"[^\\n]*",
-			].join("|")})|(${AUTH_HEAD}["']?)[A-Za-z0-9._~+/=-]{16,}`,
+			`(${AUTH_HEAD}${OPEN_QUOTE}${AUTH_SCHEME})(?:${QUOTES.map(quotedCredential).join("|")}|[^\\n]*)|(${AUTH_HEAD}${OPEN_QUOTE})[A-Za-z0-9._~+/=-]{16,}`,
 			"gi",
 		),
 		replacement: "$1$2***",
@@ -169,7 +177,7 @@ export const REDACTIONS: readonly Redaction[] = [
 	{
 		name: "password is",
 		pattern: new RegExp(
-			`\\b(pass(?:word|phrase)|passwd)(\\s+(?:is|was)(?::\\s*|\\s+))(?!${OPENING_FENCE})(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`,
+			`\\b(pass(?:word|phrase)|passwd)(\\s+(?:is|was)(?::\\s*|\\s+))${VALUE}`,
 			"gi",
 		),
 		replacement: "$1$2***",
@@ -177,7 +185,7 @@ export const REDACTIONS: readonly Redaction[] = [
 	{
 		name: "secret name",
 		pattern: new RegExp(
-			`\\b(?!${PROSE_NAME})(${SECRET_NAME})(${ASSIGNMENT}\\s*)${SECRET_VALUE}`,
+			`\\b(?!${PROSE_ASSIGNMENT})(${SECRET_NAME})(${ASSIGNMENT}\\s*)${SECRET_VALUE}`,
 			"gi",
 		),
 		replacement: "$1$2***",
@@ -207,15 +215,18 @@ const NESTED_LEAD =
 	/^(?: {4}| {0,3}\t|[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t])[ \t]*$/;
 const NESTED_CLOSER = /^[ \t]*(`{3,}|~{3,})[ \t]*\r?$/;
 
-// Redaction runs on the full text, so a cut can never split a secret into an unmasked piece.
+// Masking runs on the full text, so a cut can never split a secret into an unmasked piece.
 export function prepareBrief(text: string, budget = BUDGET_CHARS): string {
-	const condensed = condense(redact(text));
-	if (condensed.length <= budget) return condensed;
+	const masked = mask(text);
+	if (masked.length <= budget) return masked;
 	const kept = budget - OMISSION_MARKER.length;
 	const head = Math.floor(kept * HEAD_SHARE);
 	const tail = kept - head;
-	return `${condensed.slice(0, head)}${OMISSION_MARKER}${condensed.slice(condensed.length - tail)}`;
+	return `${masked.slice(0, head)}${OMISSION_MARKER}${masked.slice(masked.length - tail)}`;
 }
+
+// Condensing runs first, because the mask must not read a fence as a value.
+const mask = (text: string) => redact(condense(text));
 
 function condense(text: string): string {
 	return condenseFences(text).replace(/\n{3,}/g, "\n\n");
@@ -248,7 +259,7 @@ function condenseFences(text: string): string {
 		let close = line;
 		while (!closes(runs[close] ?? "", run)) close++;
 		const count = close - line;
-		out += `${text.slice(kept, open.index)}[an exact block of ${count} ${count === 1 ? "line" : "lines"} is given verbatim]`;
+		out += `${text.slice(kept, open.index)}${NOTE_START}${count} ${count === 1 ? "line" : "lines"} is given verbatim]`;
 		kept = (starts[close] ?? 0) + (lines[close]?.length ?? 0);
 		opener.lastIndex = kept;
 	}
@@ -307,14 +318,14 @@ export function contextText(context: unknown): string {
 }
 
 /**
- * Returns a description as one masked line of at most ROLE_CAP characters, and
+ * Returns a description as one condensed and masked line of at most ROLE_CAP characters, and
  * an empty string for anything that is not text with a non-blank character.
- * Redaction runs before the cut, and the cut drops a lone high surrogate so no
+ * Masking runs before the cut, and the cut drops a lone high surrogate so no
  * half of a pair is sent. Never throws.
  */
 export function descriptionText(description: unknown): string {
 	if (typeof description !== "string") return "";
-	const text = redact(description).replace(/\s+/g, " ").trim();
+	const text = mask(description).replace(/\s+/g, " ").trim();
 	const cut = text.slice(0, ROLE_CAP);
 	return /[\uD800-\uDBFF]$/.test(cut) && text.length > ROLE_CAP
 		? cut.slice(0, -1)

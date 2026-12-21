@@ -394,16 +394,16 @@ The plugin sends no telemetry and no other data about you or your machine.
 
 ## The task text
 
-Before the task text leaves, the plugin condenses it and masks token-shaped strings.
+Before the task text leaves, the plugin condenses it, then masks token-shaped strings.
 Condensing replaces each code block fenced with three or more backticks or tildes by a note of its line count.
-A block closes at a line that holds a run of the same character at least as long as the opening run, and nothing after it but spaces or tabs.
-The closing run stands after at most three spaces, or at any indent when a list marker or an indent of four columns or more precedes the opening run.
+A block closes at a line of at most three spaces, a run of the same character at least as long as the opening run, then only spaces or tabs.
+When the opening run follows a list marker or an indent of four columns or more, the closing run may have any indent.
 A block with no such line stays as it is.
 Masking replaces these shapes with `***`:
 
 - a private key block in PEM form, from its `BEGIN` line to its `END` line, or, with no `END` line, the header and the base64 lines after it;
 - the user and password in a URL, of any length, as in `postgres://user:pass@host`, which keeps its scheme and host; the password may hold `@`, but a password with `/`, `?` or `#` is not masked;
-- the credentials of an `Authorization` header: after a scheme such as `Basic`, `Bearer`, `Digest` or `Token`, up to the unescaped quote or backtick that encloses them, else to the end of the line; with no scheme, a single value of 16 or more characters;
+- the credentials of an `Authorization` header: after a scheme such as `Basic`, `Bearer`, `Digest` or `Token`, up to the unescaped quote or backtick that encloses them, or to the end of the line when none does or it encloses nothing or `${`; with no scheme, a single value of 16 or more characters;
 - a 40-character AWS secret within 100 characters after an access key id, on the same line;
 - a JSON Web Token;
 - GitHub, GitLab, Slack, Stripe, npm, Hugging Face and PyPI tokens, Slack webhook URLs, Google and Perplexity API keys and AWS access key ids, by their prefixes, each with the whole run of its characters;
@@ -411,20 +411,19 @@ Masking replaces these shapes with `***`:
 - an `sk-` key, such as an OpenAI, Anthropic or OpenRouter key;
 - the `user:password` after `-u`, also attached as in `-uuser:pass` or after a group of short flags that ends in `u` as in `-fsSu`, and after `--user` or `--proxy-user`;
 - the word after `password`, `passphrase` or `passwd` followed by `is` or `was`, with or without a colon;
-- the value assigned with `=`, `==`, `===`, `:=`, `:` or, when the name is quoted, `=>` to a name that ends in `key`, `token`, `secret`, `password` or `passphrase`, in any case, or to `pass`, `passwd` or `pwd` alone or after `_`, as in `DB_PASS`;
+- the value assigned with `=`, `==`, `===`, `:=`, `:` or, when the name or the value is quoted, `=>` to a name that ends in `key`, `token`, `secret`, `password` or `passphrase`, in any case, or to `pass`, `passwd` or `pwd` alone or after `_`, as in `DB_PASS`;
 - the value after a flag whose name ends in `key`, `token`, `secret`, `password`, `passphrase`, `passwd`, `pass` or `pwd`, split from it by spaces or tabs, as in `--password s3cret` or `-storepass s3cret`;
 - the value after `-p`, split from it by spaces or tabs, as in `docker login -u bob -p s3cret`.
 
 A quoted value after `password is`, such a name, such a flag or `-p` is masked up to its closing quote on the same line, or to the end of that line.
-A code block after one of them is condensed, not masked.
-The name rule takes `key` or `pass` after another word and a space for prose, as in `primary key: id` and `first pass: read`, and leaves the word after it.
-It masks that word when the word before the name is `api`, `access`, `secret`, `private`, `auth`, `account`, `encryption`, `signing`, `master` or `license`, or when the value has at least 8 characters with a letter and a digit.
-It also masks prose after any other such name, as in `Hotkey: Ctrl+S` and `-v $PWD:/app`.
+Between another word and a `:` or ` =` with a blank after it, `key` or `pass` is prose, and the name rule leaves its value, as in `primary key: id`.
+It still masks a quoted value, one of at least 6 characters with a letter and a digit, and any value when that word is `api`, `access`, `secret`, `private`, `auth`, `account`, `encryption`, `signing`, `master`, `license`, `root`, `admin`, `db`, `database` or `ssh`.
+It also masks `Hotkey: Ctrl+S` and `-v $PWD:/app`.
 The flag rule also masks `--sort-key name` and `--bypass on`.
 The `-p` rule also masks `mkdir -p dir` and `ssh -p 22`.
 The `-u` and `password` rules also mask `-u 1000:1000` and `password was reset`.
 Where one such name or flag follows another, as in `--askpass --password s3cret`, the mask goes to the last value.
-The agent's description and the task's one-line description pass through the same masking.
+The agent's description and the task's one-line description are condensed and masked the same way.
 A text over 12,000 characters keeps its start and its end.
 
 ## The brief text

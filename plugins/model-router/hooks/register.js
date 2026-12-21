@@ -958,13 +958,22 @@ var AUTH_SCHEMES = [
   "Token",
   "vapid"
 ].join("|");
-var AUTH_HEAD = `\\bAuthorization["']?\\s*[:=]\\s*`;
+var QUOTES = ['"', "'", "`"];
+var OPEN_QUOTE = `[${QUOTES.join("")}]?`;
+var AUTH_NAME = "\\bAuthorization";
+var AUTH_SIGN = "\\s*[:=]\\s*";
+var AUTH_HEAD = `${AUTH_NAME}["']?${AUTH_SIGN}`;
 var AUTH_SCHEME = `(?:${AUTH_SCHEMES})[ \\t]+`;
-var quotedRun = (quote) => `[^${quote}\\\\\\n]*(?:\\\\.[^${quote}\\\\\\n]*)*`;
+var quotedCredential = (quote) => {
+  const opened = `(?<=${quote}(?:${AUTH_NAME}${AUTH_SIGN})?${AUTH_SCHEME})`;
+  const whole = `(?=[^\\s${quote}])(?![^${quote}\\n]*\\$\\{)`;
+  const run = `[^${quote}\\\\\\n]*`;
+  return `${opened}${whole}${run}(?:\\\\.${run})*`;
+};
 var SECRET_NAME = "(?:[A-Za-z0-9_]*(?:KEY|TOKEN|SECRET|PASS(?:WORD|PHRASE))|(?:[A-Za-z0-9_]*_)?(?:PASS(?:WD)?|PWD))";
 var SECRET_FLAG = "--?[A-Za-z0-9_-]*(?:key|token|secret|pass(?:word|phrase|wd)?|pwd)";
 var FLAG_START = "(?<![A-Za-z0-9_-])";
-var ASSIGNMENT = `(?:["']\\s*=>|["']?\\s*(?::=|:(?!=)|={1,3}(?![=>])))`;
+var ASSIGNMENT = `(?:["']\\s*=>|\\s*=>(?=\\s*["'])|["']?\\s*(?::=|:(?!=)|={1,3}(?![=>])))`;
 var KEY_KINDS = [
   "api",
   "access",
@@ -975,13 +984,19 @@ var KEY_KINDS = [
   "encryption",
   "signing",
   "master",
-  "license"
+  "license",
+  "root",
+  "admin",
+  "db",
+  "database",
+  "ssh"
 ].join("|");
 var AFTER_PROSE_WORD = `(?<=[A-Za-z][ \\t])(?<!\\b(?:${KEY_KINDS})[ \\t])`;
-var SECRET_LOOK = "(?=\\S*[0-9])(?=\\S*[A-Za-z])\\S{8,}";
-var PROSE_NAME = `${AFTER_PROSE_WORD}(?:key|pass)${ASSIGNMENT}(?!\\s*${SECRET_LOOK})`;
-var OPENING_FENCE = "(?:`{3,}[^\\n`]*|~{3,}[^\\n~]*)\\n";
-var SECRET_VALUE = `(?!${OPENING_FENCE}|${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
+var SECRET_LOOK = "(?=\\S*[0-9])(?=\\S*[A-Za-z])\\S{6,}";
+var PROSE_ASSIGNMENT = `${AFTER_PROSE_WORD}(?:key|pass)["']?(?::| =)(?=\\s)(?!\\s*(?:["']|${SECRET_LOOK}))`;
+var NOTE_START = "[an exact block of ";
+var VALUE = `(?!\\${NOTE_START})(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
+var SECRET_VALUE = `(?!${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])${VALUE}`;
 var TOKEN_PREFIXES = {
   "GitHub token": "gh[pousr]_[A-Za-z0-9]{36,}",
   "GitHub fine-grained token": "github_pat_[A-Za-z0-9_]{22,}",
@@ -1014,15 +1029,7 @@ var REDACTIONS = [
   {
     name: "Authorization header",
     pattern: new RegExp(
-      `(${AUTH_HEAD}["'\`]?${AUTH_SCHEME})(?:${[
-        `(?<="${AUTH_SCHEME})${quotedRun('"')}`,
-        `(?<='${AUTH_SCHEME})${quotedRun("'")}`,
-        `(?<="${AUTH_HEAD}${AUTH_SCHEME})${quotedRun('"')}`,
-        `(?<='${AUTH_HEAD}${AUTH_SCHEME})${quotedRun("'")}`,
-        // With nothing before the closing backtick, the credential follows the template, so the whole line goes.
-        `(?<=\`(?:${AUTH_HEAD})?${AUTH_SCHEME})(?=[^\\s\`])${quotedRun("`")}`,
-        "[^\\n]*"
-      ].join("|")})|(${AUTH_HEAD}["']?)[A-Za-z0-9._~+/=-]{16,}`,
+      `(${AUTH_HEAD}${OPEN_QUOTE}${AUTH_SCHEME})(?:${QUOTES.map(quotedCredential).join("|")}|[^\\n]*)|(${AUTH_HEAD}${OPEN_QUOTE})[A-Za-z0-9._~+/=-]{16,}`,
       "gi"
     ),
     replacement: "$1$2***"
@@ -1062,7 +1069,7 @@ var REDACTIONS = [
   {
     name: "password is",
     pattern: new RegExp(
-      `\\b(pass(?:word|phrase)|passwd)(\\s+(?:is|was)(?::\\s*|\\s+))(?!${OPENING_FENCE})(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`,
+      `\\b(pass(?:word|phrase)|passwd)(\\s+(?:is|was)(?::\\s*|\\s+))${VALUE}`,
       "gi"
     ),
     replacement: "$1$2***"
@@ -1070,7 +1077,7 @@ var REDACTIONS = [
   {
     name: "secret name",
     pattern: new RegExp(
-      `\\b(?!${PROSE_NAME})(${SECRET_NAME})(${ASSIGNMENT}\\s*)${SECRET_VALUE}`,
+      `\\b(?!${PROSE_ASSIGNMENT})(${SECRET_NAME})(${ASSIGNMENT}\\s*)${SECRET_VALUE}`,
       "gi"
     ),
     replacement: "$1$2***"
@@ -1094,13 +1101,14 @@ var FENCE_CLOSER = /^ {0,3}(`{3,}|~{3,})[ \t]*\r?$/;
 var NESTED_LEAD = /^(?: {4}| {0,3}\t|[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t])[ \t]*$/;
 var NESTED_CLOSER = /^[ \t]*(`{3,}|~{3,})[ \t]*\r?$/;
 function prepareBrief(text, budget = BUDGET_CHARS) {
-  const condensed = condense(redact(text));
-  if (condensed.length <= budget) return condensed;
+  const masked = mask(text);
+  if (masked.length <= budget) return masked;
   const kept = budget - OMISSION_MARKER.length;
   const head = Math.floor(kept * HEAD_SHARE);
   const tail = kept - head;
-  return `${condensed.slice(0, head)}${OMISSION_MARKER}${condensed.slice(condensed.length - tail)}`;
+  return `${masked.slice(0, head)}${OMISSION_MARKER}${masked.slice(masked.length - tail)}`;
 }
+var mask = (text) => redact(condense(text));
 function condense(text) {
   return condenseFences(text).replace(/\n{3,}/g, "\n\n");
 }
@@ -1129,7 +1137,7 @@ function condenseFences(text) {
     let close = line;
     while (!closes(runs[close] ?? "", run)) close++;
     const count2 = close - line;
-    out += `${text.slice(kept, open.index)}[an exact block of ${count2} ${count2 === 1 ? "line" : "lines"} is given verbatim]`;
+    out += `${text.slice(kept, open.index)}${NOTE_START}${count2} ${count2 === 1 ? "line" : "lines"} is given verbatim]`;
     kept = (starts[close] ?? 0) + (lines[close]?.length ?? 0);
     opener.lastIndex = kept;
   }
@@ -1171,7 +1179,7 @@ function buildPrompt(task, context) {
 }
 function descriptionText(description) {
   if (typeof description !== "string") return "";
-  const text = redact(description).replace(/\s+/g, " ").trim();
+  const text = mask(description).replace(/\s+/g, " ").trim();
   const cut = text.slice(0, ROLE_CAP);
   return /[\uD800-\uDBFF]$/.test(cut) && text.length > ROLE_CAP ? cut.slice(0, -1) : cut;
 }
