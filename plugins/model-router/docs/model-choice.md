@@ -104,9 +104,11 @@ and picks the ends on demand, so the factors rest on measurement.
 
 ### How the factors were measured
 
-`calibration.jsonl` holds 198 labelled cases. It grew from 21 cases. Each case
+`calibration.jsonl` holds 258 labelled cases. It grew from 21 cases. Each case
 added later names its source, its license and the basis of its label. Labels
-that the brief supports both ways carry `contested`.
+that the brief supports both ways carry `contested`. The last 60 cases are
+[real briefs](#the-real-briefs), added on 2026-12-21. This section measures the
+198 before them.
 
 The factors were first fitted on an earlier state of the set, called the
 fitting set below. It held 172 cases, with other labels for 18 of them and other tier texts for
@@ -119,15 +121,15 @@ the set lacked, each with the label that most of the three gave it. The tier tex
 of levels 1 and 2 were reworded, and the factors were kept. With the present
 texts, factors and yes/no questions, a `scripts/calibrate.ts` run on
 `jev-1.14.0` on 2026-12-11 gave 88% tier agreement, 174 of the 198 cases, and
-88% work agreement, 175 cases. The bar of the script is 85%, which is 169
+88% work agreement, 175 cases. The bar of the script is 85%, which was 169
 cases.
 
 On 2026-12-17, 23 tier labels were raised, 7 from 0 to 1 and 16 from 1 to 2.
 Each was a case that Jev put above its label, and a reading of the brief
 found the label too low or in doubt. A label in doubt took the higher tier.
-Every other number in this document was measured against the labels as they
-stood before that date. The refit below was measured against the present
-labels. One `scripts/calibrate.ts --record` run on `jev-1.16.0` on 2026-12-19,
+The refit below and [the real briefs](#the-real-briefs) were measured against
+the present labels. Every other number in this document was measured against the
+labels as they stood before that date. One `scripts/calibrate.ts --record` run on `jev-1.16.0` on 2026-12-19,
 with the factors of the first fit, gave 95% tier agreement, 188 of the 198
 cases, with 0 picks below the label and 10 above, and 89% work agreement, 176
 cases, with 3 below and 19 above.
@@ -161,10 +163,43 @@ kept both tier factors and the upward work factor, and lowered the downward
 work factor from 2.38 to 1.41. On the same answers, the new factor moved 4 work
 picks from level 1 to level 0, each to its label: work agreement rose to 91%,
 180 cases, with 3 below and 15 above. A 5-fold cross-validation of that factor
-alone gave 179 or 180 held-out agreements. A fresh run with the new factor
-gave 95% tier agreement, 188 cases, with 0 below and 10 above, and 90% work
-agreement, 178 cases, with 3 below and 17 above. The two work counts differ by
-Jev's own variance between runs.
+alone gave 179 or 180 held-out agreements.
+
+### The real briefs
+
+The last 60 cases are subagent briefs from real coding sessions, with names,
+paths and identifiers replaced. Two annotators labelled the tier blind and
+disagreed on one brief, whose label was then adjudicated. Three others, who saw no
+work text and no earlier label, labelled the work by one rule: the least effort
+at which a capable agent, on the model that fits the brief's judgment, still
+finishes the task without skipping a check or stopping early. They split on 16
+briefs. A split vote takes the higher level, because too little effort costs
+more than too much.
+
+Two runs of `scripts/calibrate.ts` on `jev-1.16.0` on 2026-12-21, with the
+present factors, gave these counts. The runs differ by Jev's own variance.
+
+| cases | tier agreement | tier under / over | work agreement | work under / over |
+| --- | --- | --- | --- | --- |
+| the first 198 | 188 and 187 | 0 / 10 and 0 / 11 | 178 and 182 | 3 / 17 and 3 / 13 |
+| the 60 real briefs | 46 and 46 | 1 / 13 and 1 / 13 | 50 and 50 | 0 / 10 and 0 / 10 |
+| all 258 | 234 and 233 | 1 / 23 and 1 / 24 | 228 and 232 | 3 / 27 and 3 / 23 |
+
+The whole set meets the bar of 85%, which is 220 cases. The real briefs alone,
+where it is 51, miss it on both questions. Jev leans upward on them: every work
+miss is above the label, and so is every tier miss but one.
+
+Four changes of the work question were measured on the same day, each beside
+the present question in one request: new instructions that count no standing
+rules and no report format, new level texts that put given edits below level 2,
+both together, and three yes/no questions in place of the score. None met the
+conditions set before the run. The best, both together, gave 21 fewer work
+picks above the label and 18 more below it in the first of two passes, so the
+question stays as it is.
+
+Two limits apply. The three annotators ran on one model, so their votes are not
+independent. The 60 briefs were read before the changes were written, and the
+changes were measured on an earlier wording of some of them.
 
 ### The trade-off
 
@@ -186,8 +221,8 @@ pinned model changes.
 
 ### The upward factor of the tier question
 
-The first fit set this factor to 1.41. The calibration set labels
-cases, not the briefs that agents write, so a second measurement on
+The first fit set this factor to 1.41. The calibration set held no briefs that
+agents write at that time, so a second measurement on
 `jev-1.14.0` in December 2026 checked the factor on real subagent briefs from
 Claude Code sessions. Two annotators who saw no tier text sorted each brief
 by what it asks for: open (research, a bug hunt, a review), lookup (a named
@@ -206,7 +241,7 @@ Briefs that the tier question sends to the large model, by factor:
 | other, third set (212 briefs) | 10 | 20 |
 
 Below 0.59, lookup briefs start to move up: 3 of 57 at 0.55 and 5 at 0.50.
-On the 198 calibration cases, 0.71 gave 176 tier agreements, 1 pick too low
+On the first 198 calibration cases, 0.71 gave 176 tier agreements, 1 pick too low
 and 21 too high, where 1.41 gave 171, 9 and 18. The share of all measured
 briefs sent to the large model went from 19% to 32%.
 
@@ -287,7 +322,7 @@ as the table shows. Six other candidate questions were measured and dropped.
 Two followed how the brief was written and not the task. Four added nothing to
 the tier answer.
 
-On the 198 calibration cases, the run on `jev-1.14.0` of 2026-12-11 that
+On the first 198 calibration cases, the run on `jev-1.14.0` of 2026-12-11 that
 [How the factors were measured](#how-the-factors-were-measured) cites gave
 no tier pick too low and 24 too high. An offline count of the rule on recorded
 answers gave the same 174 agreements, 0 too low and 24 too high.
