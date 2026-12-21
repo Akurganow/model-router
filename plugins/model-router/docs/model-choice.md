@@ -385,9 +385,12 @@ outranks the variable. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and
 `CLAUDE_CODE_EFFORT_LEVEL` outrank the plugin. While the effort variable is
 set, the plugin leaves the effort alone.
 
-OpenClaw's `agents.defaults.subagents.thinking` plays the same part. It is the
-user's global effort for subagents, so the OpenClaw plugin keeps it and sets no
-`thinking`.
+`CLAUDE_CODE_SUBAGENT_EFFORT` and OpenClaw's
+`agents.defaults.subagents.thinking` are the user's effort for all subagents.
+Under `core` it stops the routed effort. Under `extended` the routed effort
+replaces it. [Precedence](../README.md#precedence) and
+[Efforts the plugin keeps](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-openclaw/README.md#efforts-the-plugin-keeps)
+give the rules of each harness.
 
 ## Escalation
 

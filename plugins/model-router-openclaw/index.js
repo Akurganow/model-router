@@ -1638,14 +1638,7 @@ function effortRule(input, { scope }) {
   const { spawn, config, requester } = input;
   if (spawn.thinking !== void 0)
     return { kind: "keep", label: CALLER_EFFORT };
-  const global = at(config, "agents", "defaults", "subagents", "thinking");
-  const requesterThinking = agentField(
-    config,
-    requester,
-    "subagents",
-    "thinking"
-  );
-  const kept = isSet(global) || scope === "core" && isSet(requesterThinking);
+  const kept = scope === "core" && (isSet(at(config, "agents", "defaults", "subagents", "thinking")) || isSet(agentField(config, requester, "subagents", "thinking")));
   return kept ? { kind: "keep", label: CONFIG_EFFORT } : { kind: "set" };
 }
 function roleOf(input, target, blank) {

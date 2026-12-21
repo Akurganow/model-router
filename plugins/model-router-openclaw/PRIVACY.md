@@ -181,10 +181,13 @@ OpenClaw's configuration.
 At each spawn the plugin reads its own settings in OpenClaw's live
 configuration, and these keys:
 
-- `agents.defaults.subagents.model` and `agents.defaults.subagents.thinking`
+- `agents.defaults.subagents.model`
 - `tools.swarm.defaultAgentId`, at the top level and of the requesting agent
-- `description`, `model`, `subagents.model` and `subagents.thinking`, of the
-  requesting agent and, under `extended`, of the target agent
+- `description` and `subagents.model` of the agent the spawn runs, which is the
+  requesting agent or, under `extended`, another agent
+- under `extended`, `model` of that other agent
+- under `core`, `subagents.thinking` of `agents.defaults` and of the requesting
+  agent
 
 It finds an agent as [The agent roster](README.md#the-agent-roster) says. It
 sets the model you named in the slot. Nothing from these reads leaves your
