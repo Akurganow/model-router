@@ -267,6 +267,8 @@ export async function main(
 	const tierOk = agreement("tier", tierHits, cases.length) >= AGREEMENT_BAR;
 	const workOk =
 		withWork === 0 || agreement("work", workHits, withWork) >= AGREEMENT_BAR;
+	if (withWork === 0)
+		console.log("work agreement not measured: no case carries a work label");
 	return tierOk && workOk ? 0 : 1;
 }
 

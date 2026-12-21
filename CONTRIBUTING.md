@@ -339,9 +339,9 @@ the texts. Neither does a pick of the shipped plugin: a pick is data about
 the pick rule, not about the task. A new case in `calibration.jsonl` names its source, its license and
 the basis of its label. A basis may quote a tier text as it stood when the label was
 given. For a label that the brief supports both ways, set the array
-`contested` to `["expected"]`, `["work"]` or both. A split vote of blind
-annotators takes the higher level and is marked the same way. A case may leave
-out `work`: it then counts for the tier question only.
+`contested` to `["expected"]`, `["work"]` or both. Where blind annotators
+differ, the highest vote is the label, and the case is marked the same way. A
+case may leave out `work`: it then counts for the tier question only.
 
 Fix a miss by rewording a tier text in `src/core/parts/tier.ts` or a
 work-level text in `src/core/parts/work.ts`. Then rebuild with

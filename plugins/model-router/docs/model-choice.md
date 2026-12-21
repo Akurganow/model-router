@@ -128,8 +128,9 @@ On 2026-12-17, 23 tier labels were raised, 7 from 0 to 1 and 16 from 1 to 2.
 Each was a case that Jev put above its label, and a reading of the brief
 found the label too low or in doubt. A label in doubt took the higher tier.
 Every other number in this document was measured against the labels as they
-stood before that date. The refit below and the next section were measured
-against the present labels. One `scripts/calibrate.ts --record` run on `jev-1.16.0` on 2026-12-19,
+stood before that date. The refit below and
+[the measurements around the last 60 cases](#the-cases-without-a-work-label) were
+made against the present labels. One `scripts/calibrate.ts --record` run on `jev-1.16.0` on 2026-12-19,
 with the factors of the first fit, gave 95% tier agreement, 188 of the 198
 cases, with 0 picks below the label and 10 above, and 89% work agreement, 176
 cases, with 3 below and 19 above.
@@ -170,47 +171,45 @@ Jev's own variance between runs.
 
 ### The cases without a work label
 
-The last 60 cases are briefs invented in the shapes of real subagent briefs. Two
-annotators labelled their tier blind, from the role, the description and the
-text alone. They differ on 11 briefs, and a split vote takes the higher level.
-Every annotator in this section was a run of one model, so the votes are not
-independent. Two runs of `scripts/calibrate.ts` on `jev-1.16.0` on 2026-12-22
-gave 91% and 92% tier agreement, 236 and 237 of the 258 cases, with 4 and 3 picks
-below the label and 18 above in each. On the 60 alone, 49 agree in each run,
-which is 82%. Of the 60 pairs of a real and an invented brief, Jev gave the same
-tier level to 54 and 52, and the same work level to 57 in each run.
+The last 60 cases are invented briefs, each in the shape of one real subagent
+brief that the set does not hold. Five of them share one hand-over form, and two
+of these differ in little but the topic. Two annotators labelled their tier
+blind, from the role, the description and the text alone. The 11 briefs on which
+they differ take the higher level. Every annotator in this section was a run of
+the same model, so the votes are not independent.
 
-On 2026-12-21, two runs measured the work question on the 60 real briefs, which
-the set does not hold. Three annotators had labelled their work blind, by the
-least effort at which a capable agent still finishes the task without skipping a
-check or stopping early. A split took the higher level here too. In each run, 50
-agree, and all ten misses are above the label.
+Two runs of `scripts/calibrate.ts` on `jev-1.16.0` on 2026-12-22 gave 91% and 92%
+tier agreement, 236 and 237 of the 258 cases, with 4 and 3 picks below the label
+and 18 above in each. On the 60 alone, 49 agree in each run, which is 82%. Jev
+gave an invented brief the tier level of its real one in 54 and 52 of the 60
+pairs, and the same work level in 57 in each run.
 
-The invented briefs carry no work label, because such votes did not repeat. Two
-further rounds, each with three new annotators, used the same rule on them. The
-first round put 11 briefs at level 1 whose real counterpart has level 2. The
-second mixed in 30 older cases as a control. Only 23 of these got their present
-label, where 24 was the limit set before the votes, so its votes on the 60 were
-not counted.
+The 60 carry no work label, because votes on it did not repeat. Three annotators
+had labelled the work of the real briefs blind, by the least effort at which a
+capable agent still finishes the task without skipping a check or stopping early.
+Where they differed, the highest vote counted. Two further rounds, each with three
+new annotators, used the same rule on the invented briefs. The first put 11 at
+level 1 whose real brief has level 2. The second mixed in 30 older cases as a
+control. Only 23 of these got their present label, below the limit of 24 set
+before the votes, so that round was not counted.
 
-Four variants of the work question were tried on 2026-12-21, in the same requests
-as the present one. A variant had to meet these conditions in both of two passes.
-On the 60 real briefs, at least 54 agree and at most 1 pick is below its label. On
-the first 198 cases, at most 2 fewer agree than with the present question, and at
-most 3 picks are below. Each cell gives the cases that agree and the picks below
-and above the label, for both passes.
+On 2026-12-21, four variants of the work question were tried on the 60 real briefs
+and the first 198 cases, in two passes. The limits held for each pass. On the real
+briefs, at least 54 agree and at most 1 pick is below its label. On the 198, at
+most 2 fewer agree than with the present question, and at most 3 picks are below.
+Each cell gives, for both passes, the agreements and the picks below / above.
 
 | question | 60 real briefs | first 198 cases |
 | --- | --- | --- |
 | present | 50, 0 / 10 and 50, 0 / 10 | 178, 3 / 17 and 179, 2 / 17 |
-| instructions that count no standing rules and no report format | 52, 0 / 8 and 51, 0 / 9 | 179, 6 / 13 and 181, 7 / 10 |
-| level texts that put given edits below level 2 | 52, 0 / 8 and 51, 1 / 8 | 174, 19 / 5 and 174, 18 / 6 |
+| question text that counts no standing rules, limits or report format as steps | 52, 0 / 8 and 51, 0 / 9 | 179, 6 / 13 and 181, 7 / 10 |
+| level texts that put edits and commands given word for word at level 0 or 1 | 52, 0 / 8 and 51, 1 / 8 | 174, 19 / 5 and 174, 18 / 6 |
 | both changes | 55, 3 / 2 and 55, 3 / 2 | 176, 18 / 4 and 178, 17 / 3 |
 | three yes/no questions in place of the score | 48, 0 / 12 and 48, 0 / 12 | 60, 0 / 138 and 60, 0 / 138 |
 
-None met them, so the question stays as it is. It errs upward, which costs usage.
-The first three variants trade that for picks below the label, and such a pick can
-make a task fail.
+None met them, so the question stays as it is. Its every miss on the real briefs
+is above the label, which costs usage. The first three variants trade that for
+picks below, which can make a task fail.
 
 ### The trade-off
 
