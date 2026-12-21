@@ -24,12 +24,16 @@ type SubagentSettings = {
 	thinking?: unknown;
 };
 
+// src/config/zod-schema.agent-runtime.ts: the tool settings, top-level or of an agent. `swarm` is true, false or an object.
+type ToolSettings = { swarm?: unknown };
+
 // src/config/zod-schema.agent-entry-base.ts: the fields of an agent entry the adapter reads, from `agents.entries.<id>` or an `agents.list` item.
 type AgentEntry = {
 	id?: unknown;
 	description?: unknown;
 	model?: unknown;
 	subagents?: SubagentSettings;
+	tools?: ToolSettings;
 };
 
 // docs/plugins/hooks/reference.md: `plugins.entries.<id>.hooks`. The timeouts are in ms. The three
@@ -51,6 +55,7 @@ export type OpenClawConfig = {
 		// The older roster, src/agents/agent-roster.ts: read when `entries` is absent.
 		list?: AgentEntry[];
 	};
+	tools?: ToolSettings;
 	plugins?: {
 		entries?: Record<
 			string,

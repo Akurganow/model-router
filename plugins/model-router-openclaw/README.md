@@ -128,9 +128,9 @@ Under `extended`, the plugin judges each spawn on its own. [The `extended` scope
 
 ### The spawn of the requesting agent itself
 
-The requester is the agent that makes the `sessions_spawn` call. The target agent is the agent the spawn runs: the one it names in `agentId`, or the requester when it names none. A spawn is the spawn of the requesting agent itself when both hold:
+The requester is the agent that makes the `sessions_spawn` call. The target agent is the agent the spawn runs: the one it names, or the requester when it names none. A spawn is the spawn of the requesting agent itself when both hold:
 
-- It names no `agentId`, or it names the requester's own id. The plugin reads `agentId` [as OpenClaw's tool does](#how-the-plugin-reads-a-spawn). It compares the two ids as OpenClaw normalises them: it trims them, lower-cases them and turns invalid characters into dashes.
+- It names no agent, or it names the requester's own id. A spawn names an agent in `agentId`. With `collect: true` and no `agentId`, it names the agent of OpenClaw's `tools.swarm.defaultAgentId`, when one is set. The plugin reads `agentId` [as OpenClaw's tool does](#how-the-plugin-reads-a-spawn). It compares the two ids as OpenClaw normalises them: it trims them, lower-cases them and turns invalid characters into dashes.
 - Its `runtime` is absent or `subagent`.
 
 ## Change the settings

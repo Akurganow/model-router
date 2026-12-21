@@ -53,6 +53,7 @@ describe("readSpawn", () => {
 			context: undefined,
 			mode: undefined,
 			thread: false,
+			collect: false,
 		});
 	});
 
@@ -70,6 +71,7 @@ describe("readSpawn", () => {
 				context: "isolated",
 				mode: "run",
 				thread: true,
+				collect: true,
 			}),
 			{
 				task: " do it ",
@@ -82,6 +84,7 @@ describe("readSpawn", () => {
 				context: "isolated",
 				mode: "run",
 				thread: true,
+				collect: true,
 			},
 		);
 	});
@@ -136,6 +139,7 @@ describe("readSpawn", () => {
 	it("reads the flags as the tool does: only the exact values count", () => {
 		assert.equal(readSpawn({ visible: "true" }).visible, false);
 		assert.equal(readSpawn({ thread: 1 }).thread, false);
+		assert.equal(readSpawn({ collect: "true" }).collect, false);
 		assert.equal(readSpawn({ context: "other" }).context, undefined);
 		assert.equal(readSpawn({ context: "fork" }).context, "fork");
 		assert.equal(readSpawn({ mode: "other" }).mode, undefined);
