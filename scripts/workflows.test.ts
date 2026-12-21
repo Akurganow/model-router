@@ -29,13 +29,20 @@ test("the release job runs only after a successful ci run of a push, on the comm
 	);
 });
 
+test("a waiting release run is never cancelled by a newer one", () => {
+	assert.match(
+		release,
+		/^concurrency:\n {2}group: release\n {2}queue: max\n {2}cancel-in-progress: false$/m,
+	);
+});
+
 test("the publish job runs after a release and only when publishing is on", () => {
 	assert.match(publish, /^ {4}needs: release$/m);
 	assert.match(publish, /needs\.release\.outputs\.tag != ''/);
 	assert.match(publish, /vars\.NPM_PUBLISH == 'true'/);
 });
 
-test("the release job hands the publish job the tag of the GitHub release it created", () => {
+test("the release job hands the publish job a version's tag even when its GitHub release exists", () => {
 	const block = jobBlock(release, "release");
 	assert.match(
 		block,
@@ -44,7 +51,7 @@ test("the release job hands the publish job the tag of the GitHub release it cre
 	const step = block.slice(block.indexOf("id: github-release"));
 	assert.match(
 		step,
-		/gh release create "\$tag" .*\n +echo "tag=\$tag" >> "\$GITHUB_OUTPUT"/,
+		/echo "tag=\$tag" >> "\$GITHUB_OUTPUT"\n +gh release view "\$tag"/,
 	);
 });
 

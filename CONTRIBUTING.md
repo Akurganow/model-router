@@ -525,9 +525,10 @@ change.
 ## Publishing to npm
 
 The release workflow publishes `@akurganow/model-router` with npm trusted
-publishing, so no token is stored. The `publish` job runs in the run that
-created the GitHub release, and only when the repository variable
-`NPM_PUBLISH` is `true`.
+publishing, so no token is stored. The `publish` job runs when the release job
+ends on a version commit, and only when the repository variable `NPM_PUBLISH`
+is `true`. A release starts it twice: after the bump, and after the version
+commit's own `ci` run, when it publishes only what the first run missed.
 
 The owner publishes the first version by hand from its tag, because npm
 accepts a trusted publisher only for a package that exists. Then, within 2

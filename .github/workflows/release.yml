@@ -9,8 +9,9 @@ name: release
 # The version commit and its tag are pushed with the release deploy key, the
 # actor the owner's ruleset on main admits for this push. A deploy-key push
 # starts workflow runs again, so ci and policy check the version commit too.
-# The release run after that ci run finds no releasable commit. It finishes a
-# release whose GitHub release step failed, and otherwise does nothing.
+# The release run after that ci run bumps nothing. It creates the GitHub release
+# if it is missing and starts the publish job again, so it repairs a release or
+# a publication that failed.
 #
 # The publish job sends @akurganow/model-router to npm through npm trusted
 # publishing: the job gets a short-lived identity token from GitHub and no
@@ -24,17 +25,19 @@ name: release
 # dispatch of evals.yml.
 #
 # A version is cut only from a commit on which the whole ci workflow passed, so
-# the end of a ci run starts this workflow, whatever the conclusion of that run.
-# GitHub takes this file from main, not from the commit that ci tested.
+# the end of a ci run starts this workflow.
 on:
   workflow_run:
     workflows: [ci]
     types: [completed]
     branches: [main]
 
-# One release at a time; the next run reads main after this one pushed.
+# One release at a time, and every run waits its turn. Without queue: max a new
+# run cancels the waiting one, so the run of a failed ci or of an older commit
+# could cancel the release of the newest commit.
 concurrency:
   group: release
+  queue: max
   cancel-in-progress: false
 
 permissions:
@@ -98,7 +101,7 @@ jobs:
       # check fails the push below. A failed ls-remote fails the step, so it is
       # never read as a moved main. The checkout by sha leaves no branch, and
       # cog.toml allows a bump on main only.
-      - name: Stop when main has moved on
+      - name: Check that main is still at the tested commit
         id: main
         env:
           TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
@@ -106,17 +109,17 @@ jobs:
           main=$(git ls-remote --exit-code origin refs/heads/main)
           if [ "${main%%[[:space:]]*}" != "$TESTED_SHA" ]; then
             echo "::notice::main has moved on from $TESTED_SHA. The ci run of the newer commit starts the release that holds both."
-            echo "tested=false" >> "$GITHUB_OUTPUT"
+            echo "unmoved=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git switch -c main
-          echo "tested=true" >> "$GITHUB_OUTPUT"
+          echo "unmoved=true" >> "$GITHUB_OUTPUT"
 
       # cog bump --auto exits 0 and changes nothing when no commit is
       # releasable, so an unmoved HEAD is the signal to stop.
       - name: Bump the version
         id: bump
-        if: steps.main.outputs.tested == 'true'
+        if: steps.main.outputs.unmoved == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -152,23 +155,23 @@ jobs:
           rm -f "$HOME/.ssh/release"
 
       # The notes are cocogitto's changelog section for the tag.
-      # It reads the tags on main's head and skips released ones. When it fails,
-      # the version commit is already on main, and the run after that commit's
-      # own ci run creates the missing release. The publish job takes the tag
-      # from here, so whichever run creates the release publishes it, once.
-      - name: Create one GitHub release per tag on main's head
+      # HEAD is the version commit this run made, or else the commit ci tested.
+      # When this step fails after the push, the run after the version commit's
+      # own ci run creates the release, so the step runs on a moved main too.
+      # The tag goes out before the look-up: that run then starts the publish job
+      # again, which publishes only a version the registry lacks.
+      - name: Create one GitHub release per tag on HEAD
         id: github-release
-        if: steps.main.outputs.tested == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for tag in $(git tag -l 'v*' --points-at HEAD); do
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
             gh release view "$tag" >/dev/null 2>&1 && continue
             notes="$RUNNER_TEMP/$tag.md"
             cog changelog --at "$tag" > "$notes"
             [ -s "$notes" ] || { echo "::error::no changelog section for $tag"; exit 1; }
             gh release create "$tag" --verify-tag --title "$tag" --notes-file "$notes"
-            echo "tag=$tag" >> "$GITHUB_OUTPUT"
           done
 
   # Trusted publishing needs npm 11.5.1 or later, which the Node of
