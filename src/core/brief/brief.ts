@@ -50,10 +50,10 @@ const AUTH_SIGN = "\\s*[:=]\\s*";
 const AUTH_HEAD = `${AUTH_NAME}["']?${AUTH_SIGN}`;
 const AUTH_SCHEME = `(?:${AUTH_SCHEMES})[ \\t]+`;
 // A credential inside quotes ends at the first unescaped quote of the same kind, or at the end of its line.
-// Quotes that hold nothing leave the credential after them, and a "${" can hold quotes of its own, so both take the mask to the end of the line.
+// Quotes that hold nothing leave the credential after them, and a template with more than a name in it can hold quotes of its own, so both take the mask to the end of the line.
 const quotedCredential = (quote: string) => {
 	const opened = `(?<=${quote}(?:${AUTH_NAME}${AUTH_SIGN})?${AUTH_SCHEME})`;
-	const whole = `(?=[^\\s${quote}])(?![^${quote}\\n]*\\$\\{)`;
+	const whole = `(?=[^\\s${quote}])(?![^${quote}\\n]*\\$\\{(?![A-Za-z0-9_.]+\\}))`;
 	const run = `[^${quote}\\\\\\n]*`;
 	return `${opened}${whole}${run}(?:\\\\.${run})*`;
 };

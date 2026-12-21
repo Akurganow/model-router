@@ -1292,6 +1292,13 @@ test("an Authorization credential ends at the quote or backtick around it, and a
 			"`Authorization: Basic ***",
 		],
 		[
+			j(
+				'curl -H "Authorization: Bearer $',
+				'{TOKEN}" https://x and decide how.',
+			),
+			'curl -H "Authorization: Bearer ***" https://x and decide how.',
+		],
+		[
 			'"Authorization": Digest username="a", response="c2VjcmV0"',
 			'"Authorization": Digest ***',
 		],

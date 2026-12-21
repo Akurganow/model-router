@@ -91,7 +91,7 @@ var AUTH_HEAD = `${AUTH_NAME}["']?${AUTH_SIGN}`;
 var AUTH_SCHEME = `(?:${AUTH_SCHEMES})[ \\t]+`;
 var quotedCredential = (quote) => {
   const opened = `(?<=${quote}(?:${AUTH_NAME}${AUTH_SIGN})?${AUTH_SCHEME})`;
-  const whole = `(?=[^\\s${quote}])(?![^${quote}\\n]*\\$\\{)`;
+  const whole = `(?=[^\\s${quote}])(?![^${quote}\\n]*\\$\\{(?![A-Za-z0-9_.]+\\}))`;
   const run = `[^${quote}\\\\\\n]*`;
   return `${opened}${whole}${run}(?:\\\\.${run})*`;
 };

@@ -397,13 +397,13 @@ The plugin sends no telemetry and no other data about you or your machine.
 Before the task text leaves, the plugin condenses it, then masks token-shaped strings.
 Condensing replaces each code block fenced with three or more backticks or tildes by a note of its line count.
 A block closes at a line of at most three spaces, a run of the same character at least as long as the opening run, then only spaces or tabs.
-When the opening run follows a list marker or an indent of four columns or more, the closing run may have any indent.
+An opening run after a list marker or an indent of four columns or more closes at any indent.
 A block with no such line stays as it is.
 Masking replaces these shapes with `***`:
 
 - a private key block in PEM form, from its `BEGIN` line to its `END` line, or, with no `END` line, the header and the base64 lines after it;
 - the user and password in a URL, of any length, as in `postgres://user:pass@host`, which keeps its scheme and host; the password may hold `@`, but a password with `/`, `?` or `#` is not masked;
-- the credentials of an `Authorization` header: after a scheme such as `Basic`, `Bearer`, `Digest` or `Token`, up to the unescaped quote or backtick that encloses them, or to the end of the line when none does or it encloses nothing or `${`; with no scheme, a single value of 16 or more characters;
+- the credentials of an `Authorization` header: after a scheme such as `Basic`, `Bearer`, `Digest` or `Token`, up to the unescaped quote or backtick that encloses them, or to the end of the line when none does or it encloses nothing or a `${…}` with more than a name in it; with no scheme, a single value of 16 or more characters;
 - a 40-character AWS secret within 100 characters after an access key id, on the same line;
 - a JSON Web Token;
 - GitHub, GitLab, Slack, Stripe, npm, Hugging Face and PyPI tokens, Slack webhook URLs, Google and Perplexity API keys and AWS access key ids, by their prefixes, each with the whole run of its characters;
