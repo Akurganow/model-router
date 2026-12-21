@@ -161,7 +161,7 @@ openrouter key: unset
 - `scope` takes these values. `core` is the default.
   - `core - only the agents the README lists for core`
   - `extended - also other agents, as the README lists`
-- `core` routes the spawn of the requesting agent itself: a spawn with no `agentId`, or with the requester's own id, and a `runtime` that is absent or `subagent`.
+- `core` routes the spawn of the requesting agent itself: a spawn with no `agentId`, or with the requester's own id, and a `runtime` that is absent or `subagent`. With `collect: true` and no `agentId`, a spawn counts as one of the agent in `tools.swarm.defaultAgentId`, when that is set.
 - `extended` also routes the spawn of any other configured agent that does not set its own model.
 - The person changes it with `/model-router-scope <value>`. The replies and the timing match `provider`.
 
