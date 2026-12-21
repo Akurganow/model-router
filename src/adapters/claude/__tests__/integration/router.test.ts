@@ -78,6 +78,47 @@ describe("Claude Code reply and effort edge cases", () => {
 		assert.equal(spawned?.model, "haiku");
 		assert.equal(requestEffort, "max");
 	});
+
+	test("under core, an effort in CLAUDE_CODE_SUBAGENT_EFFORT is logged in place of the effort and applies none", async () => {
+		const { logs, spawned, requestEffort } = await routed(
+			{ tier: 0, work: 2, ...FULL },
+			{ env: { CLAUDE_CODE_SUBAGENT_EFFORT: "low" } },
+		);
+		assert.deepEqual(logs, [
+			`L0 haiku · env effort · p=0.90/0.90${FULL_SUFFIX}`,
+		]);
+		assert.equal(spawned?.model, "haiku");
+		assert.equal(requestEffort, "max");
+	});
+
+	for (const name of [
+		"CLAUDE_CODE_EFFORT_LEVEL",
+		"CLAUDE_CODE_SUBAGENT_EFFORT",
+	])
+		for (const blank of ["", "  ", null])
+			test(`under core, ${name} as ${JSON.stringify(blank)} leaves the routed effort`, async () => {
+				const { logs, requestEffort } = await routed(
+					{ tier: 0, work: 2, ...FULL },
+					{ env: { [name]: blank } },
+				);
+				assert.deepEqual(logs, [
+					`L0 haiku · xhigh · p=0.90/0.90${FULL_SUFFIX}`,
+				]);
+				assert.equal(requestEffort, "xhigh");
+			});
+
+	test("under extended, the routed effort replaces CLAUDE_CODE_SUBAGENT_EFFORT", async () => {
+		const { logs, spawned, requestEffort } = await routed(
+			{ tier: 0, work: 2, ...FULL },
+			{
+				options: { scope: "extended" },
+				env: { CLAUDE_CODE_SUBAGENT_EFFORT: "low" },
+			},
+		);
+		assert.deepEqual(logs, [`L0 haiku · xhigh · p=0.90/0.90${FULL_SUFFIX}`]);
+		assert.equal(spawned?.model, "haiku");
+		assert.equal(requestEffort, "xhigh");
+	});
 });
 
 describe("routing line suffix", () => {

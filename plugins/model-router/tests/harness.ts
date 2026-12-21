@@ -214,13 +214,16 @@ const fetchHandler =
 		};
 	};
 
-const EFFORT_ENV = "CLAUDE_CODE_EFFORT_LEVEL";
+const EFFORT_ENV: ReadonlySet<string> = new Set([
+	"CLAUDE_CODE_EFFORT_LEVEL",
+	"CLAUDE_CODE_SUBAGENT_EFFORT",
+]);
 
 // Records each variable read, so a test can show a variable was never read.
 const envHandler =
 	(h: Harness, env: Readonly<Record<string, string>>) =>
 	(_: unknown, e: { name: string }) => {
-		(e.name === EFFORT_ENV ? h.effortReads : h.envReads).push(e.name);
+		(EFFORT_ENV.has(e.name) ? h.effortReads : h.envReads).push(e.name);
 		return { value: env[e.name] };
 	};
 

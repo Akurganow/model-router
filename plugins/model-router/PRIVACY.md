@@ -123,8 +123,9 @@ no name, except a fork. That includes your user, project and plugin agents.
   What the plugin sends describes.
 - [Descriptions can hold private names](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#descriptions-and-private-names).
   Read them before you set `extended`.
-- The plugin replaces the model and effort that an agent's definition sets,
-  because Claude Code does not expose them.
+- The plugin replaces the effort that `CLAUDE_CODE_SUBAGENT_EFFORT` sets, and
+  the model and effort that an agent's definition sets. It cannot keep the
+  definition's, because Claude Code does not expose them.
 
 ## Requests and billing
 
@@ -157,9 +158,10 @@ it. When a key setting is empty, the plugin reads that key from its variable:
 wherever you set it, for example in plaintext in a settings file. It is
 visible to every process Claude Code starts.
 
-The plugin reads one more environment variable, `CLAUDE_CODE_EFFORT_LEVEL`, only
-to see whether it is set. It never sends or logs the value. It reads no other
-environment variable.
+The plugin reads two more environment variables, `CLAUDE_CODE_EFFORT_LEVEL`
+and, under `core`, `CLAUDE_CODE_SUBAGENT_EFFORT`, only to see whether each is
+set. It never sends or logs their values. It reads no other environment
+variable.
 [The config tool](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-config-tool)
 says what the `config` tool reports.
 

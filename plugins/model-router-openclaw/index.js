@@ -1466,7 +1466,7 @@ async function send(fetchFn, url, request, options) {
 }
 
 // src/core/scoring/ask.ts
-var VERSION = true ? "0.32.3" : "dev";
+var VERSION = true ? "0.32.5" : "dev";
 var USER_AGENT = `model-router/${VERSION} (+https://github.com/Akurganow/model-router)`;
 async function askOnce(input, attempt) {
   const { parts, state, fetchFn, clock, signal } = input;
@@ -1676,25 +1676,26 @@ function effortRule(input, { scope }) {
   const { spawn, config, requester } = input;
   if (spawn.thinking !== void 0)
     return { kind: "keep", label: CALLER_EFFORT };
-  const global = at(config, "agents", "defaults", "subagents", "thinking");
-  const requesterThinking = agentField(
-    config,
-    requester,
-    "subagents",
-    "thinking"
-  );
-  const kept = isSet(global) || scope === "core" && isSet(requesterThinking);
+  const kept = scope === "core" && (isSet(at(config, "agents", "defaults", "subagents", "thinking")) || isSet(agentField(config, requester, "subagents", "thinking")));
   return kept ? { kind: "keep", label: CONFIG_EFFORT } : { kind: "set" };
 }
 function roleOf(input, target, blank) {
   const description = agentField(input.config, target, "description");
   return nonEmpty(description) === void 0 ? blank : roleText(description);
 }
+function namedAgent(input) {
+  const { spawn, config, requester } = input;
+  if (spawn.agent.kind === "id") return spawn.agent.id;
+  if (!spawn.collect) return void 0;
+  const path = ["tools", "swarm", "defaultAgentId"];
+  const own = agentField(config, requester, ...path);
+  return nonEmpty(own === void 0 ? at(config, ...path) : own);
+}
 function gateSpawn(input) {
   const { spawn, requester, chosen, config } = input;
   const { task } = spawn;
   if (task === void 0 || passesSilently(spawn)) return PASS;
-  const named = spawn.agent.kind === "id" ? spawn.agent.id : void 0;
+  const named = namedAgent(input);
   const isRequesterSpawn = named === void 0 || requester !== void 0 && sameAgent(named, requester);
   const target = isRequesterSpawn ? requester : named;
   if ("skipped" in chosen) return skip2(chosen.skipped);
@@ -1740,7 +1741,7 @@ function readRuntime(params) {
   return runtime === SUBAGENT_RUNTIME ? SUBAGENT_RUNTIME : "other";
 }
 function readSpawn(params) {
-  const { task, taskName, visible: visible2, context, mode, thread } = params;
+  const { task, taskName, visible: visible2, context, mode, thread, collect } = params;
   return {
     task: typeof task === "string" ? task : void 0,
     agent: readAgent(params),
@@ -1751,7 +1752,8 @@ function readSpawn(params) {
     visible: visible2 === true,
     context: context === "fork" || context === "isolated" ? context : void 0,
     mode: mode === "run" || mode === "session" ? mode : void 0,
-    thread: thread === true
+    thread: thread === true,
+    collect: collect === true
   };
 }
 

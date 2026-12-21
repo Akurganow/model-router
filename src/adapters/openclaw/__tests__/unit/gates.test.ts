@@ -16,6 +16,7 @@ import {
 import { readSpawn } from "#adapters/openclaw/params.ts";
 import type { OpenClawConfig } from "#adapters/openclaw/types.ts";
 import { FIXED_ROLE, NO_DESCRIPTION, roleText } from "#core/brief/brief.ts";
+import type { Settings } from "#core/options/settings.ts";
 import {
 	agentDiscoveryFailed,
 	agentUnknown,
@@ -363,34 +364,41 @@ test("an empty thinking param is not step 1", () => {
 		assert.deepEqual(effort(withParams({ thinking: value })), { kind: "set" });
 });
 
-test("effort step 2: a default subagent thinking is kept as config effort", () => {
+test("effort step 2: under core a default subagent thinking is kept as config effort", () => {
 	assert.deepEqual(effort(gate({ config: thinking("high") })), {
 		kind: "keep",
 		label: "config effort",
 	});
 });
 
-test("effort step 3: under core the requester's thinking is kept", () => {
+test("effort step 2: under core the requester's thinking is kept", () => {
 	assert.deepEqual(effort(gate({ config: thinking(undefined, "high") })), {
 		kind: "keep",
 		label: "config effort",
 	});
 });
 
-test("effort step 4: under extended the requester's thinking is replaced", () => {
+test("effort step 3: under extended a default subagent thinking is replaced", () => {
+	assert.deepEqual(
+		effort(gate({ config: thinking("high"), chosen: extended })),
+		{ kind: "set" },
+	);
+});
+
+test("effort step 3: under extended the requester's thinking is replaced", () => {
 	assert.deepEqual(
 		effort(gate({ config: thinking(undefined, "high"), chosen: extended })),
 		{ kind: "set" },
 	);
 });
 
-test("effort step 4: under extended the target's thinking is replaced", () => {
+test("effort step 3: under extended the target's thinking is replaced", () => {
 	assert.deepEqual(effort(other(thinking(undefined, undefined, "high"))), {
 		kind: "set",
 	});
 });
 
-test("effort step 5: otherwise the ladder effort is set", () => {
+test("effort step 3: with no thinking set the ladder effort is set", () => {
 	assert.deepEqual(effort(gate({ config: thinking(undefined, "", "") })), {
 		kind: "set",
 	});
@@ -423,9 +431,41 @@ test("settings unreadable comes after every other skip of the spawn of the reque
 	);
 });
 
-test("the first match decides: under extended a global default beats a per-agent value", () => {
-	const result = gate({ config: thinking("low", "high"), chosen: extended });
-	assert.deepEqual(effort(result), { kind: "keep", label: "config effort" });
+// A collector that names no agent runs the agent of `tools.swarm.defaultAgentId`.
+const swarm = (worker: object, requester: object = {}): OpenClawConfig => ({
+	...agents({ entries: { [REQUESTER]: requester, [OTHER]: worker } }),
+	tools: { swarm: { defaultAgentId: OTHER } },
+});
+const collector = (config: OpenClawConfig, chosen: Settings = extended) =>
+	gate({ params: { task: "t", collect: true }, config, chosen });
+
+test("under core a collector with a default agent is outside the scope, and a plain spawn is routed", () => {
+	const config = swarm({});
+	assert.equal(
+		skipped(collector(config, SETTINGS)),
+		"writer is outside the core scope",
+	);
+	assert.equal(routed(gate({ config })).target, "main");
+});
+
+test("under extended a collector's default agent is routed with its own description, or skipped for its own model", () => {
+	const { target, role } = routed(
+		collector(swarm({ description: "Writes docs." })),
+	);
+	assert.equal(target, "writer");
+	assert.match(role, /Writes docs\./);
+	assert.equal(
+		skipped(collector(swarm({ model: "x/y" }))),
+		"writer sets its own model",
+	);
+});
+
+test("the requester's own default agent wins over the top-level one, a blank one too", () => {
+	const own = (defaultAgentId: unknown) =>
+		collector(swarm({}, { tools: { swarm: { defaultAgentId } } }), SETTINGS);
+	assert.equal(skipped(own("digger")), "digger is outside the core scope");
+	for (const blank of ["", "  ", null])
+		assert.equal(routed(own(blank)).target, "main");
 });
 
 // OpenClaw reads the older `agents.list: [{ id }]` roster when `agents.entries` is absent, and matches ids after normalising them.

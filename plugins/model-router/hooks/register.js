@@ -174,6 +174,7 @@ var isPlainObject = (value) => {
   const proto = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
 };
+var isSet = (v) => typeof v === "string" ? nonEmpty(v) !== void 0 : v !== void 0 && v !== null;
 
 // src/core/scoring/formats/shared.ts
 var stateText = (state) => JSON.stringify(state);
@@ -1421,7 +1422,7 @@ async function send(fetchFn, url, request, options) {
 }
 
 // src/core/scoring/ask.ts
-var VERSION = true ? "0.32.3" : "dev";
+var VERSION = true ? "0.32.5" : "dev";
 var USER_AGENT = `model-router/${VERSION} (+https://github.com/Akurganow/model-router)`;
 async function askOnce(input, attempt) {
   const { parts, state, fetchFn, clock, signal } = input;
@@ -1673,7 +1674,8 @@ function roleFor(agent) {
 async function routeSpawn($, spawn, next, options) {
   const callerSet = callerEffort.delete(spawn.tool_use_id);
   const settings = settingsOf(options);
-  if (next.origin.plugin !== ENGINE || !routable(spawn, scopeOf(options)))
+  const scope = scopeOf(options);
+  if (next.origin.plugin !== ENGINE || !routable(spawn, scope))
     return next(spawn);
   if ("skipped" in settings) {
     await $.ui.log(skippedLine(settings.skipped));
@@ -1693,7 +1695,7 @@ async function routeSpawn($, spawn, next, options) {
     await $.ui.log(skippedLine(decided.skipped));
     return next(spawn);
   }
-  const kept = callerSet ? CALLER_EFFORT : await $.env.get("CLAUDE_CODE_EFFORT_LEVEL") ? "env effort" : void 0;
+  const kept = callerSet ? CALLER_EFFORT : await envKeepsEffort($, scope) ? "env effort" : void 0;
   const { model, effort, line } = outcomeOf(decided, SLOT_MODELS, kept);
   await $.ui.log(line);
   const started = next(model === void 0 ? spawn : { ...spawn, model });
@@ -1701,6 +1703,10 @@ async function routeSpawn($, spawn, next, options) {
   const outcome = await started;
   if (outcome.deny !== void 0) await $.ui.log("denied");
   return outcome;
+}
+async function envKeepsEffort($, scope) {
+  if (isSet(await $.env.get("CLAUDE_CODE_EFFORT_LEVEL"))) return true;
+  return scope === "core" && isSet(await $.env.get("CLAUDE_CODE_SUBAGENT_EFFORT"));
 }
 function track(started, effort) {
   const settled = started.then(

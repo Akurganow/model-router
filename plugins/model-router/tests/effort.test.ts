@@ -18,8 +18,21 @@ test(
 test("the ladder's effort replaces the engine's", KEYED, async ($, on) => {
 	const { h } = await callOnce($, on);
 	expect(h.steps).toEqual(["high"]);
-	expect(h.effortReads).toEqual(["CLAUDE_CODE_EFFORT_LEVEL"]);
+	expect(h.effortReads).toEqual([
+		"CLAUDE_CODE_EFFORT_LEVEL",
+		"CLAUDE_CODE_SUBAGENT_EFFORT",
+	]);
 });
+
+test(
+	"extended does not read the effort for all subagents",
+	EXTENDED,
+	async ($, on) => {
+		const { h } = await callOnce($, on);
+		expect(h.steps).toEqual(["high"]);
+		expect(h.effortReads).toEqual(["CLAUDE_CODE_EFFORT_LEVEL"]);
+	},
+);
 
 for (const [name, env, steps] of [
 	["a set value", "medium", [SESSION]],
@@ -42,7 +55,7 @@ for (const [name, env, steps] of [
 	);
 
 test(
-	"a caller's effort stays and the variable is not read",
+	"a caller's effort stays and no effort variable is read",
 	KEYED,
 	async ($, on) => {
 		const { h } = await callOnce($, on, { effort: "low" });
