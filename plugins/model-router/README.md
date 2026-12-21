@@ -53,11 +53,9 @@ asks six questions. The answers for this plugin:
   description of each agent name, in memory.
 - **Changes your session?** The `model` and the `effort` of the subagent. The
   plugin sets the `model` when the subagent spawns, and the Agent call stays as
-  written. It sets `effort` on the subagent's own requests only
-  when the call names none, `CLAUDE_CODE_EFFORT_LEVEL` is unset and, under
-  `core`, `CLAUDE_CODE_SUBAGENT_EFFORT` is unset too. Under
-  the [rules of the `extended` scope](#which-calls-are-routed), it replaces the one that the agent's
-  definition or `CLAUDE_CODE_SUBAGENT_EFFORT` sets. A model without effort gets none. It adds [a short text](#the-brief-text) to the
+  written. It sets `effort` on the subagent's own requests unless the call
+  names one or [a variable outranks the plugin](#precedence). The
+  [rules of the `extended` scope](#which-calls-are-routed) say what it replaces. A model without effort gets none. It adds [a short text](#the-brief-text) to the
   description of the `Agent` tool. It registers one tool the model can call,
   `mcp__model-router__config`. The
   tool reads the settings and opens the plugin's own dialog. It writes the `provider`, `gateway` and `scope` settings
@@ -447,7 +445,7 @@ parameter, which Claude Code otherwise ranks above an agent definition's
 `model` and `CLAUDE_CODE_SUBAGENT_MODEL`. So a routed model outranks
 `CLAUDE_CODE_SUBAGENT_MODEL`.
 
-These variables outrank the plugin:
+These variables outrank the plugin, the last one only under `core`:
 
 - `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` makes Claude Code ignore the model a call
   or a mod passes, so the forced model wins.
@@ -455,8 +453,8 @@ These variables outrank the plugin:
   set, the plugin leaves the effort of the subagent's requests as Claude Code
   chose it. The routing line then shows `env effort`.
 - `CLAUDE_CODE_SUBAGENT_EFFORT`, your default effort for all subagents, keeps
-  the effort in the same way under `core`, while under `extended` the routed
-  effort replaces it. Claude Code reads it from v2.1.315.
+  the effort in the same way. Claude Code before v2.1.315 ignores it, so there
+  it only stops the routed effort.
 
 An organization's `availableModels` list can also replace a blocked pick with
 another model.
@@ -498,12 +496,9 @@ both. A subagent that Claude resumes with `SendMessage` keeps its routed
 effort. The plugin keeps in memory the efforts of the 1024 routed subagents it
 used most recently, so a reload of the plugin or a restart of Claude Code forgets
 them. A [changed setting](#change-the-settings) is such a reload.
-`CLAUDE_CODE_EFFORT_LEVEL` outranks either, and under `core`
-`CLAUDE_CODE_SUBAGENT_EFFORT` outranks the routed effort, as
-[the precedence rules](#precedence) say. Claude Code reads the per-invocation effort
-from v2.1.292. Under the `extended` scope the effort ladder also replaces an effort
-that an agent definition or `CLAUDE_CODE_SUBAGENT_EFFORT` sets, as
-[the scope cases](#which-calls-are-routed) say.
+Claude Code reads the per-invocation effort from v2.1.292.
+[The precedence rules](#precedence) say what outranks the routed effort, and
+[the scope cases](#which-calls-are-routed) what it replaces.
 
 ## Which calls are routed
 
@@ -531,8 +526,8 @@ has offered.
 
 Claude Code does not expose the model or the effort an agent definition sets.
 So under `extended`, a routed call's model and effort replace the ones the
-definition sets, and the effort replaces the one of
-`CLAUDE_CODE_SUBAGENT_EFFORT` too. A plugin agent that pins a strong model can therefore run on
+definition sets, and the effort also replaces the one that
+`CLAUDE_CODE_SUBAGENT_EFFORT` sets. A plugin agent that pins a strong model can therefore run on
 a smaller model. A caller's own `effort` is kept, as under `core`. Keep `core`
 for agents whose model or effort you chose on purpose.
 
@@ -562,9 +557,8 @@ A routed line reads `L<level> <model> · <effort or kept label> · p=<tier>/<wor
 The probabilities belong to the chosen tier level and the chosen work level.
 [The routing line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line)
 says what the tail holds and how a fallback ends the line. A kept caller effort shows as
-`caller effort`, and one that `CLAUDE_CODE_EFFORT_LEVEL` or, under `core`,
-`CLAUDE_CODE_SUBAGENT_EFFORT` keeps shows as `env effort`, in place of the
-effort. The pick is logged as the call starts, and a call that
+`caller effort`, and one that [an effort variable](#precedence) keeps shows as
+`env effort`, in place of the effort. The pick is logged as the call starts, and a call that
 Claude Code then refuses adds a second line, `denied`.
 
 ### Troubleshooting
@@ -603,10 +597,8 @@ Claude Code then refuses adds a second line, `denied`.
   `extended`, the plugin replaced the model its agent definition sets. Pass
   `model` in the Agent call to choose one, unless the force is on.
 - A subagent thinks harder or less than you expect: [the effort ladder](#effort)
-  set it, or `CLAUDE_CODE_EFFORT_LEVEL` or, under `core`,
-  `CLAUDE_CODE_SUBAGENT_EFFORT` did. Name `effort`
-  in the Agent call to keep your own. Under `extended`, the effort ladder replaces
-  the effort that an agent definition or `CLAUDE_CODE_SUBAGENT_EFFORT` sets.
+  set it, or [a variable that outranks it](#precedence) did. Name `effort`
+  in the Agent call to keep your own.
 - A subagent ran on a substituted model at the plugin's effort: your
   organization's `availableModels` replaced the pick. The effort stayed with
   the call. Name `effort` in the Agent call.

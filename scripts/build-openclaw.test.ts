@@ -217,10 +217,10 @@ test("the bundles hold no absolute path", () => {
 		);
 });
 
-test("the manifest says the effort is set unless the user sets one, and the middle hint says what unset means", () => {
+test("the manifest and the middle hint say when the plugin sets the effort, and the hint says what unset means", () => {
 	assert.ok(
 		manifest.description.includes(
-			"It scores a task even when you set no model, and sets the effort unless you set one.",
+			"It scores a task even when you set no model, and sets the effort unless the task sets one or, under the core scope, your config does.",
 		),
 	);
 	assert.equal(

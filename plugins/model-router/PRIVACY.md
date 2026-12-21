@@ -123,9 +123,9 @@ no name, except a fork. That includes your user, project and plugin agents.
   What the plugin sends describes.
 - [Descriptions can hold private names](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#descriptions-and-private-names).
   Read them before you set `extended`.
-- The plugin replaces the model and effort that an agent's definition sets,
-  because Claude Code does not expose them, and the effort that
-  `CLAUDE_CODE_SUBAGENT_EFFORT` sets.
+- The plugin replaces the effort that `CLAUDE_CODE_SUBAGENT_EFFORT` sets, and
+  the model and effort that an agent's definition sets. It cannot keep the
+  definition's, because Claude Code does not expose them.
 
 ## Requests and billing
 
