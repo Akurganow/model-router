@@ -3,6 +3,17 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.5 - 2026-12-21
+#### Bug Fixes
+- say in the plugin texts when a scope keeps an effort (b529f86)
+- count a blank CLAUDE_CODE_EFFORT_LEVEL as unset (f587706)
+- keep an effort set for all subagents under core only (653ad05)
+#### Documentation
+- leave the effort rules of each harness to its README (f9f7a8e)
+
+- - -
+
+
 ## v0.32.4 - 2026-12-21
 #### Bug Fixes
 - (**openclaw**) state the collector case without contradiction (bad60f1)
