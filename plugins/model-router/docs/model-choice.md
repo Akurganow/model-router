@@ -387,8 +387,10 @@ set, the plugin leaves the effort alone.
 
 `CLAUDE_CODE_SUBAGENT_EFFORT` and OpenClaw's
 `agents.defaults.subagents.thinking` are the user's effort for all subagents.
-Under `core` each plugin keeps that effort and sets none. Under `extended` the
-routed effort replaces it.
+Under `core` it stops the routed effort. Under `extended` the routed effort
+replaces it. [Precedence](../README.md#precedence) and
+[Efforts the plugin keeps](https://github.com/Akurganow/model-router/blob/main/plugins/model-router-openclaw/README.md#efforts-the-plugin-keeps)
+give the rules of each harness.
 
 ## Escalation
 

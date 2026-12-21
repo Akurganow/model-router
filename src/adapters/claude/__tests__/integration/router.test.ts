@@ -95,7 +95,7 @@ describe("Claude Code reply and effort edge cases", () => {
 		"CLAUDE_CODE_EFFORT_LEVEL",
 		"CLAUDE_CODE_SUBAGENT_EFFORT",
 	])
-		for (const blank of ["", "  "])
+		for (const blank of ["", "  ", null])
 			test(`under core, ${name} as ${JSON.stringify(blank)} leaves the routed effort`, async () => {
 				const { logs, requestEffort } = await routed(
 					{ tier: 0, work: 2, ...FULL },
