@@ -172,7 +172,7 @@ export async function routeSpawn(
 // Claude Code ranks the first variable above any per-invocation effort, so a set value keeps the engine's effort.
 // The second is the user's effort for all subagents, which extended scope replaces.
 async function envKeepsEffort($: Engine, scope: Scope): Promise<boolean> {
-	if (await $.env.get("CLAUDE_CODE_EFFORT_LEVEL")) return true;
+	if (isSet(await $.env.get("CLAUDE_CODE_EFFORT_LEVEL"))) return true;
 	return (
 		scope === "core" && isSet(await $.env.get("CLAUDE_CODE_SUBAGENT_EFFORT"))
 	);

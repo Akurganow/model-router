@@ -1667,7 +1667,7 @@ async function routeSpawn($, spawn, next, options) {
   return outcome;
 }
 async function envKeepsEffort($, scope) {
-  if (await $.env.get("CLAUDE_CODE_EFFORT_LEVEL")) return true;
+  if (isSet(await $.env.get("CLAUDE_CODE_EFFORT_LEVEL"))) return true;
   return scope === "core" && isSet(await $.env.get("CLAUDE_CODE_SUBAGENT_EFFORT"));
 }
 function track(started, effort) {
