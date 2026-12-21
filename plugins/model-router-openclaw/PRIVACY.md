@@ -178,14 +178,17 @@ write only when the sender is the owner. The plugin writes no other setting and 
 file. You assign `small_model`, `middle_model` and `large_model` yourself, in
 OpenClaw's configuration.
 
-At each spawn the plugin reads OpenClaw's live configuration: its own settings,
-`agents.defaults.subagents.model` and `.thinking`,
-`tools.swarm.defaultAgentId` at the top level and of the requesting agent, and
-for the requesting agent and, under `extended`, the target agent,
-`description`, `model`, `subagents.model` and `subagents.thinking`. It finds an
-agent as [The agent roster](README.md#the-agent-roster) says. It sets the model you
-named in the slot. Nothing from these reads leaves your machine, except the
-role text the request carries as described above.
+At each spawn the plugin reads its own settings in OpenClaw's live
+configuration, and these keys:
+
+- `agents.defaults.subagents.model` and `agents.defaults.subagents.thinking`
+- `tools.swarm.defaultAgentId`, at the top level and of the requesting agent
+- `description`, `model`, `subagents.model` and `subagents.thinking`, of the
+  requesting agent and, under `extended`, of the target agent
+
+It finds an agent as [The agent roster](README.md#the-agent-roster) says. It
+sets the model you named in the slot. Nothing from these reads leaves your
+machine, except the role text the request carries as described above.
 
 The grant `plugins.entries.model-router-openclaw.hooks.allowConversationAccess`
 lets a plugin register hooks whose events carry the conversation. This plugin
