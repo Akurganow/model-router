@@ -1383,7 +1383,7 @@ async function send(fetchFn, url, request, options) {
 }
 
 // src/core/scoring/ask.ts
-var VERSION = true ? "0.32.3" : "dev";
+var VERSION = true ? "0.32.4" : "dev";
 var USER_AGENT = `model-router/${VERSION} (+https://github.com/Akurganow/model-router)`;
 async function askOnce(input, attempt) {
   const { parts, state, fetchFn, clock, signal } = input;

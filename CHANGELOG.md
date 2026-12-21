@@ -3,6 +3,28 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.4 - 2026-12-21
+#### Bug Fixes
+- (**openclaw**) state the collector case without contradiction (bad60f1)
+- (**openclaw**) treat a swarm's default agent as the agent the spawn names (972c72b)
+#### Documentation
+- state the age of the latest-release pins in one place (#184) (22e2c4c)
+- say what .claude/worktrees/ holds, not which tool fills it (1f5adf0)
+#### Tests
+- (**evals**) run the omp case on DeepSeek V4.1 Flash of December (fd11fcb)
+- fold the code that tests copy (4446eec)
+#### Build system
+- close the gaps the reviews of the hook found (ab3757e)
+- check each commit with lefthook, Biome and jscpd (a679fe1)
+#### Continuous Integration
+- (**deps**) update dependency @oh-my-pi/pi-coding-agent to v19.8.3 (6557635)
+- wait 7 days for the latest CI pins and extend Renovate best practices (#183) (544af62)
+#### Refactoring
+- share the copied helpers of the check scripts (0c34a0f)
+
+- - -
+
+
 ## v0.32.3 - 2026-12-19
 #### Bug Fixes
 - separate the first fit from the refit in model-choice.md (3d6c1c3)
