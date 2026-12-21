@@ -102,13 +102,15 @@ Switch them with `/model-router-provider <value>` and `/model-router-gateway <va
 
 The `models` setting names the scoring model of each provider. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists its forms, its defaults, the OpenRouter names, when a value is not valid and the lines of the config tool. Hermes also takes a native object.
 
-`plugin.yaml` declares `models` as `str`, because the settings form edits it as text, as the Claude Code and omp forms do. A mapping set in `config.yaml` still reads.
+`plugin.yaml` declares `models` as `str`, because the settings form edits it as text, as the Claude Code and omp forms do.
 
 The tool is read-only, so you, or the agent on your word, set `models`. Use the plugin's settings form in Hermes Desktop, `config.yaml` under `plugins.entries.model-router-hermes.settings`, or run:
 
 ```bash
-hermes config set plugins.entries.model-router-hermes.settings.models '<text>'
+hermes config set plugins.entries.model-router-hermes.settings.models '{"typesafe": "jev-latest", "openai": "gpt-6-luna"}'
 ```
+
+In the command and in `config.yaml`, write the JSON object: Hermes reads `{typesafe:jev-latest}` as YAML, a key with no value, and the command refuses a plain text over a stored object.
 
 The plugin reads `models` at each task. The Python passes the stored value to the Node step, which decides whether it is valid and answers with its verdict. The Python reads the verdict and nothing else about the value. The plugin sends only the entry of the provider in force, so one value serves every `provider` setting.
 
@@ -175,7 +177,7 @@ Your `delegation` section outranks the delegating model, and both outrank the sc
 | 3 | The level the scoring model picks. | The effort ladder's effort for that level and the work level. |
 | 4 | | None, for a task with a `level` and no effort above. Hermes gives it the parent's effort. |
 
-The route starts as the whole `delegation` section, as Hermes's default backend returns it. Two settings of that section, `api_mode` and `request_overrides`, therefore apply at every level. They also apply when the plugin changes the provider. That is a known limit: an `api_mode` set for one provider reaches a child on another.
+The route starts as the `delegation` section, as Hermes's default backend returns it. Two settings of that section, `api_mode` and `request_overrides`, therefore apply at every level. They also apply when the plugin changes the provider. That is a known limit: an `api_mode` set for one provider reaches a child on another.
 
 A routed model gets the fallback chain in `delegation.fallback_providers`, and none when that is unset.
 

@@ -23,7 +23,7 @@ test("the tool names and texts equal the src/ values", () => {
 test("the tool description says what it reads, changes nothing and returns no key", () => {
 	assert.equal(
 		texts.toolDescription,
-		"Reads the plugin's settings. It returns the provider, the gateway, the three models, and whether each key the settings allow is set. It changes nothing and never returns a key.",
+		"Reads the plugin's settings. It returns the provider, the gateway, the scoring models, the three models, and whether each key the settings allow is set. It changes nothing and never returns a key.",
 	);
 });
 

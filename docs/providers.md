@@ -157,7 +157,7 @@ It takes one of these forms:
   Commas split the entries, and each entry splits at its first colon.
   Spaces around a part and one trailing comma are allowed.
   A model name that holds a comma, a quote or a brace needs the JSON form.
-- A JSON object, such as `{"typesafe": "jev-latest", "openai": "gpt-6-luna"}`.
+- A JSON object, such as `{"typesafe": "jev-latest", "openai": "gpt-6-luna"}`, which [Hermes Agent's command line needs](../plugins/model-router-hermes/README.md#the-scoring-model-of-each-provider).
 - A native object, in OpenClaw and Hermes Agent.
 
 A provider with no entry uses its default model for the path, as the table of [The request](#the-request) lists.
@@ -371,7 +371,7 @@ Each US path asks the same model, in the same format, as the path to its company
 Under `typesafe`, the direct path asks `jev-1.16.0` and the OpenRouter path asks its slug, `typesafe/jev-1.16`.
 It is TypeSafe's long-term-support release: [TypeSafe's Models page](https://docs.typesafe.ai/models) guarantees it through 2028-12-16 and promises 12 months' notice before it retires.
 The name is pinned, so the picks do not shift when an alias moves.
-To follow an alias instead, set `models` to `{typesafe:jev-latest}`; the picks can then shift when a release ships.
+To follow an alias instead, set `models` to `{"typesafe": "jev-latest"}`; the picks can then shift when a release ships.
 The routing line names the model that answered.
 
 The plugin sets exactly four request headers:

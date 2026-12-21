@@ -22,6 +22,7 @@ class DefaultRouteMatchesHermesTest(unittest.TestCase):
             "api_key": "cfg-sentinel",
         },
         {"reasoning_effort": "high", "api_mode": "chat_completions", "service_tier": "fast"},
+        {"instructions": "be brief", "toolsets": "web"},
         {
             "request_overrides": {"a": 1},
             "fallback_providers": ["x"],

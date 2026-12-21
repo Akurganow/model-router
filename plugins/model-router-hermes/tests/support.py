@@ -223,7 +223,8 @@ def make_router(
 
 
 def default_route(config: dict[str, Any]) -> dict[str, Any]:
-    return {k: v for k, v in config.items() if k != "service_tier"}
+    named_route_only = {"service_tier", "instructions", "toolsets"}
+    return {k: v for k, v in config.items() if k not in named_route_only}
 
 
 def route_reply(

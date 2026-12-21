@@ -772,8 +772,8 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Hermes#
 
 - `ctx.get_config(key, default)` reads `plugins.entries.<plugin id>.settings.<key>`, and returns `default` when the entry or the key is absent. It applies no `config_schema` default.
   `ctx.set_config(key, value)` writes one value in that subtree.
-- `hermes config set` on a key under `plugins.entries.<plugin id>.settings` takes a JSON object and stores it as a mapping. `hermes config get` prints its fields on separate lines.
-  `hermes config set` takes a scalar on such a key too and stores its text, which `hermes config get` prints.
+- `hermes config set` on a key under `plugins.entries.<plugin id>.settings` reads a value that starts with `{` as YAML and stores the mapping, so it takes a JSON object, and `{a:b}` gives the key `a:b` with no value. `hermes config get` prints the fields of a mapping on separate lines.
+  `hermes config set` takes a scalar on such a key too and stores its text, which `hermes config get` prints. Without `--force` it refuses a scalar over a stored mapping.
 - A `secret` entry never reaches `config.yaml`. The Desktop settings form stores it in `.env` under the entry's `env:` name, and the plugin reads it with `get_secret(NAME)` from `agent.secret_scope`.
   A plugin update that renames a `secret` entry and keeps its `env:` name leaves the stored value in place: the settings form's field list shows the renamed entry as set, and `get_secret(NAME)` returns the value.
 - Hermes's own OpenRouter provider reads `OPENROUTER_API_KEY`, so a `secret` entry with that `env:` name sets that provider's key too.
@@ -808,8 +808,8 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Hermes#
   Its `backend` key names the backend that routes the call.
 - `route_task` gets `{goal, context, index}` plus the parameters the backend declared. This plugin declares three, as [Hermes task parameters](#hermes-task-parameters) says, and `context` can be `None`.
   Nothing else crosses: no role, no agent description, no toolsets, no images and no output schema.
-- A route may carry `model`, `provider`, `base_url`, `api_key`, `api_mode`, `request_overrides`, `reasoning_effort`, `service_tier`, `fallback_providers`, `profile` and `label`. Hermes drops every other key silently.
-  Hermes's own default backend returns the `delegation` section without `service_tier`.
+- A route may carry `model`, `provider`, `base_url`, `api_key`, `api_mode`, `request_overrides`, `reasoning_effort`, `service_tier`, `fallback_providers`, `profile`, `label` and, from Hermes v1.0.8, `instructions` and `toolsets`. Hermes drops every other key silently.
+  Hermes's own default backend returns the `delegation` section without `service_tier` and, from v1.0.8, without `instructions` and `toolsets`.
 - A route that `route_task` returns resolves through the credential resolver of the `delegation` section. A `provider` runs `resolve_runtime_provider`; an empty route inherits the parent's route.
   `request_overrides` apply on every branch.
 - A child's effort is the route's effort, else `delegation.reasoning_effort`, else the parent's effort.
