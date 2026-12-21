@@ -98,7 +98,7 @@ test("the models setting takes a string or an object of strings, with the shared
 	});
 	assert.deepEqual(manifest.uiHints.models, {
 		label: "Scoring models",
-		help: "The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as {typesafe:jev-latest, openai:gpt-6-luna}; a provider with no entry uses its default.",
+		help: "The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as typesafe:jev-latest, openai:gpt-6-luna; a provider with no entry uses its default.",
 	});
 	assert.deepEqual(validate(schema, { models: "{typesafe:jev-latest}" }), []);
 	assert.deepEqual(

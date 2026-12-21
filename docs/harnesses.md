@@ -760,7 +760,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Hermes#
   `provides_tools` lists the tools the plugin registers and does not decide whether they load.
 - `config_schema` describes the keys under `plugins.entries.<id>.settings`. A mismatch logs a warning and never fails the load.
   The types are `str`, `int`, `float`, `bool`, `list`, `dict` and `secret`. A `secret` entry names the `.env` variable that stores it with `env:`.
-  The Desktop settings form edits a `dict` entry in a JSON editor.
+  The Desktop settings form edits a `dict` entry in a JSON editor. Its save merges the object into the stored one, so a key left out stays and `{}` clears nothing.
 - This repository's `plugin.yaml` holds JSON text, which is valid YAML. The builder writes it from `metadata/source.json` and `src/`.
   `hermes plugins validate` reads a manifest in that form, and checks that its `requires_hermes` spec parses and that its `config_schema` has a valid shape.
 - The plugin registers its skill folders with `ctx.register_skill(<folder name>, <SKILL.md>)`. The agent loads a plugin skill as `skill_view("<plugin>:<skill>")`.
@@ -773,7 +773,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Hermes#
 - `ctx.get_config(key, default)` reads `plugins.entries.<plugin id>.settings.<key>`, and returns `default` when the entry or the key is absent. It applies no `config_schema` default.
   `ctx.set_config(key, value)` writes one value in that subtree.
 - `hermes config set` on a key under `plugins.entries.<plugin id>.settings` reads a value that starts with `{` as YAML and stores the mapping, so it takes a JSON object, and `{a:b}` gives the key `a:b` with no value. `hermes config get` prints the fields of a mapping on separate lines.
-  `hermes config set` takes a scalar on such a key too and stores its text, which `hermes config get` prints. Without `--force` it refuses a scalar over a stored mapping.
+  `hermes config set` takes a scalar on such a key too and stores its text, which `hermes config get` prints. It replaces a stored mapping with a scalar only with `--force`.
 - A `secret` entry never reaches `config.yaml`. The Desktop settings form stores it in `.env` under the entry's `env:` name, and the plugin reads it with `get_secret(NAME)` from `agent.secret_scope`.
   A plugin update that renames a `secret` entry and keeps its `env:` name leaves the stored value in place: the settings form's field list shows the renamed entry as set, and `get_secret(NAME)` returns the value.
 - Hermes's own OpenRouter provider reads `OPENROUTER_API_KEY`, so a `secret` entry with that `env:` name sets that provider's key too.

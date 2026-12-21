@@ -107,10 +107,10 @@ The `models` setting names the scoring model of each provider. [The `models` set
 The tool is read-only, so you, or the agent on your word, set `models`. Use the plugin's settings form in Hermes Desktop, `config.yaml` under `plugins.entries.model-router-hermes.settings`, or run:
 
 ```bash
-hermes config set plugins.entries.model-router-hermes.settings.models '{"typesafe": "jev-latest", "openai": "gpt-6-luna"}'
+hermes config set --force plugins.entries.model-router-hermes.settings.models 'typesafe:jev-latest, openai:gpt-6-luna'
 ```
 
-In the command and in `config.yaml`, write the JSON object: Hermes reads `{typesafe:jev-latest}` as YAML, a key with no value, and the command refuses the short form without braces over a stored object.
+In the command and in `config.yaml`, write the entries without braces, because Hermes reads a value in braces as YAML, where an entry is a key with no value. Without `--force`, the command refuses text over a stored object. A model name with a comma, a quote or a brace goes into the settings form, as a JSON object.
 
 The plugin reads `models` at each task. The Python passes the stored value to the Node step, which decides whether it is valid and answers with its verdict. The Python reads the verdict and nothing else about the value. The plugin sends only the entry of the provider in force, so one value serves every `provider` setting.
 

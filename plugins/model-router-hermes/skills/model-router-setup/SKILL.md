@@ -35,7 +35,7 @@ When you find what already holds, also check the stored field names. Follow thes
 6. For a look-alike field that is not a key, propose the declared field and the exact text to write, for example `middle_modle` against `middle_model`.
 7. On the person's word, write the proposed text, then remove the old field.
 8. For a look-alike key field, ask the person to enter the key where the keys facts say, then, on their word, remove the old field.
-9. Write a field with `hermes config set plugins.entries.model-router-hermes.settings.<field> '<text>'`, and `models` or a slot field as the JSON object that its facts show.
+9. Write a field with `hermes config set plugins.entries.model-router-hermes.settings.<field> '<text>'`, and `models` or a slot field with the command that its facts show.
 10. Remove a field by editing the plugin's `settings` in Hermes's `config.yaml` so that only that field goes. Write nothing else.
 
 When a choice has more than four values, ask with three values and `more` at a time, the current value first; `more` on the last page goes back to the first.
@@ -55,8 +55,8 @@ When the person wants to choose the provider, follow these steps in order:
 When the `models` line ends with `(not valid: <entry>)`, repair it. Follow these steps in order:
 
 1. Call `model_router_config` with no input, and read the `models` line.
-2. Name the entry to the person, and ask for its correction. An entry shown as `"<provider>:<model>":null` is a short form that Hermes read as YAML: propose `"<provider>": "<model>"` for it.
-3. On the person's word, run `hermes config set plugins.entries.model-router-hermes.settings.models '{"<provider>": "<model>"}'`, with every entry, in the order the line shows them.
+2. Name the entry to the person, and ask for its correction. An entry shown as `"<provider>:<model>":null` is a short form that Hermes read as YAML: propose `<provider>:<model>` for it.
+3. On the person's word, run `hermes config set --force plugins.entries.model-router-hermes.settings.models '<provider>:<model>, <provider>:<model>'`, with every entry, in the order the line shows them.
 4. Call `model_router_config` again, and confirm the `models` line.
 
 When the person wants another scoring model for one provider, follow these steps in order:
@@ -64,7 +64,7 @@ When the person wants another scoring model for one provider, follow these steps
 1. Call `model_router_config` with no input, and read the `models` line and the lines under it.
 2. Ask the person for the provider and the model name. Model names come from the provider's API documentation.
 3. Take the entries the line shows, keep every other one, and set or replace that provider's entry.
-4. On the person's word, run `hermes config set plugins.entries.model-router-hermes.settings.models '{"<provider>": "<model>"}'`, with all the entries, in the order the line shows them.
+4. On the person's word, run `hermes config set --force plugins.entries.model-router-hermes.settings.models '<provider>:<model>, <provider>:<model>'`, with all the entries, in the order the line shows them.
 5. Call `model_router_config` again, and confirm the `models` line.
 
 ## Facts
@@ -149,8 +149,8 @@ When the person wants another scoring model for one provider, follow these steps
 
 ### The scoring models
 
-- `models` takes the short form, such as `{typesafe:jev-latest, openai:gpt-6-luna}`, a JSON object, or a native object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
-- The person sets `models` in the settings form in Hermes Desktop, or with `hermes config set plugins.entries.model-router-hermes.settings.models '{"typesafe": "jev-latest", "openai": "gpt-6-luna"}'`. Run the command only on the person's word, and always with a JSON object: Hermes reads `{typesafe:jev-latest}` as YAML, a key with no value, and refuses the short form without braces over a stored object.
+- `models` takes the short form, such as `typesafe:jev-latest, openai:gpt-6-luna`, a JSON object, or a native object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
+- The person sets `models` in the settings form in Hermes Desktop, or with `hermes config set --force plugins.entries.model-router-hermes.settings.models 'typesafe:jev-latest, openai:gpt-6-luna'`. Run the command only on the person's word, and always as shown: no braces, with `--force`.
 - The Python passes the stored value to the Node step, which decides whether it is valid. A value that is not valid stops routing. A task with a level skips with `models not valid: run setup` after the `<setting> not valid` and `no US-only address` gates; with no Node, or when that verdict run fails, it goes on. A task without one meets that check in its Node step after every gate, so it can skip with an earlier reason, such as `key unset`. The gates run in this order: `<setting> not valid: run setup`, `no US-only address for <provider>: run setup`, `key unset`, `subagent model set`, `node not found`, `timeout`.
 - A model name goes as written on the provider's own API, and that API's documentation lists the names. [The model name on each path](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-model-name-on-each-path) says what OpenRouter does with a name.
 - The plugin writes no setting when it loads.
