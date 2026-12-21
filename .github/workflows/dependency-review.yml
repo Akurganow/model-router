@@ -13,7 +13,9 @@ name: dependency-review
 # whose license is off the list are exempt by name for the same reason:
 # .github/actions/setup-openclaw installs them in CI only. json-schema-typed
 # is BSD-2-Clause in its package.json; GitHub reads it as BSD-2-Clause AND
-# JSON.
+# JSON. secretlint, a development tool of the root lockfile, brings in the
+# last six exempt packages: istextorbinary with the four it needs, which are
+# Artistic-2.0, and argparse, which is PSF-2.0. No plugin carries them.
 on:
   pull_request:
 
@@ -106,4 +108,10 @@ jobs:
             pkg:npm/sqlite-vec-linux-arm64,
             pkg:npm/sqlite-vec-linux-x64,
             pkg:npm/sqlite-vec-windows-x64,
-            pkg:npm/web-push
+            pkg:npm/web-push,
+            pkg:npm/argparse,
+            pkg:npm/binaryextensions,
+            pkg:npm/editions,
+            pkg:npm/istextorbinary,
+            pkg:npm/textextensions,
+            pkg:npm/version-range
