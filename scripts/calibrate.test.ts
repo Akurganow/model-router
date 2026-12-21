@@ -227,8 +227,22 @@ test("main reports each miss with its probability and fails below the bar", asyn
 	assert.equal(code, 1);
 	const text = out.join("\n");
 	assert.match(text, /miss tier {2}expected 0 {2}got 2 {2}p=0\.70 {2}/);
-	assert.match(text, /tier agreement 39% \(77\/198\), bar 85%/);
+	assert.match(text, /tier agreement 41% \(105\/258\), bar 85%/);
 	assert.match(text, /jev-1\.16\.0 answered as jev-1\.14\.0/);
+});
+
+test("a case without a work label counts for the tier question and not for the work question", async () => {
+	const out = recorded();
+	const { work: _, ...tierOnly } = CASE;
+	const dir = mkdtempSync(join(tmpdir(), "calibrate-"));
+	const cases = join(dir, "cases.jsonl");
+	writeFileSync(cases, `${JSON.stringify(CASE)}\n${JSON.stringify(tierOnly)}`);
+	const args = ["typesafe", "--cases", cases];
+	assert.equal(await main(args, piped("test-key"), replying), 0);
+	const text = out.join("\n");
+	assert.match(text, /tier agreement 100% \(2\/2\)/);
+	assert.match(text, /work agreement 100% \(1\/1\)/);
+	rmSync(dir, { recursive: true });
 });
 
 test("main --record exits 2 before the key when the file cannot be written", async () => {
@@ -270,7 +284,7 @@ test("main --record writes each case's labels, probabilities and yes/no answers 
 		.trim()
 		.split("\n")
 		.map((l) => JSON.parse(l));
-	assert.equal(rows.length, 198);
+	assert.equal(rows.length, 258);
 	assert.deepEqual(Object.keys(rows[0]), [
 		"description",
 		"expected",

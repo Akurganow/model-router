@@ -12,7 +12,7 @@ const USAGE =
 export type Row = {
 	description: string;
 	expected: Level;
-	work: Level;
+	work?: Level;
 	tier: Probabilities;
 	workProbabilities: Probabilities;
 	contested: readonly string[];
@@ -66,11 +66,11 @@ export function score(
 	picked: readonly Level[],
 	part: (typeof PARTS)[number],
 ): Score {
-	const pairs = rows.map((r, i) => ({
-		want: r[part.label],
-		got: picked[i] ?? 1,
-		contested: r.contested.includes(part.label),
-	}));
+	const pairs = rows.flatMap((r, i) => {
+		const want = r[part.label];
+		const contested = r.contested.includes(part.label);
+		return want === undefined ? [] : [{ want, got: picked[i] ?? 1, contested }];
+	});
 	const count = (f: (p: (typeof pairs)[number]) => boolean) =>
 		pairs.filter(f).length;
 	const of = (a: number, b: number) => (b === 0 ? 0 : a / b);

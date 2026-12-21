@@ -42,6 +42,16 @@ test("score counts agreement, direction, recall and the share of each pick", () 
 	]);
 });
 
+test("score leaves a row without a work label out of the work counts", () => {
+	const { work: _, ...tierOnly } = row(2);
+	const part = {
+		key: "work",
+		label: "work",
+		probs: "workProbabilities",
+	} as const;
+	assert.equal(score([row(2), tierOnly], [1, 0], part).agreement, 1);
+});
+
 test("crossValidate picks every row with a rule fitted without it", () => {
 	const rows = Array.from({ length: 10 }, (_, i) => row((i % 3) as Level));
 	const seen: number[] = [];
