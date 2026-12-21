@@ -363,34 +363,41 @@ test("an empty thinking param is not step 1", () => {
 		assert.deepEqual(effort(withParams({ thinking: value })), { kind: "set" });
 });
 
-test("effort step 2: a default subagent thinking is kept as config effort", () => {
+test("effort step 2: under core a default subagent thinking is kept as config effort", () => {
 	assert.deepEqual(effort(gate({ config: thinking("high") })), {
 		kind: "keep",
 		label: "config effort",
 	});
 });
 
-test("effort step 3: under core the requester's thinking is kept", () => {
+test("effort step 2: under core the requester's thinking is kept", () => {
 	assert.deepEqual(effort(gate({ config: thinking(undefined, "high") })), {
 		kind: "keep",
 		label: "config effort",
 	});
 });
 
-test("effort step 4: under extended the requester's thinking is replaced", () => {
+test("effort step 3: under extended a default subagent thinking is replaced", () => {
+	assert.deepEqual(
+		effort(gate({ config: thinking("high"), chosen: extended })),
+		{ kind: "set" },
+	);
+});
+
+test("effort step 3: under extended the requester's thinking is replaced", () => {
 	assert.deepEqual(
 		effort(gate({ config: thinking(undefined, "high"), chosen: extended })),
 		{ kind: "set" },
 	);
 });
 
-test("effort step 4: under extended the target's thinking is replaced", () => {
+test("effort step 3: under extended the target's thinking is replaced", () => {
 	assert.deepEqual(effort(other(thinking(undefined, undefined, "high"))), {
 		kind: "set",
 	});
 });
 
-test("effort step 5: otherwise the ladder effort is set", () => {
+test("effort step 3: with no thinking set the ladder effort is set", () => {
 	assert.deepEqual(effort(gate({ config: thinking(undefined, "", "") })), {
 		kind: "set",
 	});
@@ -421,11 +428,6 @@ test("settings unreadable comes after every other skip of the spawn of the reque
 		skipped(gate({ config: undefined, chosen: NO_MODELS })),
 		UNREADABLE,
 	);
-});
-
-test("the first match decides: under extended a global default beats a per-agent value", () => {
-	const result = gate({ config: thinking("low", "high"), chosen: extended });
-	assert.deepEqual(effort(result), { kind: "keep", label: "config effort" });
 });
 
 // OpenClaw reads the older `agents.list: [{ id }]` roster when `agents.entries` is absent, and matches ids after normalising them.

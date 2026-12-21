@@ -133,6 +133,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Claude-
 - A `SendMessage` to a completed subagent resumes it under the same ID, with no new Agent call.
   Explore and Plan return no agent ID, so Claude cannot resume them.
   A per-invocation `model` and `effort` stay in effect on the resumed run, and `CLAUDE_CODE_EFFORT_LEVEL` outranks the effort.
+- From v2.1.315, `CLAUDE_CODE_SUBAGENT_EFFORT` sets the default effort of every subagent except a fork, a forked skill and a teammate, and ranks below `CLAUDE_CODE_EFFORT_LEVEL`, the call's `effort`, the definition's `effort`, and an effort set for the spawning subagent or for the current turn only.
 - A model that a hook sets at `agent.spawn` stays on the run that `SendMessage` resumes.
 - `turn.complete` carries a subagent's `agentId` once for each run of its loop.
   No event marks a subagent as gone: an agent that completed, failed or was stopped can still resume under its id.

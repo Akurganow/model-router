@@ -38,9 +38,10 @@ asks six questions. The answers for this plugin:
 - **Reads your secrets?** Only its own keys, which [Keys](#keys) lists.
   Claude Code hands it each key setting as a sensitive plugin option from secure storage.
   When a key setting is empty, the plugin reads the key from its variable. It reads a
-  key only for a holder the `provider` and `gateway` settings allow. It reads one more environment
-  variable, `CLAUDE_CODE_EFFORT_LEVEL`, and only to see whether it is set. It
-  never sends its value anywhere. It reads no file.
+  key only for a holder the `provider` and `gateway` settings allow. It reads two more environment
+  variables, `CLAUDE_CODE_EFFORT_LEVEL` and, under `core`,
+  `CLAUDE_CODE_SUBAGENT_EFFORT`, and only to see whether each is set. It
+  never sends their values anywhere. It reads no file.
 - **Sees your session?** The arguments of each Agent tool call. It sends the
   task, the description and the role of the agent. It reads `model`,
   `name` and `effort` to decide whether to route and whether to keep the
@@ -53,9 +54,10 @@ asks six questions. The answers for this plugin:
 - **Changes your session?** The `model` and the `effort` of the subagent. The
   plugin sets the `model` when the subagent spawns, and the Agent call stays as
   written. It sets `effort` on the subagent's own requests only
-  when the call names none and `CLAUDE_CODE_EFFORT_LEVEL` is unset, or, under
-  the [rules of the `extended` scope](#which-calls-are-routed), replaces the one the agent's
-  definition sets. A model without effort gets none. It adds [a short text](#the-brief-text) to the
+  when the call names none, `CLAUDE_CODE_EFFORT_LEVEL` is unset and, under
+  `core`, `CLAUDE_CODE_SUBAGENT_EFFORT` is unset too. Under
+  the [rules of the `extended` scope](#which-calls-are-routed), it replaces the one that the agent's
+  definition or `CLAUDE_CODE_SUBAGENT_EFFORT` sets. A model without effort gets none. It adds [a short text](#the-brief-text) to the
   description of the `Agent` tool. It registers one tool the model can call,
   `mcp__model-router__config`. The
   tool reads the settings and opens the plugin's own dialog. It writes the `provider`, `gateway` and `scope` settings
@@ -92,7 +94,7 @@ This is the whole surface:
 | call | `$.clock.after` | The 10 s limit and the request's timers run on it, for example the retry wait. |
 | call | `$.clock.sleep` | Bounds the wait of a subagent's first request for the spawns in flight, 1 s at most. |
 | call | `$.config.set` | Writes the `provider`, `gateway` or `scope` setting, after you pick a value in the dialog or give a command with a value at your own prompt. Writes the `models` setting when the `config` tool gets a `models` text. |
-| call | `$.env.get` | Reads `TYPESAFE_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY` and `OPENROUTER_API_KEY`, and whether `CLAUDE_CODE_EFFORT_LEVEL` is set, the only variables the plugin reads. |
+| call | `$.env.get` | Reads `TYPESAFE_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY` and `OPENROUTER_API_KEY`, and whether `CLAUDE_CODE_EFFORT_LEVEL` and, under `core`, `CLAUDE_CODE_SUBAGENT_EFFORT` are set, the only variables the plugin reads. |
 | call | `$.http.fetch` | Sends the request to `api.typesafe.ai`, `api.us.typesafe.ai`, `api.openai.com`, `us.api.openai.com`, `generativelanguage.googleapis.com`, `api.perplexity.ai`, `openrouter.ai` or `us.openrouter.ai`. |
 | call | `$.tool.check` | Asks for the permission verdict of a call to the `config` tool. |
 | call | `$.tool.register` | Registers the `config` tool. |
@@ -452,6 +454,9 @@ These variables outrank the plugin:
 - `CLAUDE_CODE_EFFORT_LEVEL` takes precedence over any `effort`. When it is
   set, the plugin leaves the effort of the subagent's requests as Claude Code
   chose it. The routing line then shows `env effort`.
+- `CLAUDE_CODE_SUBAGENT_EFFORT`, your default effort for all subagents, keeps
+  the effort in the same way under `core`, while under `extended` the routed
+  effort replaces it. Claude Code reads it from v2.1.315.
 
 An organization's `availableModels` list can also replace a blocked pick with
 another model.
@@ -493,10 +498,11 @@ both. A subagent that Claude resumes with `SendMessage` keeps its routed
 effort. The plugin keeps in memory the efforts of the 1024 routed subagents it
 used most recently, so a reload of the plugin or a restart of Claude Code forgets
 them. A [changed setting](#change-the-settings) is such a reload.
-`CLAUDE_CODE_EFFORT_LEVEL` outranks either, as
+`CLAUDE_CODE_EFFORT_LEVEL` outranks either, and under `core`
+`CLAUDE_CODE_SUBAGENT_EFFORT` outranks the routed effort, as
 [the precedence rules](#precedence) say. Claude Code reads the per-invocation effort
 from v2.1.292. Under the `extended` scope the effort ladder also replaces an effort
-that an agent definition sets, as
+that an agent definition or `CLAUDE_CODE_SUBAGENT_EFFORT` sets, as
 [the scope cases](#which-calls-are-routed) say.
 
 ## Which calls are routed
@@ -525,7 +531,8 @@ has offered.
 
 Claude Code does not expose the model or the effort an agent definition sets.
 So under `extended`, a routed call's model and effort replace the ones the
-definition sets. A plugin agent that pins a strong model can therefore run on
+definition sets, and the effort replaces the one of
+`CLAUDE_CODE_SUBAGENT_EFFORT` too. A plugin agent that pins a strong model can therefore run on
 a smaller model. A caller's own `effort` is kept, as under `core`. Keep `core`
 for agents whose model or effort you chose on purpose.
 
@@ -555,8 +562,9 @@ A routed line reads `L<level> <model> · <effort or kept label> · p=<tier>/<wor
 The probabilities belong to the chosen tier level and the chosen work level.
 [The routing line](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-routing-line)
 says what the tail holds and how a fallback ends the line. A kept caller effort shows as
-`caller effort`, and a `CLAUDE_CODE_EFFORT_LEVEL` that is set shows as
-`env effort`, in place of the effort. The pick is logged as the call starts, and a call that
+`caller effort`, and one that `CLAUDE_CODE_EFFORT_LEVEL` or, under `core`,
+`CLAUDE_CODE_SUBAGENT_EFFORT` keeps shows as `env effort`, in place of the
+effort. The pick is logged as the call starts, and a call that
 Claude Code then refuses adds a second line, `denied`.
 
 ### Troubleshooting
@@ -595,9 +603,10 @@ Claude Code then refuses adds a second line, `denied`.
   `extended`, the plugin replaced the model its agent definition sets. Pass
   `model` in the Agent call to choose one, unless the force is on.
 - A subagent thinks harder or less than you expect: [the effort ladder](#effort)
-  set it, or `CLAUDE_CODE_EFFORT_LEVEL` did. Name `effort`
+  set it, or `CLAUDE_CODE_EFFORT_LEVEL` or, under `core`,
+  `CLAUDE_CODE_SUBAGENT_EFFORT` did. Name `effort`
   in the Agent call to keep your own. Under `extended`, the effort ladder replaces
-  the effort an agent definition sets.
+  the effort that an agent definition or `CLAUDE_CODE_SUBAGENT_EFFORT` sets.
 - A subagent ran on a substituted model at the plugin's effort: your
   organization's `availableModels` replaced the pick. The effort stayed with
   the call. Name `effort` in the Agent call.

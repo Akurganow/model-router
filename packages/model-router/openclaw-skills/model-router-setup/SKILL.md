@@ -193,8 +193,8 @@ openrouter key: unset
 ### Effort
 
 - Level 0 sets `thinking` to `medium`, `high` or `xhigh`. Level 1 and 2 set `low`, `medium` or `high`. The work question picks the value. The plugin never sets `max`, `ultra`, `adaptive`, `minimal` or `off`.
-- The plugin keeps an effort the person set: the spawn's own `thinking` (the line shows `caller effort`), `agents.defaults.subagents.thinking`, or under `core` the requester's `subagents.thinking` (the line shows `config effort`).
-- Under `extended`, the effort ladder's effort replaces a `subagents.thinking` set on the requesting or target agent. A global `agents.defaults.subagents.thinking` still wins.
+- The plugin keeps an effort the person set: the spawn's own `thinking` (the line shows `caller effort`), or under `core` `agents.defaults.subagents.thinking` or the requester's `subagents.thinking` (the line shows `config effort`).
+- Under `extended`, the effort ladder's effort replaces `agents.defaults.subagents.thinking` and a `subagents.thinking` set on the requesting or target agent.
 
 ### The routing line
 

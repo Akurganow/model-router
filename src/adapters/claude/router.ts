@@ -9,6 +9,7 @@ import { plan } from "#core/providers/provider.ts";
 import { limitSignal, ROUTING_LIMIT_MS } from "#core/scoring/limit.ts";
 import type { RouteInput } from "#core/scoring/route.ts";
 import type { Fetch } from "#core/scoring/transport/send.ts";
+import { isSet } from "#utils/guards.ts";
 import {
 	type AgentCall,
 	type AgentSpawn,
@@ -133,7 +134,8 @@ export async function routeSpawn(
 ): Promise<Started> {
 	const callerSet = callerEffort.delete(spawn.tool_use_id);
 	const settings = settingsOf(options);
-	if (next.origin.plugin !== ENGINE || !routable(spawn, scopeOf(options)))
+	const scope = scopeOf(options);
+	if (next.origin.plugin !== ENGINE || !routable(spawn, scope))
 		return next(spawn);
 	if ("skipped" in settings) {
 		await $.ui.log(skippedLine(settings.skipped));
@@ -153,10 +155,9 @@ export async function routeSpawn(
 		await $.ui.log(skippedLine(decided.skipped));
 		return next(spawn);
 	}
-	// Claude Code ranks this variable above any per-invocation effort, so a set value keeps the engine's effort.
 	const kept = callerSet
 		? CALLER_EFFORT
-		: (await $.env.get("CLAUDE_CODE_EFFORT_LEVEL"))
+		: (await envKeepsEffort($, scope))
 			? "env effort"
 			: undefined;
 	const { model, effort, line } = outcomeOf(decided, SLOT_MODELS, kept);
@@ -166,6 +167,15 @@ export async function routeSpawn(
 	const outcome = await started;
 	if (outcome.deny !== undefined) await $.ui.log("denied");
 	return outcome;
+}
+
+// Claude Code ranks the first variable above any per-invocation effort, so a set value keeps the engine's effort.
+// The second is the user's effort for all subagents, which extended scope replaces.
+async function envKeepsEffort($: Engine, scope: Scope): Promise<boolean> {
+	if (await $.env.get("CLAUDE_CODE_EFFORT_LEVEL")) return true;
+	return (
+		scope === "core" && isSet(await $.env.get("CLAUDE_CODE_SUBAGENT_EFFORT"))
+	);
 }
 
 function track(started: Promise<Started>, effort: string): void {

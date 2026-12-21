@@ -128,23 +128,18 @@ function subagentModelSet(input: GateInput, target: string | undefined) {
 
 /**
  * Returns whether the plugin keeps the effort or sets it. The effort stays when
- * the spawn sets thinking, when the defaults set it, or under core scope when
- * the requester sets it. The first match decides. Under extended the requester's
- * or target's own value is replaced, which is the ladder effort too. Never
- * throws.
+ * the spawn sets thinking, or under core scope when the defaults or the
+ * requester set it. Under extended the ladder effort replaces the one of the
+ * defaults, the requester or the target. Never throws.
  */
 function effortRule(input: GateInput, { scope }: Settings): EffortRule {
 	const { spawn, config, requester } = input;
 	if (spawn.thinking !== undefined)
 		return { kind: "keep", label: CALLER_EFFORT };
-	const global = at(config, "agents", "defaults", "subagents", "thinking");
-	const requesterThinking = agentField(
-		config,
-		requester,
-		"subagents",
-		"thinking",
-	);
-	const kept = isSet(global) || (scope === "core" && isSet(requesterThinking));
+	const kept =
+		scope === "core" &&
+		(isSet(at(config, "agents", "defaults", "subagents", "thinking")) ||
+			isSet(agentField(config, requester, "subagents", "thinking")));
 	return kept ? { kind: "keep", label: CONFIG_EFFORT } : { kind: "set" };
 }
 

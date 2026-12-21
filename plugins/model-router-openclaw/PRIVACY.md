@@ -179,9 +179,10 @@ file. You assign `small_model`, `middle_model` and `large_model` yourself, in
 OpenClaw's configuration.
 
 At each spawn the plugin reads OpenClaw's live configuration: its own settings,
-`agents.defaults.subagents.model` and `.thinking`, and for the requesting agent
-and, under `extended`, the target agent, `description`, `model`,
-`subagents.model` and `subagents.thinking`. It finds an agent as
+`agents.defaults.subagents.model`, and for the requesting agent and, under
+`extended`, the target agent, `description`, `model` and `subagents.model`.
+Under `core` it also reads `subagents.thinking` of `agents.defaults` and of the
+requesting agent. It finds an agent as
 [The agent roster](README.md#the-agent-roster) says. It sets the model you
 named in the slot. Nothing from these reads leaves your machine, except the
 role text the request carries as described above.
