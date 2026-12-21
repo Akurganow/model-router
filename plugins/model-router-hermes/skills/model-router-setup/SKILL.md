@@ -55,7 +55,7 @@ When the person wants to choose the provider, follow these steps in order:
 When the `models` line ends with `(not valid: <entry>)`, repair it. Follow these steps in order:
 
 1. Call `model_router_config` with no input, and read the `models` line.
-2. Name the entry to the person, and ask for its correction.
+2. Name the entry to the person, and ask for its correction. An entry shown as `"<provider>:<model>":null` is a short form that Hermes read as YAML: propose `"<provider>": "<model>"` for it.
 3. On the person's word, run `hermes config set plugins.entries.model-router-hermes.settings.models '{"<provider>": "<model>"}'`, with every entry, in the order the line shows them.
 4. Call `model_router_config` again, and confirm the `models` line.
 
@@ -150,7 +150,7 @@ When the person wants another scoring model for one provider, follow these steps
 ### The scoring models
 
 - `models` takes the short form, such as `{typesafe:jev-latest, openai:gpt-6-luna}`, a JSON object, or a native object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
-- The person sets `models` in the settings form in Hermes Desktop, or with `hermes config set plugins.entries.model-router-hermes.settings.models '{"typesafe": "jev-latest", "openai": "gpt-6-luna"}'`. Run the command only on the person's word, and always with a JSON object: Hermes reads `{typesafe:jev-latest}` as YAML, a key with no value, and refuses a plain text over a stored object.
+- The person sets `models` in the settings form in Hermes Desktop, or with `hermes config set plugins.entries.model-router-hermes.settings.models '{"typesafe": "jev-latest", "openai": "gpt-6-luna"}'`. Run the command only on the person's word, and always with a JSON object: Hermes reads `{typesafe:jev-latest}` as YAML, a key with no value, and refuses the short form without braces over a stored object.
 - The Python passes the stored value to the Node step, which decides whether it is valid. A value that is not valid stops routing. A task with a level skips with `models not valid: run setup` after the `<setting> not valid` and `no US-only address` gates; with no Node, or when that verdict run fails, it goes on. A task without one meets that check in its Node step after every gate, so it can skip with an earlier reason, such as `key unset`. The gates run in this order: `<setting> not valid: run setup`, `no US-only address for <provider>: run setup`, `key unset`, `subagent model set`, `node not found`, `timeout`.
 - A model name goes as written on the provider's own API, and that API's documentation lists the names. [The model name on each path](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-model-name-on-each-path) says what OpenRouter does with a name.
 - The plugin writes no setting when it loads.

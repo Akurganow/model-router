@@ -110,7 +110,7 @@ The tool is read-only, so you, or the agent on your word, set `models`. Use the 
 hermes config set plugins.entries.model-router-hermes.settings.models '{"typesafe": "jev-latest", "openai": "gpt-6-luna"}'
 ```
 
-In the command and in `config.yaml`, write the JSON object: Hermes reads `{typesafe:jev-latest}` as YAML, a key with no value, and the command refuses a plain text over a stored object.
+In the command and in `config.yaml`, write the JSON object: Hermes reads `{typesafe:jev-latest}` as YAML, a key with no value, and the command refuses the short form without braces over a stored object.
 
 The plugin reads `models` at each task. The Python passes the stored value to the Node step, which decides whether it is valid and answers with its verdict. The Python reads the verdict and nothing else about the value. The plugin sends only the entry of the provider in force, so one value serves every `provider` setting.
 
