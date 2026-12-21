@@ -3,6 +3,7 @@ import {
 	isFailure,
 	isServerError,
 } from "#core/scoring/failure.ts";
+import { ROUTING_LIMIT_MS } from "#core/scoring/limit.ts";
 import { nonEmpty } from "#utils/text.ts";
 
 // The defaults when the caller names none: two retries after the first request, and 10 s for each
@@ -62,7 +63,7 @@ function serverDelayMs(headers: HeaderReader): number | undefined {
 // and the task would end as a timeout in place of the server's status.
 export function retryDelayMs(retry: number, headers?: HeaderReader): number {
 	const server = headers === undefined ? undefined : serverDelayMs(headers);
-	if (server !== undefined && server < TIMEOUT_MS) return server;
+	if (server !== undefined && server < ROUTING_LIMIT_MS) return server;
 	const backoff = Math.min(BACKOFF_INITIAL_MS * 2 ** retry, BACKOFF_MAX_MS);
 	return Math.round(backoff * (1 - Math.random() * BACKOFF_JITTER));
 }

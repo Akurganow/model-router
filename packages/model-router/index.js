@@ -1352,7 +1352,7 @@ function serverDelayMs(headers) {
 }
 function retryDelayMs(retry, headers) {
   const server = headers === void 0 ? void 0 : serverDelayMs(headers);
-  if (server !== void 0 && server < TIMEOUT_MS) return server;
+  if (server !== void 0 && server < ROUTING_LIMIT_MS) return server;
   const backoff = Math.min(BACKOFF_INITIAL_MS * 2 ** retry, BACKOFF_MAX_MS);
   return Math.round(backoff * (1 - Math.random() * BACKOFF_JITTER));
 }

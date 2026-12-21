@@ -1053,6 +1053,56 @@ var MODEL_NAME_CHARS = "A-Za-z0-9._/:-";
 var UNSAFE = new RegExp(`[^${MODEL_NAME_CHARS}]`, "g");
 var cleanModel = (model) => typeof model === "string" ? model.replace(UNSAFE, "").slice(0, MODEL_CHARS_MAX) : "";
 
+// src/core/scoring/limit.ts
+var ROUTING_LIMIT_MS = 1e4;
+var LIMIT_REACHED = /* @__PURE__ */ Symbol("routing limit reached");
+function abortCategory(signal) {
+  return signal.reason === LIMIT_REACHED ? TIMEOUT : CANCELLED;
+}
+function limitSignal(ms, clock, parent) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const disarmed = { signal, disarm: () => void 0 };
+  if (ms <= 0) {
+    controller.abort(LIMIT_REACHED);
+    return disarmed;
+  }
+  if (parent?.aborted) {
+    controller.abort(parent.reason);
+    return disarmed;
+  }
+  const timer = clock.after(ms, () => controller.abort(LIMIT_REACHED));
+  const onParentAbort = () => controller.abort(parent?.reason);
+  parent?.addEventListener("abort", onParentAbort, { once: true });
+  return {
+    signal,
+    disarm: () => {
+      parent?.removeEventListener("abort", onParentAbort);
+      timer.cancel();
+    }
+  };
+}
+async function raceDeadline(work2, deadlineMs, clock, parent) {
+  try {
+    const { signal, disarm } = limitSignal(deadlineMs, clock, parent);
+    try {
+      return await new Promise((settle) => {
+        const onAbort = () => settle(void 0);
+        signal.addEventListener("abort", onAbort, { once: true });
+        if (signal.aborted) onAbort();
+        work2(signal).then(settle, () => settle(void 0));
+      });
+    } finally {
+      try {
+        disarm();
+      } catch {
+      }
+    }
+  } catch {
+    return void 0;
+  }
+}
+
 // src/core/scoring/transport/retry.ts
 var RETRIES = 2;
 var TIMEOUT_MS = 1e4;
@@ -1089,7 +1139,7 @@ function serverDelayMs(headers) {
 }
 function retryDelayMs(retry, headers) {
   const server = headers === void 0 ? void 0 : serverDelayMs(headers);
-  if (server !== void 0 && server < TIMEOUT_MS) return server;
+  if (server !== void 0 && server < ROUTING_LIMIT_MS) return server;
   const backoff = Math.min(BACKOFF_INITIAL_MS * 2 ** retry, BACKOFF_MAX_MS);
   return Math.round(backoff * (1 - Math.random() * BACKOFF_JITTER));
 }
@@ -1208,55 +1258,6 @@ async function ask(input, attempt) {
     return await askOnce(input, attempt);
   } catch {
     return UNKNOWN;
-  }
-}
-
-// src/core/scoring/limit.ts
-var LIMIT_REACHED = /* @__PURE__ */ Symbol("routing limit reached");
-function abortCategory(signal) {
-  return signal.reason === LIMIT_REACHED ? TIMEOUT : CANCELLED;
-}
-function limitSignal(ms, clock, parent) {
-  const controller = new AbortController();
-  const { signal } = controller;
-  const disarmed = { signal, disarm: () => void 0 };
-  if (ms <= 0) {
-    controller.abort(LIMIT_REACHED);
-    return disarmed;
-  }
-  if (parent?.aborted) {
-    controller.abort(parent.reason);
-    return disarmed;
-  }
-  const timer = clock.after(ms, () => controller.abort(LIMIT_REACHED));
-  const onParentAbort = () => controller.abort(parent?.reason);
-  parent?.addEventListener("abort", onParentAbort, { once: true });
-  return {
-    signal,
-    disarm: () => {
-      parent?.removeEventListener("abort", onParentAbort);
-      timer.cancel();
-    }
-  };
-}
-async function raceDeadline(work2, deadlineMs, clock, parent) {
-  try {
-    const { signal, disarm } = limitSignal(deadlineMs, clock, parent);
-    try {
-      return await new Promise((settle) => {
-        const onAbort = () => settle(void 0);
-        signal.addEventListener("abort", onAbort, { once: true });
-        if (signal.aborted) onAbort();
-        work2(signal).then(settle, () => settle(void 0));
-      });
-    } finally {
-      try {
-        disarm();
-      } catch {
-      }
-    }
-  } catch {
-    return void 0;
   }
 }
 
