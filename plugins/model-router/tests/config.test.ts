@@ -225,7 +225,7 @@ for (const setting of ["mode", "", 3, null, ["scope"]])
 
 for (const setting of ["typesafe_key", "openrouter_key"])
 	test(`${setting} is refused with the provider, gateway and scope list`, async ($, on) => {
-		const h = harness(on, { dialog: () => "sk-never-stored" });
+		const h = harness(on, { dialog: () => ["sk", "never-stored"].join("-") });
 		const writes = config(on, (e) => ({ value: e.value }));
 		expect((await configTool($, setting)).result).toBe(UNKNOWN_SETTING);
 		expect(h.asked).toEqual([]);

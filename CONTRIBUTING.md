@@ -165,7 +165,8 @@ every commit as a [conventional commit](#commits).
   to `metadata/source.json` only. `VERSION` stands for the new version, such
   as `0.14.0`. `node scripts/set-version.ts --check` fails when the source and
   a manifest differ.
-- `scripts/scan-owner-setup.ts` scans for owner-setup facts. See
+- `.secretlintrc.yaml` holds the rules of the owner-setup scan, and
+  `.secretlintignore` the files it leaves out. See
   [Continuous integration](#continuous-integration).
 - `docs/harnesses.md` states how each harness loads a package, and the wiki's evidence pages hold the evidence.
   `docs/design.md` gives the reasons for the generated copies, the single
@@ -209,11 +210,13 @@ npm run check
 ```
 
 - `npm ci` installs the development tools.
-- `npx lefthook install` installs the pre-commit hook of `lefthook.yml`.
-  `npm ci` does not install it, because `.npmrc` runs no install scripts. The
-  hook runs Biome on the staged files and jscpd on the whole tree, and refuses
-  the commit when either fails. Both read the files on disk, so an unstaged
-  edit counts too.
+- `npx lefthook install` installs the two hooks of `lefthook.yml`, in a git
+  worktree too. `npm ci` does not install them, because `.npmrc` runs no
+  install scripts. Each hook refuses the commit when one of its checks fails:
+  - `pre-commit` runs Biome and the owner-setup scan on the staged files, and
+    jscpd on the whole tree, untracked files included.
+  - `commit-msg` runs the owner-setup scan and then the
+    [format check](#commits) on the message.
 - `node scripts/build.ts` writes the manifests, the catalogues and the README
   install region from `metadata/source.json`. It also builds the
   bundles from `src/` and writes the npm tree and the Hermes plugin's
@@ -247,6 +250,8 @@ npm run check
     twice and reaches the `minTokens` and `minLines` of `.jscpd.json`. That
     file leaves out the bundles and the npm tree, which copy `src/` by design,
     and the git worktrees under `.claude/worktrees/`.
+  - `npm run scan` runs the owner-setup scan on the whole tree, untracked files
+    included.
 - `npm run check` runs neither `claude plugin validate` nor
   `node scripts/check-surface.ts`. It runs no `claude plugin test` either.
 - `npm run fix` formats the code and applies the safe lint fixes.
@@ -358,21 +363,10 @@ such a run, for an agent and for a person.
 ## Commits
 
 Every commit is a [conventional commit](https://www.conventionalcommits.org),
-because the release reads the commit types since the last tag. Run this once
-in a clone:
-
-```sh
-cog install-hook commit-msg
-```
-
-The hook from `cog.toml` then refuses a non-conforming message at commit time.
-
-In a git worktree the command fails, because `.git` there is a file. Install
-the hook by hand instead:
-
-1. Run `git rev-parse --git-common-dir` to find the shared git folder.
-2. Copy the hook's script from `cog.toml` into `hooks/commit-msg` in that folder.
-3. Make `hooks/commit-msg` executable.
+because the release reads the commit types since the last tag. The
+`commit-msg` hook of [Build and check](#build-and-check) refuses any other
+message. It needs [cocogitto](https://docs.cocogitto.io)'s `cog`, and without
+it lets the message pass with a note.
 
 ### Changes larger than one pull request
 
@@ -507,10 +501,8 @@ CI runs these checks:
 - the `hermes` job: it runs the Hermes plugin's tests on Python 3.11 and 3.14,
   validates the plugin with the pinned Hermes, installs it from the checkout,
   and runs the tests again under Hermes's interpreter
-- the owner-setup scan, `node scripts/scan-owner-setup.ts --base <commit>`,
-  where CI passes the commit the change starts from. Without `--base` it reads
-  what your branch adds over its merge base with `origin/main`, and with no
-  `origin/main` the generated files only.
+- the owner-setup scan, `npm run scan`: secretlint looks for home paths, keys
+  and tokens in every file and masks what it finds
 
 A pull request merges only when all of them pass.
 [docs/design.md](docs/design.md#ci-checks-the-copies-and-the-installation)

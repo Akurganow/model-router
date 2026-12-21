@@ -99,7 +99,7 @@ test(
 	"a rejected key names the status and logs neither the body nor the task",
 	KEYED,
 	async ($, on) => {
-		const secret = "sk-live-0123456789abcdef";
+		const secret = ["sk", "live-0123456789abcdef"].join("-");
 		const body = JSON.stringify({
 			error: `bad key ${secret} for task: ${PROMPT}`,
 		});

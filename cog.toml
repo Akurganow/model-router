@@ -14,14 +14,6 @@ pre_bump_hooks = [
 	"node scripts/build.ts",
 ]
 
-# `cog install-hook commit-msg` installs this hook into a clone. It refuses a
-# commit message that is not a conventional commit.
-[git_hooks.commit-msg]
-script = """#!/bin/sh
-set -e
-cog verify --file "$1"
-"""
-
 [changelog]
 path = "CHANGELOG.md"
 # Names no commit author and carries no HTML.

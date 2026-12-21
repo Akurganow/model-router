@@ -11,13 +11,15 @@
 		"#scripts/*": "./scripts/*"
 	},
 	"scripts": {
-		"check": "tsc -p src && tsc -p scripts && node scripts/set-version.ts --check && npm test && biome ci --error-on-warnings . && jscpd .",
+		"check": "tsc -p src && tsc -p scripts && node scripts/set-version.ts --check && npm test && biome ci --error-on-warnings . && jscpd . && npm run scan",
 		"check:plugin-types": "tsc -p .",
 		"test": "node --test --test-timeout=60000 'src/**/*.test.ts' 'scripts/*.test.ts' 'plugins/model-router-*/tests/*.test.ts'",
+		"scan": "secretlint '**/*'",
 		"fix": "biome check --write ."
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
+		"@secretlint/secretlint-rule-no-homedir": "14.1.0",
 		"@tsconfig/node-ts": "23.6.5",
 		"@tsconfig/node26": "26.0.0",
 		"@tsconfig/strictest": "2.0.9",
@@ -25,6 +27,7 @@
 		"esbuild": "0.28.2",
 		"jscpd": "5.4.3",
 		"lefthook": "2.3.1",
+		"secretlint": "14.1.0",
 		"typescript": "7.0.2"
 	}
 }

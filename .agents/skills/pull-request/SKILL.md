@@ -11,8 +11,7 @@ The bans of [Commits and pull requests](../../../AGENTS.md#commits-and-pull-requ
 ## Before you push
 
 1. Run every command of [Build and check](../../../CONTRIBUTING.md#build-and-check), and its Hermes Python tests only when you touched that plugin.
-2. Run `node scripts/scan-owner-setup.ts`.
-3. Run `cog check --from-latest-tag`.
+2. Run `cog check --from-latest-tag`.
 
 ## Write the pull request text
 

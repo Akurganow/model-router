@@ -295,22 +295,22 @@ jobs:
         run: '"$HERMES_PYTHON" -m unittest discover -s plugins/model-router-hermes/tests'
 
   # Public logs and published files must not carry facts about a contributor's
-  # setup. The base is the commit the change started from, so the scan reads
-  # only the lines the change adds.
+  # setup, so a hit is masked. .secretlintrc.yaml holds the rules, which the
+  # hooks of lefthook.yml and npm run check use too.
   scan:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - uses: ./.github/actions/setup-node
+        with:
+          cache-dependency-path: package-lock.json
 
-      # The base commit comes through env, because a script text built from
-      # event data could run injected commands.
-      - name: Scan for owner-setup facts
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: node scripts/scan-owner-setup.ts --base "$BASE"
+      - name: Install the dev tools
+        run: npm ci
+
+      - name: Scan every file for owner-setup facts
+        run: npm run scan
