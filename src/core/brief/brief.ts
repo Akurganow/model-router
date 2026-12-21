@@ -45,7 +45,7 @@ const AUTH_SCHEMES = [
 ].join("|");
 const AUTH_HEAD = `\\bAuthorization["']?\\s*[:=]\\s*`;
 const AUTH_SCHEME = `(?:${AUTH_SCHEMES})[ \\t]+`;
-// A credential inside quotes ends at the first unescaped quote of the same kind, or at the end of its line.
+// A credential inside quotes or backticks ends at the first unescaped one of the same kind, or at the end of its line.
 const quotedRun = (quote: string) =>
 	`[^${quote}\\\\\\n]*(?:\\\\.[^${quote}\\\\\\n]*)*`;
 
@@ -54,7 +54,27 @@ const SECRET_NAME =
 const SECRET_FLAG =
 	"--?[A-Za-z0-9_-]*(?:key|token|secret|pass(?:word|phrase|wd)?|pwd)";
 const FLAG_START = "(?<![A-Za-z0-9_-])";
-const SECRET_VALUE = `(?!${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
+// Each operator is read whole, so no part of one is masked in place of the value. An arrow assigns only after a quoted name: "token => verify(token)" is a function.
+const ASSIGNMENT = `(?:["']\\s*=>|["']?\\s*(?::=|:(?!=)|={1,3}(?![=>])))`;
+// "key" or "pass" after another word is prose, as in "Primary key: user_id", unless that word is one of these or the value looks like a secret.
+const KEY_KINDS = [
+	"api",
+	"access",
+	"secret",
+	"private",
+	"auth",
+	"account",
+	"encryption",
+	"signing",
+	"master",
+	"license",
+].join("|");
+const AFTER_PROSE_WORD = `(?<=[A-Za-z][ \\t])(?<!\\b(?:${KEY_KINDS})[ \\t])`;
+const SECRET_LOOK = "(?=\\S*[0-9])(?=\\S*[A-Za-z])\\S{8,}";
+const PROSE_NAME = `${AFTER_PROSE_WORD}(?:key|pass)${ASSIGNMENT}(?!\\s*${SECRET_LOOK})`;
+// An opening fence is no value: masking it would leave the block's lines in the text. The whole line is matched, because an inline triple-backtick run can hold a secret.
+const OPENING_FENCE = "(?:`{3,}[^\\n`]*|~{3,}[^\\n~]*)\\n";
+const SECRET_VALUE = `(?!${OPENING_FENCE}|${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
 
 // Each prefix ends in the whole run of its token's alphabet, so a longer token is masked whole.
 export const TOKEN_PREFIXES: Readonly<Record<string, string>> = {
@@ -80,7 +100,7 @@ export const TOKEN_PREFIXES: Readonly<Record<string, string>> = {
 // These orders keep a secret from leaking, and a test pins each. The AWS secret rule runs before the token prefixes, which would mask the id it needs.
 // The PEM rule runs before the name and flag rules, which would eat the header after "key:" or "--key" and leave the body. The Bearer rule runs before the password, name, flag and -p rules, which would mask the word Bearer and leave the token.
 // The name rule runs before the flag rule, which would mask the "=" of "--pass = x" and leave the value.
-// A value never starts another secret's name or flag, so the last value of a run is the one masked.
+// A value never starts another secret's name or flag, so the last value of a run is the one masked. It never starts with an opening fence, so condense still finds the block.
 export const REDACTIONS: readonly Redaction[] = [
 	{
 		name: "PEM private key",
@@ -99,11 +119,13 @@ export const REDACTIONS: readonly Redaction[] = [
 	{
 		name: "Authorization header",
 		pattern: new RegExp(
-			`(${AUTH_HEAD}["']?${AUTH_SCHEME})(?:${[
+			`(${AUTH_HEAD}["'\`]?${AUTH_SCHEME})(?:${[
 				`(?<="${AUTH_SCHEME})${quotedRun('"')}`,
 				`(?<='${AUTH_SCHEME})${quotedRun("'")}`,
 				`(?<="${AUTH_HEAD}${AUTH_SCHEME})${quotedRun('"')}`,
 				`(?<='${AUTH_HEAD}${AUTH_SCHEME})${quotedRun("'")}`,
+				// With nothing before the closing backtick, the credential follows the template, so the whole line goes.
+				`(?<=\`(?:${AUTH_HEAD})?${AUTH_SCHEME})(?=[^\\s\`])${quotedRun("`")}`,
 				"[^\\n]*",
 			].join("|")})|(${AUTH_HEAD}["']?)[A-Za-z0-9._~+/=-]{16,}`,
 			"gi",
@@ -146,14 +168,16 @@ export const REDACTIONS: readonly Redaction[] = [
 	},
 	{
 		name: "password is",
-		pattern:
-			/\b(pass(?:word|phrase)|passwd)(\s+(?:is|was)(?::\s*|\s+))(?:"[^"\n]*"?|'[^'\n]*'?|[^\s"']+)/gi,
+		pattern: new RegExp(
+			`\\b(pass(?:word|phrase)|passwd)(\\s+(?:is|was)(?::\\s*|\\s+))(?!${OPENING_FENCE})(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`,
+			"gi",
+		),
 		replacement: "$1$2***",
 	},
 	{
 		name: "secret name",
 		pattern: new RegExp(
-			`\\b(${SECRET_NAME})(["']?\\s*[=:]\\s*)${SECRET_VALUE}`,
+			`\\b(?!${PROSE_NAME})(${SECRET_NAME})(${ASSIGNMENT}\\s*)${SECRET_VALUE}`,
 			"gi",
 		),
 		replacement: "$1$2***",
@@ -178,6 +202,10 @@ export const REDACTIONS: readonly Redaction[] = [
 const FENCE_OPENER = /(?<![`~])(?:(`{3,})[^\n`]*|(~{3,})[^\n~]*)\n/g;
 // A closing line holds a run of fence characters after at most three spaces, then only spaces or tabs.
 const FENCE_CLOSER = /^ {0,3}(`{3,}|~{3,})[ \t]*\r?$/;
+// An opener after an indent of four columns or a list marker belongs to a list item, where the closer's indent depends on the item. It takes a closer at any indent.
+const NESTED_LEAD =
+	/^(?: {4}| {0,3}\t|[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t])[ \t]*$/;
+const NESTED_CLOSER = /^[ \t]*(`{3,}|~{3,})[ \t]*\r?$/;
 
 // Redaction runs on the full text, so a cut can never split a secret into an unmasked piece.
 export function prepareBrief(text: string, budget = BUDGET_CHARS): string {
@@ -203,11 +231,8 @@ function condenseFences(text: string): string {
 		starts.push(offset);
 		offset += line.length + 1;
 	}
-	const runs = lines.map((line) => FENCE_CLOSER.exec(line)?.[1] ?? "");
-	const longest = {
-		"`": longestAfter(runs, "`"),
-		"~": longestAfter(runs, "~"),
-	};
+	const plain = closersOf(lines, FENCE_CLOSER);
+	const nested = closersOf(lines, NESTED_CLOSER);
 	const opener = new RegExp(FENCE_OPENER);
 	let out = "";
 	let kept = 0;
@@ -217,6 +242,8 @@ function condenseFences(text: string): string {
 		const first = open.index + open[0].length;
 		while ((starts[line] ?? Number.POSITIVE_INFINITY) < first) line++;
 		const char = run.startsWith("`") ? "`" : "~";
+		const lead = text.slice(starts[line - 1], open.index);
+		const { runs, longest } = NESTED_LEAD.test(lead) ? nested : plain;
 		if ((longest[char][line] ?? 0) < run.length) continue;
 		let close = line;
 		while (!closes(runs[close] ?? "", run)) close++;
@@ -226,6 +253,14 @@ function condenseFences(text: string): string {
 		opener.lastIndex = kept;
 	}
 	return out + text.slice(kept);
+}
+
+function closersOf(lines: readonly string[], closer: RegExp) {
+	const runs = lines.map((line) => closer.exec(line)?.[1] ?? "");
+	return {
+		runs,
+		longest: { "`": longestAfter(runs, "`"), "~": longestAfter(runs, "~") },
+	};
 }
 
 const closes = (closer: string, opener: string) =>

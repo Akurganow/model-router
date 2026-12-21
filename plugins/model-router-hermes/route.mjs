@@ -742,7 +742,24 @@ var quotedRun = (quote) => `[^${quote}\\\\\\n]*(?:\\\\.[^${quote}\\\\\\n]*)*`;
 var SECRET_NAME = "(?:[A-Za-z0-9_]*(?:KEY|TOKEN|SECRET|PASS(?:WORD|PHRASE))|(?:[A-Za-z0-9_]*_)?(?:PASS(?:WD)?|PWD))";
 var SECRET_FLAG = "--?[A-Za-z0-9_-]*(?:key|token|secret|pass(?:word|phrase|wd)?|pwd)";
 var FLAG_START = "(?<![A-Za-z0-9_-])";
-var SECRET_VALUE = `(?!${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
+var ASSIGNMENT = `(?:["']\\s*=>|["']?\\s*(?::=|:(?!=)|={1,3}(?![=>])))`;
+var KEY_KINDS = [
+  "api",
+  "access",
+  "secret",
+  "private",
+  "auth",
+  "account",
+  "encryption",
+  "signing",
+  "master",
+  "license"
+].join("|");
+var AFTER_PROSE_WORD = `(?<=[A-Za-z][ \\t])(?<!\\b(?:${KEY_KINDS})[ \\t])`;
+var SECRET_LOOK = "(?=\\S*[0-9])(?=\\S*[A-Za-z])\\S{8,}";
+var PROSE_NAME = `${AFTER_PROSE_WORD}(?:key|pass)${ASSIGNMENT}(?!\\s*${SECRET_LOOK})`;
+var OPENING_FENCE = "(?:`{3,}[^\\n`]*|~{3,}[^\\n~]*)\\n";
+var SECRET_VALUE = `(?!${OPENING_FENCE}|${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
 var TOKEN_PREFIXES = {
   "GitHub token": "gh[pousr]_[A-Za-z0-9]{36,}",
   "GitHub fine-grained token": "github_pat_[A-Za-z0-9_]{22,}",
@@ -775,11 +792,13 @@ var REDACTIONS = [
   {
     name: "Authorization header",
     pattern: new RegExp(
-      `(${AUTH_HEAD}["']?${AUTH_SCHEME})(?:${[
+      `(${AUTH_HEAD}["'\`]?${AUTH_SCHEME})(?:${[
         `(?<="${AUTH_SCHEME})${quotedRun('"')}`,
         `(?<='${AUTH_SCHEME})${quotedRun("'")}`,
         `(?<="${AUTH_HEAD}${AUTH_SCHEME})${quotedRun('"')}`,
         `(?<='${AUTH_HEAD}${AUTH_SCHEME})${quotedRun("'")}`,
+        // With nothing before the closing backtick, the credential follows the template, so the whole line goes.
+        `(?<=\`(?:${AUTH_HEAD})?${AUTH_SCHEME})(?=[^\\s\`])${quotedRun("`")}`,
         "[^\\n]*"
       ].join("|")})|(${AUTH_HEAD}["']?)[A-Za-z0-9._~+/=-]{16,}`,
       "gi"
@@ -820,13 +839,16 @@ var REDACTIONS = [
   },
   {
     name: "password is",
-    pattern: /\b(pass(?:word|phrase)|passwd)(\s+(?:is|was)(?::\s*|\s+))(?:"[^"\n]*"?|'[^'\n]*'?|[^\s"']+)/gi,
+    pattern: new RegExp(
+      `\\b(pass(?:word|phrase)|passwd)(\\s+(?:is|was)(?::\\s*|\\s+))(?!${OPENING_FENCE})(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`,
+      "gi"
+    ),
     replacement: "$1$2***"
   },
   {
     name: "secret name",
     pattern: new RegExp(
-      `\\b(${SECRET_NAME})(["']?\\s*[=:]\\s*)${SECRET_VALUE}`,
+      `\\b(?!${PROSE_NAME})(${SECRET_NAME})(${ASSIGNMENT}\\s*)${SECRET_VALUE}`,
       "gi"
     ),
     replacement: "$1$2***"
@@ -847,6 +869,8 @@ var REDACTIONS = [
 ];
 var FENCE_OPENER = /(?<![`~])(?:(`{3,})[^\n`]*|(~{3,})[^\n~]*)\n/g;
 var FENCE_CLOSER = /^ {0,3}(`{3,}|~{3,})[ \t]*\r?$/;
+var NESTED_LEAD = /^(?: {4}| {0,3}\t|[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t])[ \t]*$/;
+var NESTED_CLOSER = /^[ \t]*(`{3,}|~{3,})[ \t]*\r?$/;
 function prepareBrief(text, budget = BUDGET_CHARS) {
   const condensed = condense(redact(text));
   if (condensed.length <= budget) return condensed;
@@ -866,11 +890,8 @@ function condenseFences(text) {
     starts.push(offset);
     offset += line2.length + 1;
   }
-  const runs = lines.map((line2) => FENCE_CLOSER.exec(line2)?.[1] ?? "");
-  const longest = {
-    "`": longestAfter(runs, "`"),
-    "~": longestAfter(runs, "~")
-  };
+  const plain = closersOf(lines, FENCE_CLOSER);
+  const nested = closersOf(lines, NESTED_CLOSER);
   const opener = new RegExp(FENCE_OPENER);
   let out = "";
   let kept = 0;
@@ -880,6 +901,8 @@ function condenseFences(text) {
     const first = open.index + open[0].length;
     while ((starts[line] ?? Number.POSITIVE_INFINITY) < first) line++;
     const char = run.startsWith("`") ? "`" : "~";
+    const lead = text.slice(starts[line - 1], open.index);
+    const { runs, longest } = NESTED_LEAD.test(lead) ? nested : plain;
     if ((longest[char][line] ?? 0) < run.length) continue;
     let close = line;
     while (!closes(runs[close] ?? "", run)) close++;
@@ -889,6 +912,13 @@ function condenseFences(text) {
     opener.lastIndex = kept;
   }
   return out + text.slice(kept);
+}
+function closersOf(lines, closer) {
+  const runs = lines.map((line) => closer.exec(line)?.[1] ?? "");
+  return {
+    runs,
+    longest: { "`": longestAfter(runs, "`"), "~": longestAfter(runs, "~") }
+  };
 }
 var closes = (closer, opener) => closer.startsWith(opener.charAt(0)) && closer.length >= opener.length;
 function longestAfter(runs, char) {
