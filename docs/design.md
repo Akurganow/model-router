@@ -159,13 +159,13 @@ The Hermes clone, `hermes plugins install`, which builds Hermes's own runtime wi
 **Owner-setup scan.**
 The repository is public, so no file and no commit message may hold a contributor's home path or a key.
 [secretlint](https://github.com/secretlint/secretlint) looks for them, because its releases keep the token shapes of many services up to date.
-`.secretlintrc.yaml` adds the shapes that its preset misses, and allows the one invented login that `calibration.jsonl` quotes.
+`.secretlintrc.yaml` adds home paths and some key shapes that its preset misses, and allows the one invented login that `calibration.jsonl` quotes.
 Pull requests land with merge commits, so a line that one commit adds and the next removes stays in the history.
 So the hooks of `lefthook.yml` read the staged files and the message before the commit exists.
 The `scan` job and `npm run check` read only the files as they stand: they find neither such a line nor a message from a clone without the hooks.
 Both read the generated files too, because a build could carry such a fact into them.
-`.secretlintignore` leaves out the lockfiles and images, which no person writes.
-secretlint reads neither its two own files nor the target of a symbolic link.
+Some things pass unread: secretlint's two own files, a binary file such as an image, the target of a symbolic link, and what follows a `secretlint-disable` comment.
+`git cherry-pick` and `git revert` run no pre-commit hook.
 A hit names the file and the line and masks the match and the name of its pattern, because CI logs are public.
 
 ## What this repository does not take from pegboard

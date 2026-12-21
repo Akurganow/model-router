@@ -275,6 +275,7 @@ The owner-setup scan knows the key shapes of secretlint's preset and of `.secret
 [The task text](../../../docs/providers.md#the-task-text) lists the shapes of the masking and changes with it.
 
 74. Check that both know the shape of the new provider's keys, and add a missing shape to each.
+    For the scan, pipe an invented key into `npx secretlint --stdinFileName=key`: exit code 0 means that the shape is missing.
     A new shape of the masking takes a planted-key row and an adversarial row in `src/core/__tests__/unit/brief.test.ts`.
     A new pattern in `.secretlintrc.yaml` takes a fault in `scripts/secretlint.test.ts`.
 

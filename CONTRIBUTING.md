@@ -165,8 +165,7 @@ every commit as a [conventional commit](#commits).
   to `metadata/source.json` only. `VERSION` stands for the new version, such
   as `0.14.0`. `node scripts/set-version.ts --check` fails when the source and
   a manifest differ.
-- `.secretlintrc.yaml` holds the rules of the owner-setup scan, and
-  `.secretlintignore` the files it leaves out. See
+- `.secretlintrc.yaml` holds the rules of the owner-setup scan. See
   [Continuous integration](#continuous-integration).
 - `docs/harnesses.md` states how each harness loads a package, and the wiki's evidence pages hold the evidence.
   `docs/design.md` gives the reasons for the generated copies, the single
@@ -212,11 +211,13 @@ npm run check
 - `npm ci` installs the development tools.
 - `npx lefthook install` installs the two hooks of `lefthook.yml`, in a git
   worktree too. `npm ci` does not install them, because `.npmrc` runs no
-  install scripts. Each hook refuses the commit when one of its checks fails:
-  - `pre-commit` runs Biome and the owner-setup scan on the staged files, and
-    jscpd on the whole tree, untracked files included.
-  - `commit-msg` runs the owner-setup scan and then the
-    [format check](#commits) on the message.
+  install scripts. Run it again when `lefthook.yml` gains a hook. Each hook
+  refuses the commit when one of its checks fails:
+  - `pre-commit` runs Biome and secretlint, the
+    [owner-setup scan](#continuous-integration), on the staged files, and jscpd
+    on the whole tree, untracked files included.
+  - `commit-msg` runs secretlint and then the [format check](#commits) on the
+    message.
 - `node scripts/build.ts` writes the manifests, the catalogues and the README
   install region from `metadata/source.json`. It also builds the
   bundles from `src/` and writes the npm tree and the Hermes plugin's
@@ -507,7 +508,7 @@ CI runs these checks:
   validates the plugin with the pinned Hermes, installs it from the checkout,
   and runs the tests again under Hermes's interpreter
 - the owner-setup scan, `npm run scan`: secretlint looks for home paths, keys
-  and tokens in every file and masks what it finds
+  and tokens in the tree and masks what it finds
 
 A pull request merges only when all of them pass.
 [docs/design.md](docs/design.md#ci-checks-the-copies-and-the-installation)

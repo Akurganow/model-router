@@ -19,7 +19,6 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
-		"@secretlint/secretlint-rule-no-homedir": "14.1.0",
 		"@tsconfig/node-ts": "23.6.5",
 		"@tsconfig/node26": "26.0.0",
 		"@tsconfig/strictest": "2.0.9",
