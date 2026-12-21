@@ -29,5 +29,5 @@ The bans of [Commits and pull requests](../../../AGENTS.md#commits-and-pull-requ
 ## After a merge into `main`
 
 1. Find the workflow runs of the merge commit by its full hash: `gh run list --commit <hash>` matches nothing for a short one.
-2. Read each run to its end, the release run among them.
+2. Read each run to its end. The release run starts after `ci` has passed, so list the runs again then.
 3. Report a failed run at once.

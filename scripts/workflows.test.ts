@@ -9,16 +9,43 @@ const json = (path: string) => JSON.parse(read(path));
 const release = read(".github/workflows/release.yml");
 const publish = jobBlock(release, "publish");
 
+test("the release job runs only after a successful ci run of a push, on the commit that run tested", () => {
+	const ci = /^name: (.+)$/m.exec(read(".github/workflows/ci.yml"))?.[1];
+	assert.match(
+		release,
+		new RegExp(
+			`^on:\\n {2}workflow_run:\\n {4}workflows: \\[${ci}\\]\\n {4}types: \\[completed\\]\\n {4}branches: \\[main\\]\\n\\n`,
+			"m",
+		),
+	);
+	const block = jobBlock(release, "release");
+	assert.match(
+		block,
+		/^ {4}if: github\.event\.workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.event == 'push'$/m,
+	);
+	assert.match(
+		block,
+		/^ {10}ref: \$\{\{ github\.event\.workflow_run\.head_sha \}\}$/m,
+	);
+});
+
 test("the publish job runs after a release and only when publishing is on", () => {
 	assert.match(publish, /^ {4}needs: release$/m);
-	assert.match(publish, /needs\.release\.outputs\.released == 'true'/);
+	assert.match(publish, /needs\.release\.outputs\.tag != ''/);
 	assert.match(publish, /vars\.NPM_PUBLISH == 'true'/);
 });
 
-test("the release job hands its tag and outcome to the publish job", () => {
+test("the release job hands the publish job the tag of the GitHub release it created", () => {
 	const block = jobBlock(release, "release");
-	assert.match(block, /released: \$\{\{ steps\.bump\.outputs\.released \}\}/);
-	assert.match(block, /tag: \$\{\{ steps\.bump\.outputs\.tag \}\}/);
+	assert.match(
+		block,
+		/^ {6}tag: \$\{\{ steps\.github-release\.outputs\.tag \}\}$/m,
+	);
+	const step = block.slice(block.indexOf("id: github-release"));
+	assert.match(
+		step,
+		/gh release create "\$tag" .*\n +echo "tag=\$tag" >> "\$GITHUB_OUTPUT"/,
+	);
 });
 
 test("the publish job reads contents, gets an identity token and holds no token", () => {

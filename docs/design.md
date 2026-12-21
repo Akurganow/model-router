@@ -138,7 +138,10 @@ So the job runs against the latest release, to catch a release that moves one.
 No workflow starts a Hermes session, and this job calls no model and sets no key.
 
 **Publication.**
-The release workflow's `publish` job runs after a release, with npm trusted publishing and no stored token.
+The release workflow waits until the whole `ci` run of a push to `main` has passed, and releases the commit that run tested.
+When `main` has moved on by then, it releases nothing, and the `ci` run of the newer commit starts the release of both.
+When the GitHub release step fails, the version commit is already on `main`, and the release run after that commit's `ci` run creates the release.
+The workflow's `publish` job runs in the run that created the GitHub release, with npm trusted publishing and no stored token.
 It publishes only while the `NPM_PUBLISH` variable is `true` and the registry lacks the version, so a rerun does nothing.
 [Publishing to npm](../CONTRIBUTING.md#publishing-to-npm) has the conditions and the first publication by hand.
 

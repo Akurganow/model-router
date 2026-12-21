@@ -383,11 +383,11 @@ request into that branch and passes CI and review there. CI runs on a pull
 request of any base, and `.coderabbit.yaml` adds the `integration/.*` bases
 to the review. When all parts are in, the branch merges into `main` with a
 merge commit, never a squash. `cog.toml` sets `ignore_merge_commits`, so the
-release counts the commits inside that merge. The release workflow runs only
-on a push to `main`, so that merge is the change's one release. The final
-pull request into `main` holds every part, so it can exceed the size limit.
-It is the one exception: each of its parts was reviewed in its own pull
-request.
+release counts the commits inside that merge. The release workflow releases
+only a push to `main` whose `ci` run passed, so that merge is the change's one
+release. The final pull request into `main` holds every part, so it can exceed
+the size limit. It is the one exception: each of its parts was reviewed in its
+own pull request.
 
 ## Dependencies
 
@@ -525,8 +525,9 @@ change.
 ## Publishing to npm
 
 The release workflow publishes `@akurganow/model-router` with npm trusted
-publishing, so no token is stored. The `publish` job runs after a release, and
-only when the repository variable `NPM_PUBLISH` is `true`.
+publishing, so no token is stored. The `publish` job runs in the run that
+created the GitHub release, and only when the repository variable
+`NPM_PUBLISH` is `true`.
 
 The owner publishes the first version by hand from its tag, because npm
 accepts a trusted publisher only for a package that exists. Then, within 2
