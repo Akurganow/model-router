@@ -11,7 +11,7 @@ A [Hermes Agent](https://github.com/NousResearch/hermes-agent) plugin that picks
 - It sets only a model you assigned.
 - It never overrides a model you chose, nor an effort the `delegation` section sets. [Precedence](#precedence) gives the whole order for the model and the effort.
 - The delegating model can describe each task, and can set a task's effort or level to escalate it. [Parameters of `delegate_task`](#parameters-of-delegate_task) lists them.
-- It starts Hermes's own Node once for each task it scores, and once for a task that sets a `level`, to check `models`. [Node](#node) says how.
+- It starts Hermes's own Node once for each task it scores, and once for a task that sets a `level` or a call of the config tool, to check `models`. [Node](#node) says how.
 - It fails open. [Fails open](PRIVACY.md#fails-open) says what that means and what Hermes can still do.
 - The plugin changes a setting only when you type `/model-router-provider` or `/model-router-gateway`. It never writes `models` or `delegation.backend`.
 
@@ -154,7 +154,7 @@ hermes config set plugins.entries.model-router-hermes.settings.middle_model '{"p
 hermes config set plugins.entries.model-router-hermes.settings.large_model '{"provider": "<provider>", "model": "<model>"}'
 ```
 
-A slot with no `model` counts as unset. You can fill any of the slots.
+A slot with no `model` counts as unset. To unset one, run `hermes config unset plugins.entries.model-router-hermes.settings.<slot>_model`; in the settings form, `{}` clears nothing. You can fill any of the slots.
 
 A slot that has a `model` gets that `model` and its `provider` set on the task, for a scored task and for a pinned `level`.
 
@@ -189,7 +189,7 @@ The plugin adds three parameters to each task of `delegate_task`. Hermes shows t
 
 | Parameter | Values | What the plugin does with it |
 | --- | --- | --- |
-| `description` | One line of text | Masks token-shaped strings as in the task text, turns each run of whitespace into one space, cuts it to 500 characters and sends it to the scoring model as the request's description. A missing, blank or non-text value sends an empty description. |
+| `description` | One line of text | Condenses and masks it like the task text, turns each run of whitespace into one space, cuts it to 500 characters and sends it to the scoring model as the request's description. A missing, blank or non-text value sends an empty description. |
 | `reasoning_effort` | `low`, `medium`, `high`, `xhigh` | Keeps this effort, as rank 2 of [the precedence table](#precedence) says. |
 | `level` | `0`, `1`, `2` | Asks the scoring model nothing. Level 0 sets your `small_model`, level 1 your `middle_model` and level 2 your `large_model`. [The ranks above it](#precedence) say what outranks it. |
 
@@ -213,7 +213,7 @@ The line the plugin adds to the `delegate_task` description starts with one fixe
 
 ### Node
 
-The plugin runs the scoring step in Node. It uses only Hermes's own Node. It never uses a Node on `PATH`, and it reports `node not found` when Hermes has none. It starts the program `route.mjs` once for each task it scores, and once for the `models` verdict of a task that sets a `level`, which is not scored. When Hermes has no Node or that run fails, the plugin has no verdict and the task with a `level` is routed. It writes the request to the program's standard input and reads one line of JSON back. Keys travel on standard input only.
+The plugin runs the scoring step in Node. It uses only Hermes's own Node. It never uses a Node on `PATH`, and it reports `node not found` when Hermes has none. It starts the program `route.mjs` once for each task it scores. It also starts it once for each task that sets a `level` and for each call of the config tool, to get the `models` verdict. Neither run scores anything. When Hermes has no Node or such a run fails, the plugin has no verdict and the task with a `level` is routed. It writes the request to the program's standard input and reads one line of JSON back. Keys travel on standard input only.
 
 The program sees a short list of environment variables. [The program the plugin starts](PRIVACY.md#the-program-the-plugin-starts) lists them. The list holds the proxy variables. Node's `fetch` reads `HTTPS_PROXY` and `HTTP_PROXY` only when `NODE_USE_ENV_PROXY=1` is set. When `HTTPS_PROXY` or `HTTP_PROXY` is present, in either case, the plugin sets that switch, unless the environment sets it already. `NO_PROXY` alone turns nothing on.
 

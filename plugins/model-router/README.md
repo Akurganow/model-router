@@ -49,8 +49,8 @@ asks six questions. The answers for this plugin:
   other plugins' spawns alone. It also sees the name, source and description of each agent
   Claude Code offers, to tell a built-in from a user or plugin agent and to
   describe it. It reads the spawn of each subagent and the requests the
-  subagent then makes. Between calls it keeps only the latest source and
-  description of each agent name, in memory.
+  subagent then makes. Between calls it keeps in memory the latest source
+  and description of each agent name and the routed effort of each subagent.
 - **Changes your session?** The `model` and the `effort` of the subagent. The
   plugin sets the `model` when the subagent spawns, and the Agent call stays as
   written. It sets `effort` on the subagent's own requests unless the call
@@ -666,23 +666,24 @@ lists the address and the model of each path and the header that carries the
 key.
 
 A second attempt runs only under `auto` and `openrouter-first`, and only after the first fails, as below. Each key goes
-only to the company that issued it. The body holds:
+only to the company it is stored for. The body holds:
 
-- the task text, condensed and redacted as below
+- the task text
 - the role text: the built-in `general-purpose` and `claude` agents send a
-  fixed text, and every other agent sends its description, masked and cut to
-  500 characters.
+  fixed text, and every other agent sends its description, cut to 500
+  characters.
   [The fixed role text](docs/model-choice.md#the-fixed-role-text)
   says why
-- the caller's one-line description, masked like the task text
-- the model of the endpoint and two scoring questions with their
-  three texts each, which ship with the plugin
+- the caller's one-line description, cut to 500 characters
+- the model of the endpoint, and the scoring questions with their descriptions,
+  which ship with the plugin
 
-Two steps run on the task text before it leaves. Fenced code blocks become a
-one-line size note, and token-shaped strings are masked, as
+Before they leave, the plugin condenses and masks the task text and each
+description, as
 [The task text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-task-text)
-lists. A text over 12,000 characters keeps its start and its end, joined by a
-marker that says the middle is omitted. Nothing else leaves the machine.
+says. A task text over 12,000 characters keeps its start and its end, joined by
+a marker that says the middle is omitted. Apart from this body and the headers
+of the request, nothing leaves the machine.
 
 Under `extended`, the descriptions and task text of your user, project and
 plugin agents leave too. [The `extended` scope](PRIVACY.md#the-extended-scope)

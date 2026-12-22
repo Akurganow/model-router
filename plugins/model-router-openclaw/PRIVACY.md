@@ -2,7 +2,7 @@
 
 model-router for OpenClaw is a plugin published by Akurganow. This policy says
 what the plugin sends, where it goes, and what the plugin keeps. Effective
-2026-12-18.
+2026-12-22.
 
 ## Where requests go
 
@@ -68,7 +68,8 @@ A setting that is not valid sends nothing, as
 [A setting that is not valid](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-setting-that-is-not-valid)
 says.
 
-Each key goes only to the host above of the company that issued it, as
+Each key goes only to the host above of the company it is stored for, whoever
+issued it, as
 [Keys](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#keys)
 explains.
 
@@ -86,9 +87,8 @@ JSON body holds:
 - the role text:
   - [the spawn of the requesting agent itself](README.md#the-spawn-of-the-requesting-agent-itself)
     sends that agent's `description` from OpenClaw's configuration when one is
-    set. The plugin masks the token-shaped strings that
-    [The task text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-task-text)
-    lists, collapses whitespace and cuts it to 500 characters
+    set. The plugin condenses and masks it like the task text, collapses
+    whitespace and cuts it to 500 characters
   - the same spawn sends one fixed text that ships with the plugin when the
     requester has no description
   - under `extended`, a spawn of another configured agent sends that agent's
@@ -99,12 +99,12 @@ JSON body holds:
 - the spawn's `label` as the description, else its `taskName`, or an empty
   description when it has neither. The plugin reads `label` and `taskName` as
   [How the plugin reads a spawn](README.md#how-the-plugin-reads-a-spawn) says.
-  The plugin masks, collapses and cuts the value like the agent's
-  description, as the other plugins do with the description of a task. A
-  private name in a label still leaves your machine, as
+  The plugin prepares the value like the agent's description, as the other
+  plugins do with the description of a task. A private name in a label still
+  leaves your machine, as
   [Descriptions and private names](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#descriptions-and-private-names)
   says
-- the model of the endpoint and the two scoring questions, as
+- the model of the endpoint and the scoring questions, as
   [The request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request)
   lists them
 
@@ -155,8 +155,8 @@ The plugin keeps no file of its own and no state between spawns.
 It reads a key only for a company that the `provider` and `gateway` settings
 allow. [Keys](README.md#keys) says where it looks, in which order, and who can read an
 environment variable. The plugin holds a key in memory only while it checks
-whether to route and while it sends a request. It reads no other environment
-variable, and it runs no program.
+whether to route, sends a request or reports its settings. It reads no other
+environment variable, and it runs no program.
 
 A `.env` file in the Gateway's working directory is a lower-trust source.
 OpenClaw drops `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` and
@@ -191,7 +191,8 @@ configuration, and these keys:
 
 It finds an agent as [The agent roster](README.md#the-agent-roster) says. It
 sets the model you named in the slot. Nothing from these reads leaves your
-machine, except the role text the request carries as described above.
+machine, except what the request carries as described above: the role text, the
+scoring model that `models` names for the provider, and the key.
 
 The grant `plugins.entries.model-router-openclaw.hooks.allowConversationAccess`
 lets a plugin register hooks whose events carry the conversation. This plugin

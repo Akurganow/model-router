@@ -779,6 +779,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Hermes#
   `ctx.set_config(key, value)` writes one value in that subtree.
 - `hermes config set` on a key under `plugins.entries.<plugin id>.settings` reads a value that starts with `{` as YAML and stores the mapping, so it takes a JSON object, and `{a:b}` gives the key `a:b` with no value. `hermes config get` prints the fields of a mapping on separate lines.
   `hermes config set` takes a scalar on such a key too and stores its text, which `hermes config get` prints. It replaces a stored mapping with a scalar only with `--force`.
+  `hermes config unset` on such a key removes it.
 - A `secret` entry never reaches `config.yaml`. The Desktop settings form stores it in `.env` under the entry's `env:` name, and the plugin reads it with `get_secret(NAME)` from `agent.secret_scope`.
   A plugin update that renames a `secret` entry and keeps its `env:` name leaves the stored value in place: the settings form's field list shows the renamed entry as set, and `get_secret(NAME)` returns the value.
 - Hermes's own OpenRouter provider reads `OPENROUTER_API_KEY`, so a `secret` entry with that `env:` name sets that provider's key too.

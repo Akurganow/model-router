@@ -2,7 +2,7 @@
 
 model-router is a Claude Code plugin published by Akurganow. This policy says
 what the plugin sends, where it goes, and what the plugin keeps. Effective
-2026-12-18.
+2026-12-22.
 
 ## Where requests go
 
@@ -67,7 +67,8 @@ says. An older installed version that meets a stored `direct-us` or
 provider's ordinary host, or skips with `key unset` when the provider's key is
 not set.
 
-Each key goes only to the host above of the company that issued it, as
+Each key goes only to the host above of the company it is stored for, whoever
+issued it, as
 [Keys](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#keys)
 explains.
 
@@ -86,19 +87,18 @@ call the plugin routes. The JSON body holds:
   - the built-in `general-purpose` and `claude` agents send one fixed text that
     ships with the plugin
   - every other routed agent sends its description, as Claude Code offers it.
-    The plugin masks the token-shaped strings that
-    [The task text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-task-text)
-    lists, collapses whitespace and cuts it to 500 characters. Under the
-    default scope these are the built-in `Explore` and `Plan`
+    The plugin condenses and masks it like the task text, collapses whitespace
+    and cuts it to 500 characters. Under the default scope these are the
+    built-in `Explore` and `Plan`
   - a missing or blank description sends `An agent with no description.`
   - under `extended`, a `general-purpose` or `claude` agent you define sends its
     description once Claude Code has offered it. Before that offer it sends the
     fixed text
   - [The fixed role text](docs/model-choice.md#the-fixed-role-text)
     says why the text is fixed
-- the caller's one-line description of the task, masked, collapsed and cut
-  the same way
-- the model of the endpoint and the two scoring questions, as
+- the caller's one-line description of the task, prepared like an agent's
+  description
+- the model of the endpoint and the scoring questions, as
   [The request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request)
   lists them
 
@@ -147,12 +147,13 @@ The companies' own pages are linked at
 
 The plugin stores nothing on disk itself. With `--debug`, Claude Code writes
 each request body to its debug log file. In memory the plugin holds the
-configured keys while the hook is registered. It also holds the latest source
-and description of each agent name Claude Code offers, such as `built-in`.
+configured keys while the hook is registered. It also holds the latest source,
+such as `built-in`, and description of each agent name Claude Code offers, and
+the routed effort of up to 1024 subagents, by their ids.
 Claude Code keeps your API keys in your system's secure storage as sensitive
 plugin options. The plugin reads a key only for a company that the `provider`
-and `gateway` settings allow, and only to send it to the company that issued
-it. When a key setting is empty, the plugin reads that key from its variable:
+and `gateway` settings allow, and sends it only to that company's host.
+When a key setting is empty, the plugin reads that key from its variable:
 `TYPESAFE_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY` or
 `OPENROUTER_API_KEY`. It does not read `GOOGLE_API_KEY`. A key in a variable stays
 wherever you set it, for example in plaintext in a settings file. It is

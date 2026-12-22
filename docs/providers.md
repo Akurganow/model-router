@@ -41,8 +41,8 @@ A path whose key is not set is left out, so with one key set the plugin uses tha
 With both keys set, the second path gets the task only when the first fails.
 The failures that count are a `network error`, a timeout of the request (it prints `timeout`), and HTTP status 401, 402, 403, 404, 408, 429 or 5xx.
 The second path never gets it after 400, 422, `cancelled`, the routing limit (which also prints `timeout`), a bad reply or `failed`.
-An error status counts as that status even when its body cannot be read.
-A 2xx reply whose body cannot be read is a `network error`.
+An error status counts as that status even when its body cannot be read, unless the routing limit or a cancel ends the request first.
+A 2xx reply whose body cannot be read is a `network error`, or a `timeout` when the body does not end in time.
 
 A bad key gets HTTP 401 from OpenAI and OpenRouter, and HTTP 400 from Google's own API.
 400 is no fallback status, so under `auto` a bad Google key skips the task with `HTTP 400`.
@@ -239,7 +239,7 @@ The plugin does not read `GOOGLE_API_KEY`.
 A key counts as set when a place the plugin reads for it holds non-blank text.
 Each plugin README names where else a key can sit and, in a harness that has one, the setting that holds it.
 A plugin reads a key only for a holder that the `provider` and `gateway` settings allow.
-Each key goes only to a host of its holder, at an address that [The request](#the-request) lists for it, so no environment variable moves a key to another host.
+Each key goes only to a host of the company it is stored for, whoever issued it, at an address that [The request](#the-request) lists, so no environment variable moves a key to another host.
 An environment variable can supply a key, and with it the account that receives the task text.
 Each key identifies your account to the company that issued it.
 With no key for any allowed path, each task the plugin would score reports `key unset`.
@@ -330,7 +330,7 @@ No task skips because a slot has no model, so with a key set the plugin still se
 ## The request
 
 The request is an HTTPS POST.
-Its JSON body names the model of its endpoint and the scoring questions with their descriptions, all shipped with the plugin.
+Its JSON body names the model of its endpoint and holds the scoring questions with their descriptions, which ship with the plugin.
 The score questions carry three descriptions each, one for each level.
 The question `tier` asks how much judgment the task needs.
 The question `work` asks how much work the task takes.
@@ -376,7 +376,7 @@ The routing line names the model that answered.
 
 The plugin sets exactly four request headers:
 
-- `Authorization: Bearer <key>`, with the key of the provider's holder on the direct path and on the provider's US path, and the OpenRouter key on the gateway path and on OpenRouter's US path; Google's own API takes `x-goog-api-key: <key>` in its place
+- `Authorization: Bearer <key>`, with the provider's key on the direct path and on the provider's US path, and the OpenRouter key on the gateway path and on OpenRouter's US path; Google's own API takes `x-goog-api-key: <key>` in its place
 - `Accept: application/json`
 - `Content-Type: application/json`
 - `User-Agent: model-router/<version> (+https://github.com/Akurganow/model-router)`, where `<version>` is the plugin version.
@@ -451,7 +451,7 @@ The text is the same in every harness, and only its place differs:
 One task makes at most two attempts, one for each path its `gateway` value allows.
 
 With one attempt, a routed task sends one request and up to two retries, three requests in all.
-The plugin retries a connection error, a timeout and an HTTP status 408, 429 or 5xx, and no other status.
+The plugin retries a connection error and an HTTP status 408, 429 or 5xx, and no other status.
 The retries send the same body.
 Before a retry the plugin waits as a `Retry-After` or `retry-after-ms` header says, when that is less than 10 s, the longest routing limit.
 Without such a header, or with a delay of 10 s or more, it backs off for 0.5 s, then 1 s, less some jitter.

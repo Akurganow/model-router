@@ -378,13 +378,13 @@ Some changes must release whole but exceed the pull request size limit that
 through an `integration/<name>` branch cut from `main`. Each part is a pull
 request into that branch and passes CI and review there. CI runs on a pull
 request of any base, and `.coderabbit.yaml` adds the `integration/.*` bases
-to the review. When all parts are in, the branch merges into `main` with a
-merge commit, never a squash. `cog.toml` sets `ignore_merge_commits`, so the
-release counts the commits inside that merge. The release workflow releases
-only a push to `main` whose `ci` run passed, so that merge is the change's one
-release. The final pull request into `main` holds every part, so it can exceed
-the size limit. It is the one exception: each of its parts was reviewed in its
-own pull request.
+to the review. When all parts are in, the branch merges into `main` as every
+pull request does, with a merge commit, never a squash. `cog.toml` sets
+`ignore_merge_commits`, so the release counts the commits inside that merge.
+The release workflow releases only a push to `main` whose `ci` run passed, so
+that merge is the change's one release. The final pull request into `main`
+holds every part, so it can exceed the size limit. It is the one exception:
+each of its parts was reviewed in its own pull request.
 
 ## Dependencies
 
@@ -470,8 +470,8 @@ and a person raises Bun in that pull request.
 
 CI fails on any of these:
 
-- an open advisory
-- a package without a valid registry signature
+- an open advisory against a package of the root lockfile
+- a package of that lockfile without a valid registry signature
 - a pull request that adds a vulnerable dependency
 - a pull request that adds a license outside the permissive list in
   `.github/workflows/dependency-review.yml`
@@ -512,7 +512,8 @@ CI runs these checks:
 - the owner-setup scan, `npm run scan`: secretlint looks for home paths, keys
   and tokens in the tree and masks what it finds
 
-A pull request merges only when all of them pass.
+Merge a pull request only when all of them pass. GitHub's merge button does not
+wait for every one.
 [docs/design.md](docs/design.md#ci-checks-the-copies-and-the-installation)
 says what the last four check and why. A test that needs a home path or a
 key-shaped sample builds it at run time, so the scan does not flag the test.

@@ -475,10 +475,10 @@ test("the committed bundle answers a request on stdin with one JSON line", () =>
 	);
 });
 
-test("the manifest says the effort is set unless the user sets one, and the middle setting says what unset means", () => {
+test("the manifest says the effort is set unless the task or the config sets one, and the middle setting says what unset means", () => {
 	assert.ok(
 		manifest.description.includes(
-			"It scores a task even when you set no model, and sets the effort unless you set one.",
+			"It scores a task even when you set no model, and sets the effort unless the task or your config sets one.",
 		),
 	);
 	assert.equal(
