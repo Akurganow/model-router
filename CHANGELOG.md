@@ -3,6 +3,17 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.9 - 2026-12-22
+#### Bug Fixes
+- (**omp**) keep a persistent thinking level the user set (fd57039)
+- (**omp**) hold the effort under task.maxEffortByModel (cc172af)
+#### Tests
+- (**calibration**) say when no case carries a work label (d4d3d84)
+- (**calibration**) add 60 invented briefs with a tier label (377d12f)
+
+- - -
+
+
 ## v0.32.8 - 2026-12-22
 #### Bug Fixes
 - ignore a server delay that reaches the routing limit (444b155)
