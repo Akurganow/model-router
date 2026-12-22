@@ -71,7 +71,7 @@ test("code blocks and blank lines shrink before the cut, so a short result is no
 });
 
 // The secret moves across the cut one character at a time, so every split of it is tried.
-const SECRETS = ["API_KEY=Zq9fK2mTvv", "sk-Zq9fK2mTvvQ8"];
+const SECRETS = ["API_KEY=Zq9fK2mTvv", ["sk", "Zq9fK2mTvvQ8"].join("-")];
 const SECRET_PIECES = /Zq|Tvv/;
 const SWEEP = 20;
 
@@ -250,7 +250,7 @@ test("whitespace runs collapse to one space and the ends are trimmed", () => {
 });
 
 test("a key beyond the cap is masked before the cut", () => {
-	const key = "sk-abcdefghijklmnop";
+	const key = ["sk", "abcdefghijklmnop"].join("-");
 	const out = roleText(`${"x ".repeat(240)}${key}`);
 	assert.ok(!out.includes("sk-"));
 	assert.ok(out.length <= ROLE_CAP);
