@@ -1,4 +1,7 @@
 name: release
+# GitHub files a workflow_run run under the newest commit of main, so the title
+# names the commit that ci tested.
+run-name: release of ${{ github.event.workflow_run.head_sha }}
 
 # Releases the plugins with cocogitto (https://docs.cocogitto.io) straight on
 # main when a feat, fix or breaking commit follows the last tag. cog.toml has
