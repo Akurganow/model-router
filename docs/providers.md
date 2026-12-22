@@ -394,7 +394,7 @@ The plugin sends no telemetry and no other data about you or your machine.
 
 ## The task text
 
-Before the task text leaves, the plugin condenses it, then masks token-shaped strings.
+Before the task text leaves, the plugin masks private key blocks, condenses the text, then masks the other token-shaped strings.
 Condensing replaces each code block fenced with three or more backticks or tildes by a note of its line count.
 A block closes at a line of at most three spaces, a run of the same character at least as long as the opening run, then only spaces or tabs.
 An opening run after a list marker or an indent of four columns or more closes at any indent.

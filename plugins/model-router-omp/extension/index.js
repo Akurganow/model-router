@@ -137,15 +137,16 @@ var TOKEN_PREFIXES = {
   "PyPI token": "pypi-AgEIcHlwaS5vcmc[A-Za-z0-9_-]{50,}",
   "Perplexity API key": "pplx-[A-Za-z0-9]{48,}"
 };
+var PEM = {
+  name: "PEM private key",
+  pattern: new RegExp(
+    `-----BEGIN${PEM_LABEL}(?:(?:[^-]|-(?!----))*-----END${PEM_LABEL}|(?:(?:\\s|\\\\[rn])+[A-Za-z0-9+/=]{16,})*)`,
+    "gi"
+  ),
+  replacement: "***"
+};
 var REDACTIONS = [
-  {
-    name: "PEM private key",
-    pattern: new RegExp(
-      `-----BEGIN${PEM_LABEL}(?:(?:[^-]|-(?!----))*-----END${PEM_LABEL}|(?:(?:\\s|\\\\[rn])+[A-Za-z0-9+/=]{16,})*)`,
-      "gi"
-    ),
-    replacement: "***"
-  },
+  PEM,
   {
     name: "URL credentials",
     pattern: /(?<![a-z0-9+.-])([a-z][a-z0-9+.-]{0,30}:\/\/)[^\s:@/?#'"]*:[^\s/?#'"]+@/gi,
@@ -233,7 +234,7 @@ function prepareBrief(text, budget = BUDGET_CHARS) {
   const tail = kept - head;
   return `${masked.slice(0, head)}${OMISSION_MARKER}${masked.slice(masked.length - tail)}`;
 }
-var mask = (text) => redact(condense(text));
+var mask = (text) => redact(condense(redact(text, [PEM])), REDACTIONS);
 function condense(text) {
   return condenseFences(text).replace(/\n{3,}/g, "\n\n");
 }
@@ -287,8 +288,8 @@ function longestAfter(runs, char) {
   }
   return longest;
 }
-function redact(text) {
-  return REDACTIONS.reduce(
+function redact(text, rules) {
+  return rules.reduce(
     (t, { pattern, replacement }) => t.replace(pattern, replacement),
     text
   );

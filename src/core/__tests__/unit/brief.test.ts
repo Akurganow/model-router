@@ -906,6 +906,14 @@ test("a secret goes with its block after a label, and a fence that makes no bloc
 		assert.equal(prepareBrief(input), expected);
 });
 
+test("a private key whose BEGIN line stands alone in a fence is masked with the body after it", () => {
+	const fenced = `\`\`\`\n${PEM_BLOCK.replace("\n", "\n```\n")}`;
+	assert.equal(
+		prepareBrief(`Read it.\n${fenced}\nThen stop.`),
+		"Read it.\n```\n***\nThen stop.",
+	);
+});
+
 test("an opener with no closer leaves the text as it is", () => {
 	for (const text of [
 		"```\na\n``` x\nb",

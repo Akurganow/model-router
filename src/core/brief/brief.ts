@@ -110,6 +110,15 @@ export const TOKEN_PREFIXES: Readonly<Record<string, string>> = {
 	"Perplexity API key": "pplx-[A-Za-z0-9]{48,}",
 };
 
+const PEM: Redaction = {
+	name: "PEM private key",
+	pattern: new RegExp(
+		`-----BEGIN${PEM_LABEL}(?:(?:[^-]|-(?!----))*-----END${PEM_LABEL}|(?:(?:\\s|\\\\[rn])+[A-Za-z0-9+/=]{16,})*)`,
+		"gi",
+	),
+	replacement: "***",
+};
+
 // The task text goes to a third party, and nothing marks which strings are secrets, so redaction matches shapes.
 // docs/providers.md#the-task-text lists these shapes: change it with this table.
 // A rule that can fail after a long scan starts where the token's own alphabet does not precede it. Every gap is bounded or ends at a delimiter its own class excludes, so each rule runs in linear time.
@@ -118,14 +127,7 @@ export const TOKEN_PREFIXES: Readonly<Record<string, string>> = {
 // The name rule runs before the flag rule, which would mask the "=" of "--pass = x" and leave the value.
 // A value never starts another secret's name or flag, so the last value of a run is the one masked.
 export const REDACTIONS: readonly Redaction[] = [
-	{
-		name: "PEM private key",
-		pattern: new RegExp(
-			`-----BEGIN${PEM_LABEL}(?:(?:[^-]|-(?!----))*-----END${PEM_LABEL}|(?:(?:\\s|\\\\[rn])+[A-Za-z0-9+/=]{16,})*)`,
-			"gi",
-		),
-		replacement: "***",
-	},
+	PEM,
 	{
 		name: "URL credentials",
 		pattern:
@@ -225,8 +227,10 @@ export function prepareBrief(text: string, budget = BUDGET_CHARS): string {
 	return `${masked.slice(0, head)}${OMISSION_MARKER}${masked.slice(masked.length - tail)}`;
 }
 
-// Condensing runs first, because the mask must not read a fence as a value.
-const mask = (text: string) => redact(condense(text));
+// Condensing runs before the rules, because they must not read a fence as a value.
+// The PEM rule also runs before condensing, because a fence can hold the BEGIN line alone, and condensing would take it from the body outside.
+const mask = (text: string) =>
+	redact(condense(redact(text, [PEM])), REDACTIONS);
 
 function condense(text: string): string {
 	return condenseFences(text).replace(/\n{3,}/g, "\n\n");
@@ -289,8 +293,8 @@ function longestAfter(runs: readonly string[], char: string): number[] {
 	return longest;
 }
 
-function redact(text: string): string {
-	return REDACTIONS.reduce(
+function redact(text: string, rules: readonly Redaction[]): string {
+	return rules.reduce(
 		(t, { pattern, replacement }) => t.replace(pattern, replacement),
 		text,
 	);
