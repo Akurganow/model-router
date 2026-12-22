@@ -232,7 +232,7 @@ class GateTest(RouterCase):
                 self.assertTrue(stub.capture.exists())
 
     def test_subagent_model_set(self):
-        for key in ("model", "provider", "base_url", "api_key"):
+        for key in ("model", "provider", "base_url", "api_key", "profile"):
             for value in ("x", " y ", {"a": 1}, ["a"], 1, True):
                 with self.subTest((key, value)):
                     config = {key: value, "api_mode": "chat"}

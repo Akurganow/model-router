@@ -846,7 +846,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-Hermes#
 - A delegating model fills the parameters that a backend declares, and the child runs on the route that the backend returns for them.
 - Under `plugins.isolation: host`, the parent builds a `DelegationProvider` whose methods run in the plugin host, so `task_parameters` and `description` cross as plain JSON.
 - A route without a `fallback_providers` of its own takes `delegation.fallback_providers`, and a profile route keeps its profile's chain. The plugin's route copies the `delegation` section, so a routed child gets exactly that list, and none when it is `null`.
-- A route may name a `profile`, which runs the child as another Hermes profile with its own config, model, credentials, skills and `SOUL.md`. Hermes ignores every other route key on it. Hermes v0.23.1 adds a `route_keys` property for settings editors, which routing does not use. The plugin sets neither.
+- A route may name a `profile`, which runs the child as another Hermes profile with its own config, model, credentials, skills and `SOUL.md`. Hermes ignores every other route key on it except `label`. The default backend passes on a `profile` of the `delegation` section. An empty text or `null` names no profile, and spaces alone refuse the task. Hermes v0.23.1 adds a `route_keys` property for settings editors, which routing does not use. The plugin sets neither.
 
 ### Hermes question tool
 

@@ -172,7 +172,7 @@ Your `delegation` section outranks the delegating model, and both outrank the sc
 
 | Rank | Model | Effort |
 | --- | --- | --- |
-| 1 | `model`, `provider`, `base_url` or `api_key` set in the `delegation` section. The plugin changes no model, and the line shows `subagent model set`. | A non-empty `delegation.reasoning_effort`. The plugin sets no effort, and the line shows `config effort`. |
+| 1 | `model`, `provider`, `base_url`, `api_key` or `profile` set in the `delegation` section. The plugin changes no model, and the line shows `subagent model set`. | A non-empty `delegation.reasoning_effort`. The plugin sets no effort, and the line shows `config effort`. |
 | 2 | The task's `level`. The task takes that level's model, unscored, and carries no line while that model is set. | The task's `reasoning_effort`. Every route of the task carries it, a skipped one too, and a routed line shows `caller effort`. |
 | 3 | The level the scoring model picks. | The effort ladder's effort for that level and the work level. |
 | 4 | | None, for a task with a `level` and no effort above. Hermes gives it the parent's effort. |
@@ -236,7 +236,7 @@ Every task without a `level` meets these gates in order. The first that fails sk
 1. `<setting> not valid: run setup`: a stored `provider` or `gateway` holds a value outside its list. [Not valid: run setup](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-setting-that-is-not-valid) says which setting the reason names.
 2. `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. The plugin reads no key and starts no Node. [A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says what to set.
 3. `key unset`: no path the `gateway` setting allows has a key.
-4. `subagent model set`: the `delegation` section sets `model`, `provider`, `base_url` or `api_key`. Hermes's own choice decides.
+4. `subagent model set`: the `delegation` section sets `model`, `provider`, `base_url`, `api_key` or `profile`, which runs the child on the model of another Hermes profile. Hermes's own choice decides.
 5. `node not found`: Hermes has no Node. [The Node step](#node) says why.
 6. `timeout`: the routing limit was used up before this task started. [Sequential routing and the shared budget](#sequential-routing-and-the-shared-budget) says when.
 

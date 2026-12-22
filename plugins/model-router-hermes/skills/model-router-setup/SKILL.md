@@ -168,7 +168,7 @@ When the person wants another scoring model for one provider, follow these steps
 
 ### What outranks the plugin
 
-- The `delegation` section outranks the plugin. A `model`, `provider`, `base_url` or `api_key` there makes every task skip with `subagent model set`. The person decides whether to clear it.
+- The `delegation` section outranks the plugin. A `model`, `provider`, `base_url`, `api_key` or `profile` there makes every task skip with `subagent model set`. The person decides whether to clear it.
 - A non-empty `delegation.reasoning_effort` keeps that effort. The plugin still routes the model, and the line shows `config effort`. That is no skip.
 - A delegating model's own `reasoning_effort` on a task is kept in the same way, and the line shows `caller effort`.
 - The plugin sets only `low`, `medium`, `high` or `xhigh`.
@@ -188,7 +188,7 @@ When the person wants another scoring model for one provider, follow these steps
 - `<setting> not valid: run setup`: a stored `provider` or `gateway` holds text outside its values, or `models` is not valid. The person sets valid values with the commands, as the provider and gateway facts say. For `models`, follow the steps above.
 - `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. Both values are valid. The tool prints the reason on the `provider` and `gateway` lines and prints no key line. Set `provider` to `typesafe` or `openai`, or `gateway` to another value. [The check of this pair](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says which tasks skip.
 - `key unset`: no path the `provider` and `gateway` settings allow has a key. A task with a `level` meets no key check. The person sets one, as the keys facts say.
-- `subagent model set`: the `delegation` section sets a model. The person decides whether to clear it.
+- `subagent model set`: the `delegation` section sets a model or a profile. The person decides whether to clear it.
 - `node not found`: Hermes has no Node of its own. The plugin runs scoring in that Node and never uses a Node on `PATH`. The person adds a Node for Hermes.
 - `timeout`: a first attempt got no answer in 5 s, or the routing limit of 10 s for a whole `delegate_task` call ran out.
 - `HTTP <status>`, `network error`, `bad reply` or `failed`: the attempt gave no score, or the plugin failed. After both attempts the reason names each.
