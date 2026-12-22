@@ -177,7 +177,7 @@ With the `task` role set, the plugin skips every `task` item with `task model ro
 What the line does not show:
 
 - omp picks a child's retry fallback chain by the spawn's own model role, then `default`. The role the plugin returns does not change it, so `retry.fallbackChains.midl` does not reach the spawn. [omp retry fallback chains](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-model-roles) has the source.
-- From omp 19.8.5, [omp caps the child's effort at the parent's thinking level](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-thinking-levels), so the child can run at less effort than the line shows.
+- From omp 19.8.5, [omp caps the child's effort at the parent's thinking level](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-thinking-levels), and from omp 19.8.7 only while `task.capEffortAtParent` is on, its default, so the child can run at less effort than the line shows.
 
 ## Routing
 
@@ -203,7 +203,7 @@ In the first three cases the plugin also prints `model-router task <n>: skipped,
 
 ## Effort
 
-The tier level and the work level together pick the effort from the effort ladder in [Effort of the Claude Code plugin](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#effort). Level 0 takes the Haiku column, and levels 1 and 2 take the Sonnet column: `medium`, `high` or `xhigh` at level 0, and `low`, `medium` or `high` at levels 1 and 2. The plugin never sets `max`, `auto`, `off`, `minimal` or `inherit`.
+The tier level and the work level together pick the effort from the effort ladder in [Effort of the Claude Code plugin](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/README.md#effort). Level 0 takes the Haiku column, and levels 1 and 2 take the Sonnet column: `medium`, `high` or `xhigh` at level 0, and `low`, `medium` or `high` at levels 1 and 2. The plugin never sets `max`, `persistent`, `auto`, `off`, `minimal` or `inherit`.
 
 The plugin returns the effort as omp's thinking suffix. With the level's role set, it returns the role with the suffix, such as `@slow:medium`. Without a set role, it returns the spawn's own model patterns, each with the suffix. The model then stays, and only the thinking level changes. omp clamps the thinking level to the range the model supports. [omp thinking levels](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-thinking-levels) has the sources and the runs.
 
@@ -218,7 +218,7 @@ The first rule that matches decides. The plugin then sets the model alone, and t
 3. The routed level has no set role, and a model pattern of the spawn carries a thinking level. The line shows `config effort`. A set role replaces the patterns, so their thinking levels do not count.
 4. `task.maxEffort` or the model's ceiling in `task.maxEffortByModel` is below `low`, or `task.maxEffort` holds a value omp does not define. The plugin then sets no thinking level, and the child runs at omp's own thinking level, which omp does not hold under that ceiling. The line shows `config effort`.
 5. The routed level has no set role, and the spawn has no model patterns, so there is no model to put the thinking level on. The line shows `no model patterns`.
-6. Otherwise the effort ladder sets the effort, capped at the lower of `task.maxEffort` and, from omp 19.4.3, the model's ceiling in `task.maxEffortByModel`. omp does not apply these ceilings to a thinking level the spawn hook sets, so the plugin applies them itself, by [omp's own rule](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-thinking-levels). When omp falls back to a later model in the role's or the spawn's list, the ceiling of the first one still holds.
+6. Otherwise the effort ladder sets the effort, capped at the lower of `task.maxEffort` and, from omp 19.4.3, the model's ceiling in `task.maxEffortByModel`. omp does not apply these ceilings to a thinking level the spawn hook sets, so the plugin applies them itself, by [omp's own rule](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-thinking-levels). The ceiling is that of the first model omp has in the role's or the spawn's list. A model omp falls back to later can run at the same effort, even when its own ceiling is lower.
 
 A thinking level counts as carried when the text after the pattern's last colon is one omp reads as a thinking level: a full name, `auto`, or a prefix of two letters or more that names one thinking level only, such as `hi` or `med`. A colon that belongs to a model id, as in `:free` or `:8b`, carries no thinking level.
 

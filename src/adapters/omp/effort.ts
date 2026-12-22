@@ -19,10 +19,11 @@ const SELECTORS = [
 	"high",
 	"xhigh",
 	"max",
+	"persistent",
 ] as const;
 const AUTO = "auto";
 const MIN_PREFIX = 2;
-// The values of `task.maxEffort`, weakest first. A ceiling below `low` leaves the ladder no level.
+// The ceilings omp takes in `task.maxEffort` and `task.maxEffortByModel`, weakest first. A ceiling below `low` leaves the ladder no level.
 const CEILINGS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
 const LOWEST = CEILINGS.indexOf("low");
 
@@ -77,10 +78,10 @@ function roleCarriesLevel(
 }
 
 /**
- * Returns the effort under the user's `task.maxEffort`: the effort itself when
- * the ceiling is unset or at or above it, the ceiling when it is lower, and
- * undefined when the ceiling is below `low` or not one of omp's values. Never
- * throws.
+ * Returns the effort under a ceiling the user set for all models or for one:
+ * the effort itself when the ceiling is unset or at or above it, the ceiling
+ * when it is lower, and undefined when the ceiling is below `low` or not one of
+ * omp's values. Never throws.
  */
 export function capped(effort: Effort, ceiling: unknown): Effort | undefined {
 	if (ceiling === undefined) return effort;
@@ -92,8 +93,9 @@ export function capped(effort: Effort, ceiling: unknown): Effort | undefined {
 /**
  * Returns the ceiling `task.maxEffortByModel` sets for a `provider/id`, by
  * omp's rule: the longest key the name holds, in any letter case, among the
- * entries whose value omp defines. Returns undefined when there is none, and
- * a setting that is no record as it is. Never throws.
+ * entries whose value omp defines. Returns undefined when there is none. Null,
+ * a read that failed, is returned as it is, so that `capped` sets no effort.
+ * Never throws.
  */
 function modelCeiling(caps: unknown, model: string | undefined): unknown {
 	if (!isRecord(caps)) return caps;

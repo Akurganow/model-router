@@ -25,7 +25,7 @@ export type Facts = {
 	readonly disabled: readonly unknown[];
 	readonly agents: readonly DiscoveredAgent[] | undefined;
 	readonly models: SlotModels;
-	// Undefined when omp has no such setting, and null when its read throws. omp does not cap a level the spawn hook sets.
+	// Undefined when omp has no such setting, and null when its read throws. omp does not apply it to a level the spawn hook sets.
 	readonly maxEffort: unknown;
 	// `task.maxEffortByModel`, with the same two cases.
 	readonly modelCaps: unknown;

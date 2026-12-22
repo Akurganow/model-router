@@ -9,7 +9,7 @@ import {
 import type { Effort } from "#core/decision/ladder.ts";
 import type { Level } from "#core/parts/part.ts";
 
-// omp's parser at 18.12.6 and 18.18.9: full names, `auto`, and unambiguous prefixes of two characters or more.
+// omp's parser, with `persistent` from omp 19.6.0: full names, `auto`, and unambiguous prefixes of two characters or more.
 const LEVELS = [
 	"inherit",
 	"off",
@@ -19,6 +19,7 @@ const LEVELS = [
 	"high",
 	"xhigh",
 	"max",
+	"persistent",
 	"auto",
 	"in",
 	"of",
@@ -31,6 +32,7 @@ const LEVELS = [
 	"xh",
 	"xhi",
 	"ma",
+	"pe",
 ];
 const NOT_LEVELS = [
 	"",

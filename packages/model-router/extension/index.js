@@ -1391,7 +1391,8 @@ var SELECTORS = [
   "medium",
   "high",
   "xhigh",
-  "max"
+  "max",
+  "persistent"
 ];
 var AUTO = "auto";
 var MIN_PREFIX = 2;

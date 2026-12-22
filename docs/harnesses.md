@@ -362,7 +362,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-omp#omp
 
 - A `model` that a `before_subagent_spawn` handler returns replaces the spawn's patterns, and omp expands it like a configured role.
   A role alias with a level suffix, such as `@smol:high`, expands to every pattern of the role with `:high` appended.
-- omp reads the text after a pattern's last colon as a level when it is `inherit`, `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` or `auto`, or a prefix of two characters or more that names one of the first eight only, such as `hi`, `med` or `xhi`.
+- omp reads the text after a pattern's last colon as a level when it is `auto`, or when it is `inherit`, `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` or, from omp 19.6.0, `persistent`, or a prefix of two characters or more that names only one of these, such as `hi`, `med` or `xhi`.
   The match is case-sensitive.
   Any other suffix, such as `:free` or `:8b`, stays part of the model id.
   The role and pattern paths pass `MAX_THINKING_SUFFIX_OPTIONS`, so `:max` and `:auto` parse there.
