@@ -43,18 +43,54 @@ const AUTH_SCHEMES = [
 	"Token",
 	"vapid",
 ].join("|");
-const AUTH_HEAD = `\\bAuthorization["']?\\s*[:=]\\s*`;
+const QUOTES = ['"', "'", "`"];
+const OPEN_QUOTE = `[${QUOTES.join("")}]?`;
+const AUTH_NAME = "\\bAuthorization";
+const AUTH_SIGN = "\\s*[:=]\\s*";
+const AUTH_HEAD = `${AUTH_NAME}["']?${AUTH_SIGN}`;
 const AUTH_SCHEME = `(?:${AUTH_SCHEMES})[ \\t]+`;
 // A credential inside quotes ends at the first unescaped quote of the same kind, or at the end of its line.
-const quotedRun = (quote: string) =>
-	`[^${quote}\\\\\\n]*(?:\\\\.[^${quote}\\\\\\n]*)*`;
+// Quotes that hold nothing leave the credential after them, and a template with more than a name in it can hold quotes of its own, so both take the mask to the end of the line.
+const quotedCredential = (quote: string) => {
+	const opened = `(?<=${quote}(?:${AUTH_NAME}${AUTH_SIGN})?${AUTH_SCHEME})`;
+	const whole = `(?=[^\\s${quote}])(?![^${quote}\\n]*\\$\\{(?![A-Za-z0-9_.]+\\}))`;
+	const run = `[^${quote}\\\\\\n]*`;
+	return `${opened}${whole}${run}(?:\\\\.${run})*`;
+};
 
 const SECRET_NAME =
 	"(?:[A-Za-z0-9_]*(?:KEY|TOKEN|SECRET|PASS(?:WORD|PHRASE))|(?:[A-Za-z0-9_]*_)?(?:PASS(?:WD)?|PWD))";
 const SECRET_FLAG =
 	"--?[A-Za-z0-9_-]*(?:key|token|secret|pass(?:word|phrase|wd)?|pwd)";
 const FLAG_START = "(?<![A-Za-z0-9_-])";
-const SECRET_VALUE = `(?!${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
+// Each operator is read whole, so no part of one is masked in place of the value. An arrow assigns only when the name or the value is quoted: "token => verify(token)" is a function.
+const ASSIGNMENT = `(?:["']\\s*=>|\\s*=>(?=\\s*["'])|["']?\\s*(?::=|:(?!=)|={1,3}(?![=>])))`;
+// "key" or "pass" after another word is prose, as in "Primary key: user_id". After one of these words it names a secret.
+const KEY_KINDS = [
+	"api",
+	"access",
+	"secret",
+	"private",
+	"auth",
+	"account",
+	"encryption",
+	"signing",
+	"master",
+	"license",
+	"root",
+	"admin",
+	"db",
+	"database",
+	"ssh",
+].join("|");
+const AFTER_PROSE_WORD = `(?<=[A-Za-z][ \\t])(?<!\\b(?:${KEY_KINDS})[ \\t])`;
+const SECRET_LOOK = "(?=\\S*[0-9])(?=\\S*[A-Za-z])\\S{6,}";
+// Prose sets a space after the sign and quotes nothing. "PASS=x" and "pass = \"x\"" are code.
+const PROSE_ASSIGNMENT = `${AFTER_PROSE_WORD}(?:key|pass)["']?(?::| =)(?=\\s)(?!\\s*(?:["']|${SECRET_LOOK}))`;
+// The words that open the note condense writes for a block. The note is no value.
+const NOTE_START = "[an exact block of ";
+const VALUE = `(?!\\${NOTE_START})(?:"[^"\\n]*"?|'[^'\\n]*'?|[^\\s"']+)`;
+const SECRET_VALUE = `(?!${SECRET_NAME}["']?\\s*[=:]|(?:${SECRET_FLAG}|-p)[ \\t])${VALUE}`;
 
 // Each prefix ends in the whole run of its token's alphabet, so a longer token is masked whole.
 export const TOKEN_PREFIXES: Readonly<Record<string, string>> = {
@@ -74,6 +110,15 @@ export const TOKEN_PREFIXES: Readonly<Record<string, string>> = {
 	"Perplexity API key": "pplx-[A-Za-z0-9]{48,}",
 };
 
+const PEM: Redaction = {
+	name: "PEM private key",
+	pattern: new RegExp(
+		`-----BEGIN${PEM_LABEL}(?:(?:[^-]|-(?!----))*-----END${PEM_LABEL}|(?:(?:\\s|\\\\[rn])+[A-Za-z0-9+/=]{16,})*)`,
+		"gi",
+	),
+	replacement: "***",
+};
+
 // The task text goes to a third party, and nothing marks which strings are secrets, so redaction matches shapes.
 // docs/providers.md#the-task-text lists these shapes: change it with this table.
 // A rule that can fail after a long scan starts where the token's own alphabet does not precede it. Every gap is bounded or ends at a delimiter its own class excludes, so each rule runs in linear time.
@@ -82,14 +127,7 @@ export const TOKEN_PREFIXES: Readonly<Record<string, string>> = {
 // The name rule runs before the flag rule, which would mask the "=" of "--pass = x" and leave the value.
 // A value never starts another secret's name or flag, so the last value of a run is the one masked.
 export const REDACTIONS: readonly Redaction[] = [
-	{
-		name: "PEM private key",
-		pattern: new RegExp(
-			`-----BEGIN${PEM_LABEL}(?:(?:[^-]|-(?!----))*-----END${PEM_LABEL}|(?:(?:\\s|\\\\[rn])+[A-Za-z0-9+/=]{16,})*)`,
-			"gi",
-		),
-		replacement: "***",
-	},
+	PEM,
 	{
 		name: "URL credentials",
 		pattern:
@@ -99,13 +137,7 @@ export const REDACTIONS: readonly Redaction[] = [
 	{
 		name: "Authorization header",
 		pattern: new RegExp(
-			`(${AUTH_HEAD}["']?${AUTH_SCHEME})(?:${[
-				`(?<="${AUTH_SCHEME})${quotedRun('"')}`,
-				`(?<='${AUTH_SCHEME})${quotedRun("'")}`,
-				`(?<="${AUTH_HEAD}${AUTH_SCHEME})${quotedRun('"')}`,
-				`(?<='${AUTH_HEAD}${AUTH_SCHEME})${quotedRun("'")}`,
-				"[^\\n]*",
-			].join("|")})|(${AUTH_HEAD}["']?)[A-Za-z0-9._~+/=-]{16,}`,
+			`(${AUTH_HEAD}${OPEN_QUOTE}${AUTH_SCHEME})(?:${QUOTES.map(quotedCredential).join("|")}|[^\\n]*)|(${AUTH_HEAD}${OPEN_QUOTE})[A-Za-z0-9._~+/=-]{16,}`,
 			"gi",
 		),
 		replacement: "$1$2***",
@@ -146,14 +178,16 @@ export const REDACTIONS: readonly Redaction[] = [
 	},
 	{
 		name: "password is",
-		pattern:
-			/\b(pass(?:word|phrase)|passwd)(\s+(?:is|was)(?::\s*|\s+))(?:"[^"\n]*"?|'[^'\n]*'?|[^\s"']+)/gi,
+		pattern: new RegExp(
+			`\\b(pass(?:word|phrase)|passwd)(\\s+(?:is|was)(?::\\s*|\\s+))${VALUE}`,
+			"gi",
+		),
 		replacement: "$1$2***",
 	},
 	{
 		name: "secret name",
 		pattern: new RegExp(
-			`\\b(${SECRET_NAME})(["']?\\s*[=:]\\s*)${SECRET_VALUE}`,
+			`\\b(?!${PROSE_ASSIGNMENT})(${SECRET_NAME})(${ASSIGNMENT}\\s*)${SECRET_VALUE}`,
 			"gi",
 		),
 		replacement: "$1$2***",
@@ -178,16 +212,25 @@ export const REDACTIONS: readonly Redaction[] = [
 const FENCE_OPENER = /(?<![`~])(?:(`{3,})[^\n`]*|(~{3,})[^\n~]*)\n/g;
 // A closing line holds a run of fence characters after at most three spaces, then only spaces or tabs.
 const FENCE_CLOSER = /^ {0,3}(`{3,}|~{3,})[ \t]*\r?$/;
+// An opener after an indent of four columns or a list marker belongs to a list item, where the closer's indent depends on the item. It takes a closer at any indent.
+const NESTED_LEAD =
+	/^(?: {4}| {0,3}\t|[ \t]*(?:[-*+]|\d{1,9}[.)])[ \t])[ \t]*$/;
+const NESTED_CLOSER = /^[ \t]*(`{3,}|~{3,})[ \t]*\r?$/;
 
-// Redaction runs on the full text, so a cut can never split a secret into an unmasked piece.
+// Masking runs on the full text, so a cut can never split a secret into an unmasked piece.
 export function prepareBrief(text: string, budget = BUDGET_CHARS): string {
-	const condensed = condense(redact(text));
-	if (condensed.length <= budget) return condensed;
+	const masked = mask(text);
+	if (masked.length <= budget) return masked;
 	const kept = budget - OMISSION_MARKER.length;
 	const head = Math.floor(kept * HEAD_SHARE);
 	const tail = kept - head;
-	return `${condensed.slice(0, head)}${OMISSION_MARKER}${condensed.slice(condensed.length - tail)}`;
+	return `${masked.slice(0, head)}${OMISSION_MARKER}${masked.slice(masked.length - tail)}`;
 }
+
+// Condensing runs before the rules, because they must not read a fence as a value.
+// The PEM rule also runs before condensing, because a fence can hold the BEGIN line alone, and condensing would take it from the body outside.
+const mask = (text: string) =>
+	redact(condense(redact(text, [PEM])), REDACTIONS);
 
 function condense(text: string): string {
 	return condenseFences(text).replace(/\n{3,}/g, "\n\n");
@@ -203,11 +246,8 @@ function condenseFences(text: string): string {
 		starts.push(offset);
 		offset += line.length + 1;
 	}
-	const runs = lines.map((line) => FENCE_CLOSER.exec(line)?.[1] ?? "");
-	const longest = {
-		"`": longestAfter(runs, "`"),
-		"~": longestAfter(runs, "~"),
-	};
+	const plain = closersOf(lines, FENCE_CLOSER);
+	const nested = closersOf(lines, NESTED_CLOSER);
 	const opener = new RegExp(FENCE_OPENER);
 	let out = "";
 	let kept = 0;
@@ -217,15 +257,25 @@ function condenseFences(text: string): string {
 		const first = open.index + open[0].length;
 		while ((starts[line] ?? Number.POSITIVE_INFINITY) < first) line++;
 		const char = run.startsWith("`") ? "`" : "~";
+		const lead = text.slice(starts[line - 1], open.index);
+		const { runs, longest } = NESTED_LEAD.test(lead) ? nested : plain;
 		if ((longest[char][line] ?? 0) < run.length) continue;
 		let close = line;
 		while (!closes(runs[close] ?? "", run)) close++;
 		const count = close - line;
-		out += `${text.slice(kept, open.index)}[an exact block of ${count} ${count === 1 ? "line" : "lines"} is given verbatim]`;
+		out += `${text.slice(kept, open.index)}${NOTE_START}${count} ${count === 1 ? "line" : "lines"} is given verbatim]`;
 		kept = (starts[close] ?? 0) + (lines[close]?.length ?? 0);
 		opener.lastIndex = kept;
 	}
 	return out + text.slice(kept);
+}
+
+function closersOf(lines: readonly string[], closer: RegExp) {
+	const runs = lines.map((line) => closer.exec(line)?.[1] ?? "");
+	return {
+		runs,
+		longest: { "`": longestAfter(runs, "`"), "~": longestAfter(runs, "~") },
+	};
 }
 
 const closes = (closer: string, opener: string) =>
@@ -243,8 +293,8 @@ function longestAfter(runs: readonly string[], char: string): number[] {
 	return longest;
 }
 
-function redact(text: string): string {
-	return REDACTIONS.reduce(
+function redact(text: string, rules: readonly Redaction[]): string {
+	return rules.reduce(
 		(t, { pattern, replacement }) => t.replace(pattern, replacement),
 		text,
 	);
@@ -272,14 +322,14 @@ export function contextText(context: unknown): string {
 }
 
 /**
- * Returns a description as one masked line of at most ROLE_CAP characters, and
+ * Returns a description as one condensed and masked line of at most ROLE_CAP characters, and
  * an empty string for anything that is not text with a non-blank character.
- * Redaction runs before the cut, and the cut drops a lone high surrogate so no
+ * Masking runs before the cut, and the cut drops a lone high surrogate so no
  * half of a pair is sent. Never throws.
  */
 export function descriptionText(description: unknown): string {
 	if (typeof description !== "string") return "";
-	const text = redact(description).replace(/\s+/g, " ").trim();
+	const text = mask(description).replace(/\s+/g, " ").trim();
 	const cut = text.slice(0, ROLE_CAP);
 	return /[\uD800-\uDBFF]$/.test(cut) && text.length > ROLE_CAP
 		? cut.slice(0, -1)

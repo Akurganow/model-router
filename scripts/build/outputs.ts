@@ -1,7 +1,6 @@
 // The output paths of each harness, each named once. The renderers and the
 // bundle list take their paths from here, and generatedFiles in copies.ts lists
-// them all. This module imports nothing, so the owner-setup scan reads the
-// list without loading esbuild or a renderer.
+// them all.
 export const CLAUDE_DIR = "plugins/model-router";
 
 export const CLAUDE_OUTPUTS = {
