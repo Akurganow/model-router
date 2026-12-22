@@ -3,6 +3,18 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.6 - 2026-12-22
+#### Bug Fixes
+- mask a private key whose BEGIN line stands alone in a fence (ba531c6)
+- keep the text after a header that quotes a plain variable (4c0af97)
+- condense code blocks before masking secrets (7e6c8e7)
+- mask secrets without losing the text around them (d950849)
+#### Tests
+- build the fenced BEGIN line input from its lines (ee1ae63)
+
+- - -
+
+
 ## v0.32.5 - 2026-12-21
 #### Bug Fixes
 - say in the plugin texts when a scope keeps an effort (b529f86)
