@@ -141,8 +141,9 @@ No workflow starts a Hermes session, and this job calls no model and sets no key
 The release workflow waits until the whole `ci` run of a push to `main` has passed, and releases the commit that run tested, or leaves it to the `ci` run of a newer commit on `main`.
 The version commit has a `ci` run of its own, and the release run after it creates a missing GitHub release and starts the `publish` job again.
 When the newest version is still missing on GitHub or npm, re-run the `ci` run of its version commit, within the 30 days GitHub allows.
+A version that npm accepted and never shows needs a new version instead.
 The `publish` job uses npm trusted publishing and no stored token.
-It publishes only while the `NPM_PUBLISH` variable is `true` and the registry lacks the version, so a rerun does nothing.
+It publishes only while the `NPM_PUBLISH` variable is `true` and npm has not accepted the version yet, so a rerun does nothing.
 [Publishing to npm](../CONTRIBUTING.md#publishing-to-npm) has the conditions and the first publication by hand.
 
 **Download cache.**

@@ -220,7 +220,15 @@ jobs:
             exit 1
           fi
 
+      # npm reviews a new version for some minutes before it shows it
+      # (https://github.com/npm/cli/issues/9889), so the look-up above can miss
+      # a version that the run before this one sent. npm refuses that version a
+      # second time, and sending it again cannot help.
       - name: Publish to npm
         if: steps.registry.outputs.published == 'false'
         working-directory: packages/model-router
-        run: npm publish --provenance --access public --ignore-scripts
+        run: |
+          output=$(npm publish --provenance --access public --ignore-scripts 2>&1) && { echo "$output"; exit 0; }
+          echo "$output"
+          grep -qiE 'cannot publish over (the )?previously (staged|published) version' <<< "$output" || exit 1
+          echo "::notice::npm already has this version. If npm never shows it, release a new version."
