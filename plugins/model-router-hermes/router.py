@@ -24,7 +24,11 @@ from .settings import (
 )
 
 # Config keys that name a model route of their own; the plugin then leaves the task alone.
-SUBAGENT_ROUTE_KEYS = ("model", "provider", "base_url", "api_key")
+SUBAGENT_ROUTE_KEYS = ("model", "provider", "base_url", "api_key", "profile")
+
+# Hermes's default backend drops these keys of the delegation section: they belong to a named route, and a
+# stray one there must not set the speed tier, the instructions or the toolsets of every subagent.
+DROPPED_ROUTE_KEYS = ("service_tier", "instructions", "toolsets")
 
 
 def _is_set(value):
@@ -66,7 +70,7 @@ class Router:
     def route(self, task, config):
         """Never raises. The result carries a label unless the task pins its level."""
         try:
-            base = {k: v for k, v in config.items() if k != "service_tier"}
+            base = {k: v for k, v in config.items() if k not in DROPPED_ROUTE_KEYS}
         except Exception:
             return self._logged(self._skip(self._with_caller_effort({}, task), "failed"))
         base = self._with_caller_effort(base, task)

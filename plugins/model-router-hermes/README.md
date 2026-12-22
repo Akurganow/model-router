@@ -102,13 +102,15 @@ Switch them with `/model-router-provider <value>` and `/model-router-gateway <va
 
 The `models` setting names the scoring model of each provider. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists its forms, its defaults, the OpenRouter names, when a value is not valid and the lines of the config tool. Hermes also takes a native object.
 
-`plugin.yaml` declares `models` as `str`, because the settings form edits it as text, as the Claude Code and omp forms do. A mapping set in `config.yaml` still reads.
+`plugin.yaml` declares `models` as `str`, because the settings form edits it as text, as the Claude Code and omp forms do.
 
 The tool is read-only, so you, or the agent on your word, set `models`. Use the plugin's settings form in Hermes Desktop, `config.yaml` under `plugins.entries.model-router-hermes.settings`, or run:
 
 ```bash
-hermes config set plugins.entries.model-router-hermes.settings.models '<text>'
+hermes config set --force plugins.entries.model-router-hermes.settings.models 'typesafe:jev-latest, openai:gpt-6-luna'
 ```
+
+In the command and in `config.yaml`, write the entries in quotes and without braces, because Hermes reads a value in braces as YAML, where an entry is a key with no value. Without `--force`, the command refuses text over a stored object. A model name with a comma, a quote or a brace goes into the settings form, as a JSON object.
 
 The plugin reads `models` at each task. The Python passes the stored value to the Node step, which decides whether it is valid and answers with its verdict. The Python reads the verdict and nothing else about the value. The plugin sends only the entry of the provider in force, so one value serves every `provider` setting.
 
@@ -170,12 +172,12 @@ Your `delegation` section outranks the delegating model, and both outrank the sc
 
 | Rank | Model | Effort |
 | --- | --- | --- |
-| 1 | `model`, `provider`, `base_url` or `api_key` set in the `delegation` section. The plugin changes no model, and the line shows `subagent model set`. | A non-empty `delegation.reasoning_effort`. The plugin sets no effort, and the line shows `config effort`. |
+| 1 | `model`, `provider`, `base_url`, `api_key` or `profile` set in the `delegation` section. The plugin changes no model, and the line shows `subagent model set`. | That `profile`'s own effort, else a non-empty `delegation.reasoning_effort`. The plugin sets no effort, and a routed line shows `config effort`. |
 | 2 | The task's `level`. The task takes that level's model, unscored, and carries no line while that model is set. | The task's `reasoning_effort`. Every route of the task carries it, a skipped one too, and a routed line shows `caller effort`. |
 | 3 | The level the scoring model picks. | The effort ladder's effort for that level and the work level. |
 | 4 | | None, for a task with a `level` and no effort above. Hermes gives it the parent's effort. |
 
-The route starts as the whole `delegation` section, as Hermes's default backend returns it. Two settings of that section, `api_mode` and `request_overrides`, therefore apply at every level. They also apply when the plugin changes the provider. That is a known limit: an `api_mode` set for one provider reaches a child on another.
+The route starts as the `delegation` section, as Hermes's default backend returns it. Two settings of that section, `api_mode` and `request_overrides`, therefore apply at every level. They also apply when the plugin changes the provider. That is a known limit: an `api_mode` set for one provider reaches a child on another.
 
 A routed model gets the fallback chain in `delegation.fallback_providers`, and none when that is unset.
 
@@ -234,7 +236,7 @@ Every task without a `level` meets these gates in order. The first that fails sk
 1. `<setting> not valid: run setup`: a stored `provider` or `gateway` holds a value outside its list. [Not valid: run setup](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-setting-that-is-not-valid) says which setting the reason names.
 2. `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. The plugin reads no key and starts no Node. [A provider with no US-only host](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says what to set.
 3. `key unset`: no path the `gateway` setting allows has a key.
-4. `subagent model set`: the `delegation` section sets `model`, `provider`, `base_url` or `api_key`. Hermes's own choice decides.
+4. `subagent model set`: the `delegation` section sets `model`, `provider`, `base_url`, `api_key` or `profile`, which runs the child on the model of another Hermes profile. Hermes's own choice decides.
 5. `node not found`: Hermes has no Node. [The Node step](#node) says why.
 6. `timeout`: the routing limit was used up before this task started. [Sequential routing and the shared budget](#sequential-routing-and-the-shared-budget) says when.
 

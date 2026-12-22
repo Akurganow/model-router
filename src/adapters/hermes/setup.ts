@@ -27,7 +27,12 @@ const LINE_BREAK = "\n";
 const MODEL_SHOWN = "{provider} {model}";
 
 const toolDescription = (): string =>
-	readOnlyToolDescription(["the provider", "the gateway", "the three models"]);
+	readOnlyToolDescription([
+		"the provider",
+		"the gateway",
+		"the scoring models",
+		"the three models",
+	]);
 
 // A text that Python fills in with the text the person stored.
 const STORED = "{stored}";

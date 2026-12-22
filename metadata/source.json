@@ -59,7 +59,7 @@
 	},
 	"models": {
 		"title": "Scoring models",
-		"description": "The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as {typesafe:jev-latest, openai:gpt-6-luna}; a provider with no entry uses its default."
+		"description": "The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as typesafe:jev-latest, openai:gpt-6-luna; a provider with no entry uses its default."
 	},
 	"keys": {
 		"typesafe": {

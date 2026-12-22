@@ -35,7 +35,7 @@ When you find what already holds, also check the stored field names. Follow thes
 6. For a look-alike field that is not a key, propose the declared field and the exact text to write, for example `middle_modle` against `middle_model`.
 7. On the person's word, write the proposed text, then remove the old field.
 8. For a look-alike key field, ask the person to enter the key where the keys facts say, then, on their word, remove the old field.
-9. Write a field with `hermes config set plugins.entries.model-router-hermes.settings.<field> '<text>'`, a slot field as the JSON object that The models facts show.
+9. Write a field with `hermes config set plugins.entries.model-router-hermes.settings.<field> '<text>'`, and `models` or a slot field with the command that its facts show.
 10. Remove a field by editing the plugin's `settings` in Hermes's `config.yaml` so that only that field goes. Write nothing else.
 
 When a choice has more than four values, ask with three values and `more` at a time, the current value first; `more` on the last page goes back to the first.
@@ -55,16 +55,16 @@ When the person wants to choose the provider, follow these steps in order:
 When the `models` line ends with `(not valid: <entry>)`, repair it. Follow these steps in order:
 
 1. Call `model_router_config` with no input, and read the `models` line.
-2. Name the entry to the person, and ask for a corrected text.
-3. On the person's word, run `hermes config set plugins.entries.model-router-hermes.settings.models '<corrected text>'`, with the text in the short form and the entries in the order the line shows them. When a kept name holds a comma, a quote or a brace, write the whole value as a JSON object.
+2. Name the entry to the person, and ask for its correction. An entry shown as `"<provider>:<model>":null` is a short form that Hermes read as YAML: propose `<provider>:<model>` for it.
+3. On the person's word, run `hermes config set --force plugins.entries.model-router-hermes.settings.models '<provider>:<model>, <provider>:<model>'`, with every entry, in the order the line shows them.
 4. Call `model_router_config` again, and confirm the `models` line.
 
 When the person wants another scoring model for one provider, follow these steps in order:
 
 1. Call `model_router_config` with no input, and read the `models` line and the lines under it.
 2. Ask the person for the provider and the model name. Model names come from the provider's API documentation.
-3. Take the text the line shows, keep every other entry, and set or replace that provider's entry. Write the short form, with the entries in the order the line shows them. When a kept name holds a comma, a quote or a brace, write the whole value as a JSON object.
-4. On the person's word, run `hermes config set plugins.entries.model-router-hermes.settings.models '<whole text>'`.
+3. Take the entries the line shows, keep every other one, and set or replace that provider's entry.
+4. On the person's word, run `hermes config set --force plugins.entries.model-router-hermes.settings.models '<provider>:<model>, <provider>:<model>'`, with all the entries, in the order the line shows them.
 5. Call `model_router_config` again, and confirm the `models` line.
 
 ## Facts
@@ -149,8 +149,8 @@ When the person wants another scoring model for one provider, follow these steps
 
 ### The scoring models
 
-- `models` takes the short form, such as `{typesafe:jev-latest, openai:gpt-6-luna}`, a JSON object, or a native object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
-- The person sets `models` in the settings form in Hermes Desktop, or with `hermes config set plugins.entries.model-router-hermes.settings.models '<text>'`. Run the command only on the person's word.
+- `models` takes the short form, such as `typesafe:jev-latest, openai:gpt-6-luna`, a JSON object, or a native object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
+- The person sets `models` in the settings form in Hermes Desktop, or with `hermes config set --force plugins.entries.model-router-hermes.settings.models '<provider>:<model>, <provider>:<model>'`. Run the command only on the person's word, with the agreed entries, without braces and with `--force`.
 - The Python passes the stored value to the Node step, which decides whether it is valid. A value that is not valid stops routing. A task with a level skips with `models not valid: run setup` after the `<setting> not valid` and `no US-only address` gates; with no Node, or when that verdict run fails, it goes on. A task without one meets that check in its Node step after every gate, so it can skip with an earlier reason, such as `key unset`. The gates run in this order: `<setting> not valid: run setup`, `no US-only address for <provider>: run setup`, `key unset`, `subagent model set`, `node not found`, `timeout`.
 - A model name goes as written on the provider's own API, and that API's documentation lists the names. [The model name on each path](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-model-name-on-each-path) says what OpenRouter does with a name.
 - The plugin writes no setting when it loads.
@@ -168,7 +168,7 @@ When the person wants another scoring model for one provider, follow these steps
 
 ### What outranks the plugin
 
-- The `delegation` section outranks the plugin. A `model`, `provider`, `base_url` or `api_key` there makes every task skip with `subagent model set`. The person decides whether to clear it.
+- The `delegation` section outranks the plugin. A `model`, `provider`, `base_url`, `api_key` or `profile` there makes every task skip with `subagent model set`. The person decides whether to clear it.
 - A non-empty `delegation.reasoning_effort` keeps that effort. The plugin still routes the model, and the line shows `config effort`. That is no skip.
 - A delegating model's own `reasoning_effort` on a task is kept in the same way, and the line shows `caller effort`.
 - The plugin sets only `low`, `medium`, `high` or `xhigh`.
@@ -188,7 +188,7 @@ When the person wants another scoring model for one provider, follow these steps
 - `<setting> not valid: run setup`: a stored `provider` or `gateway` holds text outside its values, or `models` is not valid. The person sets valid values with the commands, as the provider and gateway facts say. For `models`, follow the steps above.
 - `no US-only address for <provider>: run setup`: `gateway` is `direct-us` and `provider` is `google` or `perplexity`, which have no US-only host. Both values are valid. The tool prints the reason on the `provider` and `gateway` lines and prints no key line. Set `provider` to `typesafe` or `openai`, or `gateway` to another value. [The check of this pair](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#a-provider-with-no-us-only-host) says which tasks skip.
 - `key unset`: no path the `provider` and `gateway` settings allow has a key. A task with a `level` meets no key check. The person sets one, as the keys facts say.
-- `subagent model set`: the `delegation` section sets a model. The person decides whether to clear it.
+- `subagent model set`: the `delegation` section sets a model or a profile. The person decides whether to clear it.
 - `node not found`: Hermes has no Node of its own. The plugin runs scoring in that Node and never uses a Node on `PATH`. The person adds a Node for Hermes.
 - `timeout`: a first attempt got no answer in 5 s, or the routing limit of 10 s for a whole `delegate_task` call ran out.
 - `HTTP <status>`, `network error`, `bad reply` or `failed`: the attempt gave no score, or the plugin failed. After both attempts the reason names each.

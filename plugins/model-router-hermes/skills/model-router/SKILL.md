@@ -10,7 +10,7 @@ model-router is the `delegate_task` backend. It scores each task through the sco
 - Level 0 gives the task the person's `small_model`, level 1 their `middle_model` and level 2 their `large_model`. A level whose slot is unset keeps the model Hermes would give it. A slot that holds a model sets that `model` and its `provider` on the task.
 - It sets `reasoning_effort` from the effort ladder: `low`, `medium`, `high` or `xhigh`.
 - Each result's `route.label` reads `model-router L<level> <model or slot state> · <effort> · …`, or `model-router skipped, <reason>`. The slot state is `<slot> model unset`.
-- The person's `delegation` section wins: its `reasoning_effort` beats any effort, and its `model`, `provider`, `base_url` or `api_key` beats any level.
+- The person's `delegation` section wins: its `reasoning_effort` beats any effort, its `model`, `provider`, `base_url` or `api_key` beats any level, and its `profile` beats both.
 
 ## Task parameters
 
@@ -41,7 +41,7 @@ A label that shows `config effort`, or a route whose `reasoning_effort` did not 
 - Put the new brief in `goal`. State what failed and which steps were skipped.
 - Set `description` to one line.
 - Never set `max`, `ultra`, `minimal` or `none`. Hermes refuses a value off the list.
-- Ask the person before you change a setting. A `subagent model set` label means their `delegation` section names a model, and no `level` overrides it.
+- Ask the person before you change a setting. A `subagent model set` label means their `delegation` section names a model, which no `level` overrides, or a profile, which no `level` and no `reasoning_effort` overrides.
 
 ```json
 {

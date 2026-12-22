@@ -222,10 +222,6 @@ def make_router(
     )
 
 
-def default_route(config: dict[str, Any]) -> dict[str, Any]:
-    return {k: v for k, v in config.items() if k != "service_tier"}
-
-
 def route_reply(
     slot: str | None, effort: str | None, line: str = PREFIX + "L1 test line"
 ) -> dict[str, Any]:
