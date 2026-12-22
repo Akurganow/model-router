@@ -213,7 +213,7 @@ The line the plugin adds to the `delegate_task` description starts with one fixe
 
 ### Node
 
-The plugin runs the scoring step in Node. It uses only Hermes's own Node. It never uses a Node on `PATH`, and it reports `node not found` when Hermes has none. It starts the program `route.mjs` once for each task it scores, and once for the `models` verdict of a task that sets a `level`, which is not scored, or of a call of the config tool. When Hermes has no Node or that run fails, the plugin has no verdict and the task with a `level` is routed. It writes the request to the program's standard input and reads one line of JSON back. Keys travel on standard input only.
+The plugin runs the scoring step in Node. It uses only Hermes's own Node. It never uses a Node on `PATH`, and it reports `node not found` when Hermes has none. It starts the program `route.mjs` once for each task it scores. It also starts it once for each task that sets a `level` and for each call of the config tool, to get the `models` verdict. Neither run scores anything. When Hermes has no Node or such a run fails, the plugin has no verdict and the task with a `level` is routed. It writes the request to the program's standard input and reads one line of JSON back. Keys travel on standard input only.
 
 The program sees a short list of environment variables. [The program the plugin starts](PRIVACY.md#the-program-the-plugin-starts) lists them. The list holds the proxy variables. Node's `fetch` reads `HTTPS_PROXY` and `HTTP_PROXY` only when `NODE_USE_ENV_PROXY=1` is set. When `HTTPS_PROXY` or `HTTP_PROXY` is present, in either case, the plugin sets that switch, unless the environment sets it already. `NO_PROXY` alone turns nothing on.
 

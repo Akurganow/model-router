@@ -386,7 +386,7 @@ The plugin reads:
 
 - omp's settings: `modelRoles`, `task.agentModelOverrides`, `task.disabledAgents`, `task.maxEffort`, `task.maxEffortByModel`, `task.enableEffort` and `extensionHandlers.toolCallTimeoutMs`.
 - The model patterns and the model role omp sends with each spawn, and the `effort` of each item.
-- Its own `provider`, `gateway`, `scope` and `models` plugin settings, through omp's plugin settings loader, and the plugins lockfile that holds your global values. A project value may only narrow `gateway`, and may set `scope` both ways, as [Provider and gateway](#provider-and-gateway) and [Scope](#scope) say.
+- Its own `provider`, `gateway` and `scope` plugin settings, through omp's plugin settings loader, and the plugins lockfile that holds your global values of them and of `models`. A project value may only narrow `gateway`, and may set `scope` both ways, as [Provider and gateway](#provider-and-gateway) and [Scope](#scope) say.
 - The name in its own `package.json`, by which omp keys its settings.
 - Whether omp has a model for the `smol`, `midl` and `slow` roles.
 - The agent list, with each agent's source, models and description, through `pi.pi.discoverAgents`.

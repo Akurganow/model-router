@@ -168,12 +168,13 @@ The companies' own pages are linked at
 The plugin keeps no file of its own. It opens two files itself: omp's plugins
 lockfile and, when it loads, its own `package.json`, for the name by which omp
 keys its settings. In memory it holds up to 64 routing decisions, each a level,
-an effort and its routing line. A decision leaves when its subagent spawns, when
-its task call ends before omp reports the subagent's id, or when newer decisions
-push it out.
+an effort and its routing line, with the call's id, the agent's name, and the
+item's name or the subagent's id. A decision leaves when its subagent spawns,
+when its task call ends before omp reports the subagent's id, or when newer
+decisions push it out.
 
-It holds a key in memory only while it checks whether to route and while it
-sends a request. It reads a key only for a company that the `provider` and
+It holds a key in memory only while it checks whether to route, sends a request
+or reports its settings. It reads a key only for a company that the `provider` and
 `gateway` settings allow. It reads the credential omp holds for that company's
 id, `typesafe`, `openai`, `google`, `perplexity` or `openrouter`. When that is
 empty or, from omp 18.13.2, a stored login, it reads the environment variable

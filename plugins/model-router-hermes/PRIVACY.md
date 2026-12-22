@@ -158,9 +158,9 @@ It reads a key only for a company that the `provider` and `gateway` settings
 allow. It reads the key through Hermes's own secret reader, from the variable
 `TYPESAFE_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY` or
 `OPENROUTER_API_KEY`. It does not read `GOOGLE_API_KEY`. [Keys](README.md#keys) says where Hermes
-holds them. The
-plugin holds a key in memory only while it routes a task, and it passes the key
-to the program above on standard input.
+holds them. The plugin holds a key in memory only while it routes a task or
+reports its settings. To score a task, it passes the key to the program above on
+standard input.
 
 A key in Hermes's env file is a variable in the environment of the gateway
 and of the plugin host. Like any key in the environment, it is
@@ -171,12 +171,13 @@ At each task the plugin reads its own settings through Hermes: `provider`,
 `gateway`, `models`, `small_model`, `middle_model` and `large_model`. It reads the task's
 `description`, `reasoning_effort` and `level` parameters. It also reads the
 `delegation` section of Hermes's configuration, which Hermes passes with the
-task. It uses `model`, `provider`, `base_url`, `api_key`, `profile` and
-`reasoning_effort` to decide whether to route. The plugin reads `api_key` only to
-see whether it is set. The value never enters a request, a log line or the program above. The
-plugin hands the `delegation` section without `service_tier`, `instructions` and
-`toolsets` back to Hermes as the base of the route, as Hermes's own default
-backend does, with a model, a provider and an effort changed when it routes.
+task. It uses `model`, `provider`, `base_url`, `api_key` and `profile` to decide
+whether to route, and `reasoning_effort` to decide whose effort stays. The plugin
+reads `api_key` only to see whether it is set. The value never enters a request,
+a log line or the program above. The plugin hands the `delegation` section
+without `service_tier`, `instructions` and `toolsets` back to Hermes as the base
+of the route, as Hermes's own default backend does, with a model, a provider and
+an effort changed when it routes.
 When the section sets no effort, every route carries the task's
 `reasoning_effort` parameter.
 

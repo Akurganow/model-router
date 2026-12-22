@@ -155,8 +155,8 @@ The plugin keeps no file of its own and no state between spawns.
 It reads a key only for a company that the `provider` and `gateway` settings
 allow. [Keys](README.md#keys) says where it looks, in which order, and who can read an
 environment variable. The plugin holds a key in memory only while it checks
-whether to route and while it sends a request. It reads no other environment
-variable, and it runs no program.
+whether to route, sends a request or reports its settings. It reads no other
+environment variable, and it runs no program.
 
 A `.env` file in the Gateway's working directory is a lower-trust source.
 OpenClaw drops `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` and
