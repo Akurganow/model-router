@@ -85,6 +85,7 @@ type Config = {
 	"task.disabledAgents": unknown;
 	"extensionHandlers.toolCallTimeoutMs"?: unknown;
 	"task.maxEffort"?: unknown;
+	"task.maxEffortByModel"?: unknown;
 	"task.enableEffort"?: unknown;
 };
 
@@ -234,6 +235,14 @@ const buildPi = (state: State): Pi => ({
 	},
 });
 
+// Like omp, a role gives the model its value names, and any other spec names its model itself.
+function modelOf({ config }: State, spec: string) {
+	const roles = config.modelRoles as Record<string, unknown> | undefined;
+	const name = spec.startsWith("@") ? roles?.[spec.slice(1)] : spec;
+	const [provider = "", id = ""] = String(name).split("/");
+	return { provider, id };
+}
+
 const buildCtx = (state: State) => (): Context => ({
 	cwd: "/work",
 	hasUI: state.hasUI,
@@ -252,7 +261,8 @@ const buildCtx = (state: State) => (): Context => ({
 		},
 	},
 	models: {
-		resolve: (spec) => (state.resolvable.has(spec) ? {} : undefined),
+		resolve: (spec) =>
+			state.resolvable.has(spec) ? modelOf(state, spec) : undefined,
 	},
 });
 
@@ -387,6 +397,8 @@ export const batch = (agents: DiscoveredAgent[]): Batch => ({
 			large: { state: "set", model: "@slow" },
 		},
 		maxEffort: undefined,
+		modelCaps: undefined,
 		effortEnabled: false,
+		modelOf: () => undefined,
 	},
 });

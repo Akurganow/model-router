@@ -413,7 +413,7 @@ test("a throwing notification does not reach omp, and the decision still waits f
 		modelRegistry: {
 			getApiKeyWithCredentialForProvider: async () => ({ apiKey: KEY }),
 		},
-		models: { resolve: () => ({}) },
+		models: { resolve: () => ({ provider: "prov", id: "any" }) },
 	};
 	const handler = world.handler("tool_call");
 	const event = {

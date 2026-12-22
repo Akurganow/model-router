@@ -27,8 +27,12 @@ export type Facts = {
 	readonly models: SlotModels;
 	// Undefined when omp has no such setting, and null when its read throws. omp does not cap a level the spawn hook sets.
 	readonly maxEffort: unknown;
+	// `task.maxEffortByModel`, with the same two cases.
+	readonly modelCaps: unknown;
 	// omp passes an item's `effort` on only while `task.enableEffort` is true.
 	readonly effortEnabled: boolean;
+	// The `provider/id` of the model omp has for a role or a pattern.
+	readonly modelOf: (spec: string) => string | undefined;
 };
 
 export type Spawning = {

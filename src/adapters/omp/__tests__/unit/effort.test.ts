@@ -90,13 +90,15 @@ const routed = (level: Level): Routed => ({
 	probabilities: "0.90/0.90",
 	suffix: "",
 });
+const facts = (roles: Record<string, unknown>) => ({
+	roles,
+	maxEffort: undefined,
+	modelCaps: undefined,
+	effortEnabled: false,
+	modelOf: () => undefined,
+});
 const planFor = (roles: Record<string, unknown>) =>
-	planEffort(
-		routed(0),
-		"@smol",
-		{ roles, maxEffort: undefined, effortEnabled: false },
-		["prov/parent"],
-	);
+	planEffort(routed(0), "@smol", facts(roles), ["prov/parent"]);
 const KEPT = { kept: "config effort" };
 const SET = { set: "high" };
 
@@ -127,14 +129,19 @@ test("a role that only the prototype holds is no configured role", () => {
 });
 
 test("a slot with no model keeps a level on a pattern, a role does not", () => {
-	const facts = { roles: {}, maxEffort: undefined, effortEnabled: false };
 	for (const level of [0, 1, 2] as const)
 		assert.deepEqual(
-			planEffort(routed(level), undefined, facts, ["prov/p:low"]),
+			planEffort(routed(level), undefined, facts({}), ["prov/p:low"]),
 			KEPT,
 		);
-	assert.deepEqual(planEffort(routed(0), "@smol", facts, ["prov/p:low"]), SET);
-	assert.deepEqual(planEffort(routed(1), "@midl", facts, ["prov/p:low"]), SET);
+	assert.deepEqual(
+		planEffort(routed(0), "@smol", facts({}), ["prov/p:low"]),
+		SET,
+	);
+	assert.deepEqual(
+		planEffort(routed(1), "@midl", facts({}), ["prov/p:low"]),
+		SET,
+	);
 });
 
 const LADDER: readonly Effort[] = ["low", "medium", "high", "xhigh"];

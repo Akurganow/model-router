@@ -371,7 +371,10 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-omp#omp
 - omp passes the item's `effort` on only while `task.enableEffort` is on, and that setting defaults to off.
   The plugin therefore counts an item's `effort` as the caller's only while the setting reads `true`.
 - `task.maxEffort` takes `minimal`, `low`, `medium`, `high`, `xhigh` or `max`, and defaults to `max`.
-  omp applies it only to the item's `effort` or a per-call model, not to a level the spawn hook sets.
+  From omp 19.4.3, `task.maxEffortByModel`, a record in the config file only, lowers it for one model.
+  The longest key that occurs in the model's `provider/id` counts, in any letter case, and omp drops an entry whose value it does not define.
+  omp applies both only to the item's `effort` or a per-call model, not to a level the spawn hook sets.
+- From omp 19.8.5, omp caps a level the spawn hook sets at the parent's thinking level, and from 19.8.7 only while `task.capEffortAtParent` is on, its default.
 - The bundled `task` agent runs at `auto`, which lets omp pick the effort per prompt, and `sonic` at `medium`.
 - The spawn event's `patterns` are the expanded model patterns omp would spawn with.
   omp fills them from the spawn policy's model override, so the list can be empty.

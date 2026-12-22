@@ -34,7 +34,9 @@ export type Context = {
 			provider: string,
 		): Promise<{ apiKey: string; oauthAccess?: string } | undefined>;
 	};
-	models: { resolve(spec: string): unknown };
+	models: {
+		resolve(spec: string): { provider: string; id: string } | undefined;
+	};
 };
 
 export type ToolCallEvent = {

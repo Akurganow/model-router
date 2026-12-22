@@ -789,22 +789,22 @@ function migrate(stored) {
 // src/core/options/models.ts
 var JSON_CHARS = /["{}]/;
 var providerOf = (name) => PROVIDERS.find((provider) => provider === name);
-function accept(named, written, model) {
+function accept(named2, written, model) {
   const provider = providerOf(written.trim());
   const name = model.trim();
-  if (provider === void 0 || name === "" || name.includes("/") || Object.hasOwn(named, provider))
+  if (provider === void 0 || name === "" || name.includes("/") || Object.hasOwn(named2, provider))
     return false;
-  named[provider] = name;
+  named2[provider] = name;
   return true;
 }
 function readObject(object) {
-  const named = {};
+  const named2 = {};
   for (const [written, model] of Object.entries(object)) {
     if (typeof model !== "string") return { invalid: written.trim() };
-    if (!accept(named, written, model))
+    if (!accept(named2, written, model))
       return { invalid: `${written.trim()}:${model.trim()}` };
   }
-  return { models: named };
+  return { models: named2 };
 }
 function repeatedKey(text) {
   const seen = /* @__PURE__ */ new Set();
@@ -838,16 +838,16 @@ function readOwnerForm(text) {
   if (text.startsWith("{") !== text.endsWith("}")) return { invalid: text };
   const inner = (text.startsWith("{") ? text.slice(1, -1) : text).trim();
   if (inner === "") return { models: {} };
-  const named = {};
+  const named2 = {};
   for (const part of (inner.endsWith(",") ? inner.slice(0, -1) : inner).split(
     ","
   )) {
     const entry2 = part.trim();
     const colon = entry2.indexOf(":");
-    if (colon < 0 || JSON_CHARS.test(entry2.slice(colon + 1)) || !accept(named, entry2.slice(0, colon), entry2.slice(colon + 1)))
+    if (colon < 0 || JSON_CHARS.test(entry2.slice(colon + 1)) || !accept(named2, entry2.slice(0, colon), entry2.slice(colon + 1)))
       return { invalid: entry2 === "" ? text : entry2 };
   }
-  return { models: named };
+  return { models: named2 };
 }
 var isSilentModels = (stored) => stored === void 0 || stored === null || typeof stored === "string" && stored.trim() === "";
 function readModels(stored) {
@@ -1176,8 +1176,9 @@ function readConfig(lookup2, settings) {
   const overrides = read(lookup2, "task.agentModelOverrides", settings);
   const disabled = read(lookup2, "task.disabledAgents", settings);
   const maxEffort = read(lookup2, "task.maxEffort", settings, null);
+  const modelCaps = read(lookup2, "task.maxEffortByModel", settings, null);
   const effortEnabled = read(lookup2, "task.enableEffort", settings) === true;
-  return isRecord(roles) && isRecord(overrides) && Array.isArray(disabled) ? { roles, overrides, disabled, maxEffort, effortEnabled } : void 0;
+  return isRecord(roles) && isRecord(overrides) && Array.isArray(disabled) ? { roles, overrides, disabled, maxEffort, modelCaps, effortEnabled } : void 0;
 }
 
 // src/adapters/omp/config.ts
@@ -1396,13 +1397,16 @@ var AUTO = "auto";
 var MIN_PREFIX = 2;
 var CEILINGS = ["minimal", "low", "medium", "high", "xhigh", "max"];
 var LOWEST = CEILINGS.indexOf("low");
+function named(values, text) {
+  if (text.length < MIN_PREFIX) return void 0;
+  const found = values.filter((value) => value.startsWith(text));
+  return found.length === 1 ? found[0] : void 0;
+}
 function carriesLevel(pattern) {
   const colon = pattern.lastIndexOf(":");
   if (colon < 0) return false;
   const suffix = pattern.slice(colon + 1);
-  if (suffix === AUTO || SELECTORS.includes(suffix))
-    return true;
-  return suffix.length >= MIN_PREFIX && SELECTORS.filter((selector) => selector.startsWith(suffix)).length === 1;
+  return suffix === AUTO || named(SELECTORS, suffix) !== void 0;
 }
 var patternsOf = (value) => (typeof value === "string" ? [value] : Array.isArray(value) ? value : []).filter((v) => typeof v === "string").flatMap((v) => v.split(",")).map((v) => v.trim()).filter((v) => v !== "");
 function roleCarriesLevel(role, roles, seen = /* @__PURE__ */ new Set()) {
@@ -1418,13 +1422,23 @@ function capped(effort, ceiling) {
   if (top < LOWEST) return void 0;
   return CEILINGS.indexOf(effort) <= top ? effort : CEILINGS[top];
 }
-function planEffort({ ladder, itemEffort }, model, { roles, maxEffort, effortEnabled }, patterns) {
+function modelCeiling(caps, model) {
+  if (!isRecord(caps)) return caps;
+  return Object.entries(caps).map(([key, value]) => ({
+    key: key.toLowerCase(),
+    ceiling: named(CEILINGS, String(value))
+  })).filter(({ key, ceiling }) => ceiling && model?.toLowerCase().includes(key)).sort((a, b) => b.key.length - a.key.length)[0]?.ceiling;
+}
+function planEffort({ ladder, itemEffort }, model, { roles, maxEffort, modelCaps, effortEnabled, modelOf: modelOf2 }, patterns) {
   if (itemEffort && effortEnabled) return { kept: CALLER_EFFORT };
   if (model !== void 0 && roleCarriesLevel(model.slice(ROLE_MARK.length), roles))
     return { kept: CONFIG_EFFORT };
   if (model === void 0 && patterns?.some(carriesLevel))
     return { kept: CONFIG_EFFORT };
-  const effort = capped(ladder, maxEffort);
+  const specs = model === void 0 ? patterns ?? [] : [model];
+  const running = specs.map(modelOf2).find(Boolean);
+  const general = capped(ladder, maxEffort);
+  const effort = general && capped(general, modelCeiling(modelCaps, running));
   if (effort === void 0) return { kept: CONFIG_EFFORT };
   if (model === void 0 && patterns?.length === 0)
     return { kept: NO_PATTERNS };
@@ -1461,20 +1475,22 @@ async function openBatch(omp, pi, ctx, stored) {
   if (config === void 0) return { closed: UNREADABLE };
   const agents = await discover(pi, ctx);
   const models = slotRecord((slot) => slotModel(ctx, slot));
+  const modelOf2 = (spec) => resolved(ctx, spec);
   return {
     attempts,
-    facts: { ...config, scope: settings.scope, agents, models }
+    facts: { ...config, scope: settings.scope, agents, models, modelOf: modelOf2 }
   };
 }
 function slotModel(ctx, slot) {
   const role = ROLE_MARK + ROLE_NAMES[slot];
-  return slotState(resolves(ctx, role) ? role : void 0);
+  return slotState(resolved(ctx, role) === void 0 ? void 0 : role);
 }
-function resolves(ctx, role) {
+function resolved(ctx, spec) {
   try {
-    return ctx.models.resolve(role) !== void 0;
+    const model = ctx.models.resolve(spec);
+    return model && `${model.provider}/${model.id}`;
   } catch {
-    return false;
+    return void 0;
   }
 }
 async function discover(pi, ctx) {

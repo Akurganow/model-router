@@ -177,6 +177,7 @@ With the `task` role set, the plugin skips every `task` item with `task model ro
 What the line does not show:
 
 - omp picks a child's retry fallback chain by the spawn's own model role, then `default`. The role the plugin returns does not change it, so `retry.fallbackChains.midl` does not reach the spawn. [omp retry fallback chains](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-model-roles) has the source.
+- From omp 19.8.5, [omp caps the child's effort at the parent's thinking level](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-thinking-levels), so the child can run at less effort than the line shows.
 
 ## Routing
 
@@ -215,9 +216,9 @@ The first rule that matches decides. The plugin then sets the model alone, and t
 1. The item carries `effort` and `task.enableEffort` is on, so omp applies it. The line shows `caller effort`. While the setting is off or unreadable, omp ignores the item's `effort`, and the plugin sets its own.
 2. The set role for the routed level carries a thinking level, such as `modelRoles.smol: provider/model:low`, directly or through a role it names. The line shows `config effort`.
 3. The routed level has no set role, and a model pattern of the spawn carries a thinking level. The line shows `config effort`. A set role replaces the patterns, so their thinking levels do not count.
-4. `task.maxEffort` is below `low`, or holds a value omp does not define. The plugin then sets no thinking level, and the child runs at omp's own thinking level, which omp does not hold under that ceiling. The line shows `config effort`.
+4. `task.maxEffort` or the model's ceiling in `task.maxEffortByModel` is below `low`, or `task.maxEffort` holds a value omp does not define. The plugin then sets no thinking level, and the child runs at omp's own thinking level, which omp does not hold under that ceiling. The line shows `config effort`.
 5. The routed level has no set role, and the spawn has no model patterns, so there is no model to put the thinking level on. The line shows `no model patterns`.
-6. Otherwise the effort ladder sets the effort, capped at `task.maxEffort`. omp does not apply that ceiling to a thinking level the spawn hook sets, so the plugin applies it itself.
+6. Otherwise the effort ladder sets the effort, capped at the lower of `task.maxEffort` and, from omp 19.4.3, the model's ceiling in `task.maxEffortByModel`. omp does not apply these ceilings to a thinking level the spawn hook sets, so the plugin applies them itself, by [omp's own rule](https://github.com/Akurganow/model-router/blob/main/docs/harnesses.md#omp-thinking-levels). When omp falls back to a later model in the role's or the spawn's list, the ceiling of the first one still holds.
 
 A thinking level counts as carried when the text after the pattern's last colon is one omp reads as a thinking level: a full name, `auto`, or a prefix of two letters or more that names one thinking level only, such as `hi` or `med`. A colon that belongs to a model id, as in `:free` or `:8b`, carries no thinking level.
 
@@ -383,7 +384,7 @@ A failed request leaves the call unchanged. The item skips with its reason, and 
 
 The plugin reads:
 
-- omp's settings: `modelRoles`, `task.agentModelOverrides`, `task.disabledAgents`, `task.maxEffort`, `task.enableEffort` and `extensionHandlers.toolCallTimeoutMs`.
+- omp's settings: `modelRoles`, `task.agentModelOverrides`, `task.disabledAgents`, `task.maxEffort`, `task.maxEffortByModel`, `task.enableEffort` and `extensionHandlers.toolCallTimeoutMs`.
 - The model patterns and the model role omp sends with each spawn, and the `effort` of each item.
 - Its own `provider`, `gateway` and `scope` plugin settings, through omp's plugin settings loader, and the plugins lockfile that holds your global values. A project value may only narrow `gateway`, and may set `scope` both ways, as [Provider and gateway](#provider-and-gateway) and [Scope](#scope) say.
 - Whether omp has a model for the `smol`, `midl` and `slow` roles.
