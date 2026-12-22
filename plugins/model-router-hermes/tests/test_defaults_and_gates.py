@@ -24,7 +24,14 @@ node = submodule("node")
 
 class DefaultRouteTest(RouterCase):
     def test_skip_returns_the_default_route_plus_label(self):
-        config = {"reasoning_effort": "low", "api_mode": "chat", "service_tier": "fast", "x": 1}
+        config = {
+            "reasoning_effort": "low",
+            "api_mode": "chat",
+            "service_tier": "fast",
+            "instructions": "be brief",
+            "toolsets": "web",
+            "x": 1,
+        }
         route, _ = self.route(config, reply=skip_reply(PREFIX + "skipped, test"))
         self.assertEqual(
             route,
@@ -225,7 +232,7 @@ class GateTest(RouterCase):
                 self.assertTrue(stub.capture.exists())
 
     def test_subagent_model_set(self):
-        for key in ("model", "provider", "base_url", "api_key"):
+        for key in ("model", "provider", "base_url", "api_key", "profile"):
             for value in ("x", " y ", {"a": 1}, ["a"], 1, True):
                 with self.subTest((key, value)):
                     config = {key: value, "api_mode": "chat"}

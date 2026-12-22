@@ -120,7 +120,7 @@ When the person wants another scoring model for one provider, follow these steps
   - `extended - also other agents, as the README lists`
   - Under `core`, the plugin routes a call to the built-in agents `general-purpose`, `claude`, `Explore` and `Plan`. A call with no `subagent_type` counts as `general-purpose`.
   - Under `extended`, it routes every Agent call that passes no `model` and no `name`, a fork excepted. That includes user, project and plugin agents.
-  - Under `extended`, the routed model and effort replace the ones an agent's definition sets, and the agent's description and task text go to the company that scores.
+  - Under `extended`, the routed model and effort replace the ones an agent's definition sets, the routed effort replaces the one `CLAUDE_CODE_SUBAGENT_EFFORT` sets, and the agent's description and task text go to the company that scores.
 - `models` takes the short form, such as `{typesafe:jev-latest, openai:gpt-6-luna}`, or a JSON object. [The `models` setting](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-models-setting) lists the forms, the defaults, the OpenRouter names and when a value is not valid.
 - A `models` value that is not valid prints as `models: <text> (not valid: <entry>)`, and it stops routing. A call the scope covers skips with `models not valid: run setup`. A call that passes through shows no line.
 - A model name goes as written on the provider's own API, and that API's documentation lists the names. [The model name on each path](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-model-name-on-each-path) says what OpenRouter does with a name.
@@ -152,7 +152,7 @@ More than one can hold. Report every one that holds.
 - The person's permission rules deny the Agent call. No line appears.
 - The call passes through under the chosen scope: it names a `model` or a `name`, it is a fork, or it is an agent the scope does not route. A user, project or plugin agent passes through under `core`, even when it takes a built-in's name. A workflow script's agents, teammates, resumed agents and agents another plugin spawns also pass through. No line appears.
 - The environment variable `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is set. Claude Code ignores the model the plugin picks. Only the person unsets it.
-- The environment variable `CLAUDE_CODE_EFFORT_LEVEL` is set. It outranks the plugin's effort, and the line shows `env effort`.
+- The environment variable `CLAUDE_CODE_EFFORT_LEVEL` is set or, under `core`, `CLAUDE_CODE_SUBAGENT_EFFORT` is. It outranks the plugin's effort, and the line shows `env effort`.
 - The person's organization `availableModels` list can replace the pick with another model.
 - The call passes `effort`. The plugin keeps it, and the line shows `caller effort`.
 - `models` is not valid. A call the scope covers skips with `models not valid: run setup`.

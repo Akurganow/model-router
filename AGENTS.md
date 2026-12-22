@@ -87,9 +87,9 @@ avoid.
 - They route subagents only. They never change the model of the main session.
 - They never override a model or an effort the user set for a task or for
   all subagents, with two exceptions that each plugin README lists. Under the
-  `extended` scope the routed effort replaces one that an agent's definition
-  or config entry sets, and in Claude Code the routed model replaces the
-  definition's model too. In Claude Code the routed model outranks
+  `extended` scope the routed effort replaces one set for all subagents or in
+  an agent's definition or config entry, and in Claude Code the routed model
+  replaces the definition's model too. In Claude Code the routed model outranks
   `CLAUDE_CODE_SUBAGENT_MODEL`.
 - They track no spend and no cost budget.
 - They set the model the user chose for a slot and never check that it can

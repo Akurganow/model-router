@@ -44,7 +44,7 @@ const STATE = routingState({
 	description: "Fix it",
 	task: "Fix the bug.",
 });
-const SECRET = "sk-live-0123456789abcdef";
+const SECRET = ["sk", "live-0123456789abcdef"].join("-");
 const NO_WAIT = { "retry-after-ms": "0" };
 // The longest the two backoffs of one attempt can take together: 500 + 1000.
 const BACKOFFS_MS = 1500;

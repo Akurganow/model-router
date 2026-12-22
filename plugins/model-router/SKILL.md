@@ -28,7 +28,8 @@ keeps its own choices, even under a built-in name. Under `extended`, the plugin
 routes every call with no `model`, no `name` and no fork. That adds plugin,
 user and project agents, `statusline-setup` and `claude-code-guide`. Claude
 Code does not expose the model or effort an agent definition sets. So under
-`extended`, the routed model and effort replace them. Both scopes pass
+`extended`, the routed model and effort replace them, and the routed effort
+replaces `CLAUDE_CODE_SUBAGENT_EFFORT` too. Both scopes pass
 through teammates, resumed agents, workflow agents and spawns from another
 plugin.
 
@@ -48,4 +49,5 @@ or two fix rounds in a row make no progress.
 An escalated re-dispatch passes `model` and `effort` explicitly in the Agent
 call. A call that names a model passes through. A call that names only an effort
 gets a model and keeps its effort. `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and
-`CLAUDE_CODE_EFFORT_LEVEL` outrank the plugin.
+`CLAUDE_CODE_EFFORT_LEVEL` outrank the plugin, and under `core` so does
+`CLAUDE_CODE_SUBAGENT_EFFORT`.

@@ -3,6 +3,70 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.7 - 2026-12-22
+#### Bug Fixes
+- (**hermes**) say that a delegation profile overrides the effort too (c8c6901)
+- (**hermes**) skip a task when the delegation section names a profile (7bb991b)
+- set the Hermes models setting as text with --force (aea2ba7)
+- propose the JSON entry when the Hermes setup skill repairs models (58870fb)
+- write the Hermes models setting as JSON and drop Hermes's named-route keys (908fe0d)
+#### Continuous Integration
+- scan the files that git lists, and cut a message at git's own line (d2355d9)
+- name the tested commit in the title of a release run (d96f145)
+- close the gaps that a review found in the secretlint hooks (3ca6912)
+- let the run after a version commit repair a failed release (1338b5d)
+- exempt six packages of secretlint from the license check (02f280c)
+- scan for owner-setup facts with secretlint before each commit (2d9da4e)
+- release only after the whole ci run has passed (f7d6000)
+
+- - -
+
+
+## v0.32.6 - 2026-12-22
+#### Bug Fixes
+- mask a private key whose BEGIN line stands alone in a fence (ba531c6)
+- keep the text after a header that quotes a plain variable (4c0af97)
+- condense code blocks before masking secrets (7e6c8e7)
+- mask secrets without losing the text around them (d950849)
+#### Tests
+- build the fenced BEGIN line input from its lines (ee1ae63)
+
+- - -
+
+
+## v0.32.5 - 2026-12-21
+#### Bug Fixes
+- say in the plugin texts when a scope keeps an effort (b529f86)
+- count a blank CLAUDE_CODE_EFFORT_LEVEL as unset (f587706)
+- keep an effort set for all subagents under core only (653ad05)
+#### Documentation
+- leave the effort rules of each harness to its README (f9f7a8e)
+
+- - -
+
+
+## v0.32.4 - 2026-12-21
+#### Bug Fixes
+- (**openclaw**) state the collector case without contradiction (bad60f1)
+- (**openclaw**) treat a swarm's default agent as the agent the spawn names (972c72b)
+#### Documentation
+- state the age of the latest-release pins in one place (#184) (22e2c4c)
+- say what .claude/worktrees/ holds, not which tool fills it (1f5adf0)
+#### Tests
+- (**evals**) run the omp case on DeepSeek V4.1 Flash of December (fd11fcb)
+- fold the code that tests copy (4446eec)
+#### Build system
+- close the gaps the reviews of the hook found (ab3757e)
+- check each commit with lefthook, Biome and jscpd (a679fe1)
+#### Continuous Integration
+- (**deps**) update dependency @oh-my-pi/pi-coding-agent to v19.8.3 (6557635)
+- wait 7 days for the latest CI pins and extend Renovate best practices (#183) (544af62)
+#### Refactoring
+- share the copied helpers of the check scripts (0c34a0f)
+
+- - -
+
+
 ## v0.32.3 - 2026-12-19
 #### Bug Fixes
 - separate the first fit from the refit in model-choice.md (3d6c1c3)

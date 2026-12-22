@@ -1,4 +1,4 @@
-# CONTRIBUTING.md, Build and check, says how to install the hook and what it reads.
+# CONTRIBUTING.md, Build and check, says how to install the hooks and what they read.
 pre-commit:
   parallel: true
   jobs:
@@ -11,3 +11,30 @@ pre-commit:
     - name: jscpd
       glob: ["*.{js,mjs,ts,py}", ".jscpd.json"]
       run: node_modules/.bin/jscpd .
+    # secretlint never reads its own config files, and fails when it is given
+    # nothing else. {staged_files} leaves out a symbolic link that became a file,
+    # so the job lists the files itself. git add -f stages an ignored file.
+    - name: secretlint
+      files: git diff --name-only --cached --diff-filter=ACMRT
+      exclude: [".secretlintrc.yaml", ".secretlintignore"]
+      run: node_modules/.bin/secretlint --no-glob --no-gitignore -- {files}
+      fail_text: "write a home path from ~, take a key out, join a test's sample at run time; .secretlintrc.yaml lists the shapes. No such file: run npm ci"
+
+commit-msg:
+  # cog prints the message, so it runs only once secretlint has passed it.
+  piped: true
+  jobs:
+    # secretlint skips every path under .git, so it gets the message on stdin.
+    # git commit -v puts the diff below a scissors line, and a removed line there
+    # is no part of the message.
+    - name: secretlint
+      run: sed '/^. -\{24\} >8 -\{24\}$/,$d' {1} | node_modules/.bin/secretlint --stdinFileName=commit-message
+      fail_text: "write a home path from ~, take a key out; .secretlintrc.yaml lists the shapes. No such file: run npm ci"
+    # npm does not carry cog, so a clone without it commits unchecked.
+    - name: cog
+      run: |
+        if command -v cog >/dev/null; then
+          cog verify --file {1}
+        else
+          echo "skipped: cog is not installed, so nothing checked the format of this message"
+        fi

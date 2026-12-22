@@ -152,8 +152,8 @@ In Claude Code a retired value reaches the plugin as the default.
 Every harness has a `models` setting that names the scoring model of each provider.
 It takes one of these forms:
 
-- The short form, such as `{typesafe:jev-latest, openai:gpt-6-luna}`.
-  The braces are optional.
+- The short form, such as `typesafe:jev-latest, openai:gpt-6-luna`.
+  Braces around it are optional, but [leave them out in Hermes Agent](../plugins/model-router-hermes/README.md#the-scoring-model-of-each-provider).
   Commas split the entries, and each entry splits at its first colon.
   Spaces around a part and one trailing comma are allowed.
   A model name that holds a comma, a quote or a brace needs the JSON form.
@@ -203,7 +203,7 @@ With one entry stored and a TypeSafe key set, the tool prints:
 provider: typesafe
 gateway: direct (typesafe)
 scope: core
-models: {openai:gpt-6-luna}
+models: openai:gpt-6-luna
 typesafe model: jev-1.16.0 (OpenRouter: typesafe/jev-1.16)
 openai model: gpt-6-luna (OpenRouter: openai/gpt-6-luna-decisions)
 google model: gemini-decision-1 (OpenRouter: google/gemini-decision-1)
@@ -371,7 +371,7 @@ Each US path asks the same model, in the same format, as the path to its company
 Under `typesafe`, the direct path asks `jev-1.16.0` and the OpenRouter path asks its slug, `typesafe/jev-1.16`.
 It is TypeSafe's long-term-support release: [TypeSafe's Models page](https://docs.typesafe.ai/models) guarantees it through 2028-12-16 and promises 12 months' notice before it retires.
 The name is pinned, so the picks do not shift when an alias moves.
-To follow an alias instead, set `models` to `{typesafe:jev-latest}`; the picks can then shift when a release ships.
+To follow an alias instead, set `models` to `typesafe:jev-latest`; the picks can then shift when a release ships.
 The routing line names the model that answered.
 
 The plugin sets exactly four request headers:
@@ -394,15 +394,16 @@ The plugin sends no telemetry and no other data about you or your machine.
 
 ## The task text
 
-Before the task text leaves, the plugin condenses it and masks token-shaped strings.
+Before the task text leaves, the plugin masks private key blocks, condenses the text, then masks the other token-shaped strings.
 Condensing replaces each code block fenced with three or more backticks or tildes by a note of its line count.
-A block closes at a line that holds, after at most three spaces, a run of the same character at least as long as the opening run, and nothing after it but spaces or tabs.
+A block closes at a line of at most three spaces, a run of the same character at least as long as the opening run, then only spaces or tabs.
+An opening run after a list marker or an indent of four columns or more closes at any indent.
 A block with no such line stays as it is.
 Masking replaces these shapes with `***`:
 
 - a private key block in PEM form, from its `BEGIN` line to its `END` line, or, with no `END` line, the header and the base64 lines after it;
 - the user and password in a URL, of any length, as in `postgres://user:pass@host`, which keeps its scheme and host; the password may hold `@`, but a password with `/`, `?` or `#` is not masked;
-- the credentials of an `Authorization` header: after a scheme such as `Basic`, `Bearer`, `Digest` or `Token`, up to the unescaped quote that encloses them, else to the end of the line; with no scheme, a single value of 16 or more characters;
+- the credentials of an `Authorization` header: after a scheme such as `Basic`, `Bearer`, `Digest` or `Token`, up to the unescaped quote or backtick that encloses them, or to the end of the line when none does or it encloses nothing or a `${…}` with more than a name in it; with no scheme, a single value of 16 or more characters;
 - a 40-character AWS secret within 100 characters after an access key id, on the same line;
 - a JSON Web Token;
 - GitHub, GitLab, Slack, Stripe, npm, Hugging Face and PyPI tokens, Slack webhook URLs, Google and Perplexity API keys and AWS access key ids, by their prefixes, each with the whole run of its characters;
@@ -410,17 +411,19 @@ Masking replaces these shapes with `***`:
 - an `sk-` key, such as an OpenAI, Anthropic or OpenRouter key;
 - the `user:password` after `-u`, also attached as in `-uuser:pass` or after a group of short flags that ends in `u` as in `-fsSu`, and after `--user` or `--proxy-user`;
 - the word after `password`, `passphrase` or `passwd` followed by `is` or `was`, with or without a colon;
-- the value assigned with `=` or `:` to a name that ends in `key`, `token`, `secret`, `password` or `passphrase`, in any case, or to `pass`, `passwd` or `pwd` alone or after `_`, as in `DB_PASS`;
+- the value assigned with `=`, `==`, `===`, `:=`, `:` or, when the name or the value is quoted, `=>` to a name that ends in `key`, `token`, `secret`, `password` or `passphrase`, in any case, or to `pass`, `passwd` or `pwd` alone or after `_`, as in `DB_PASS`;
 - the value after a flag whose name ends in `key`, `token`, `secret`, `password`, `passphrase`, `passwd`, `pass` or `pwd`, split from it by spaces or tabs, as in `--password s3cret` or `-storepass s3cret`;
 - the value after `-p`, split from it by spaces or tabs, as in `docker login -u bob -p s3cret`.
 
 A quoted value after `password is`, such a name, such a flag or `-p` is masked up to its closing quote on the same line, or to the end of that line.
-The name rule also masks the word after such a name, as in `primary key: id`, `first pass: read` and `-v $PWD:/app`.
+Between another word and a `:` or ` =` with a blank after it, `key` or `pass` is prose, and the name rule leaves its value, as in `primary key: id`.
+It still masks a quoted value, one of at least 6 characters with a letter and a digit, and any value when that word is `api`, `access`, `secret`, `private`, `auth`, `account`, `encryption`, `signing`, `master`, `license`, `root`, `admin`, `db`, `database` or `ssh`.
+It also masks `Hotkey: Ctrl+S` and `-v $PWD:/app`.
 The flag rule also masks `--sort-key name` and `--bypass on`.
 The `-p` rule also masks `mkdir -p dir` and `ssh -p 22`.
 The `-u` and `password` rules also mask `-u 1000:1000` and `password was reset`.
 Where one such name or flag follows another, as in `--askpass --password s3cret`, the mask goes to the last value.
-The agent's description and the task's one-line description pass through the same masking.
+The agent's description and the task's one-line description are condensed and masked the same way.
 A text over 12,000 characters keeps its start and its end.
 
 ## The brief text

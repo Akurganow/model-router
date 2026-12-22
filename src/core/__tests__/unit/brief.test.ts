@@ -71,7 +71,7 @@ test("code blocks and blank lines shrink before the cut, so a short result is no
 });
 
 // The secret moves across the cut one character at a time, so every split of it is tried.
-const SECRETS = ["API_KEY=Zq9fK2mTvv", "sk-Zq9fK2mTvvQ8"];
+const SECRETS = ["API_KEY=Zq9fK2mTvv", ["sk", "Zq9fK2mTvvQ8"].join("-")];
 const SECRET_PIECES = /Zq|Tvv/;
 const SWEEP = 20;
 
@@ -91,7 +91,7 @@ test("a secret that straddles the tail cut never appears", () => {
 		}
 });
 
-test("a secret inside a code block is redacted before the block collapses", () => {
+test("a secret inside a code block never appears", () => {
 	const out = prepareBrief("```\nAPI_KEY=Zq9fK2mTvv\n```");
 	assert.doesNotMatch(out, /Zq/);
 });
@@ -250,7 +250,7 @@ test("whitespace runs collapse to one space and the ends are trimmed", () => {
 });
 
 test("a key beyond the cap is masked before the cut", () => {
-	const key = "sk-abcdefghijklmnop";
+	const key = ["sk", "abcdefghijklmnop"].join("-");
 	const out = roleText(`${"x ".repeat(240)}${key}`);
 	assert.ok(!out.includes("sk-"));
 	assert.ok(out.length <= ROLE_CAP);
@@ -267,11 +267,15 @@ test("a surrogate pair at the boundary is not split", () => {
 	assert.ok(whole.endsWith("\u{1F600}"));
 });
 
-test("descriptionText masks, collapses, trims and cuts like the role text, with no neutral line", () => {
+test("descriptionText condenses, masks, collapses, trims and cuts like the role text, with no neutral line", () => {
 	const key = "TOKEN=abc123def456";
 	assert.equal(
 		descriptionText(`  Fix the deploy,\n\n ${key} in .env  `),
 		"Fix the deploy, TOKEN=*** in .env",
+	);
+	assert.equal(
+		descriptionText("Set the password:\n```\nhunter2xyz\n```\nthen test"),
+		"Set the password: [an exact block of 1 line is given verbatim] then test",
 	);
 	assert.equal(descriptionText("x".repeat(100_000)), "x".repeat(ROLE_CAP));
 	for (const input of [undefined, null, 7, {}, "", " \n\t "])
@@ -761,6 +765,13 @@ test("prose and look-alikes stay as they are", () => {
 		"xargs -P 4 cmd",
 		"fix the cache-key bug and the 3-pass compiler",
 		"the label sk-abcdefg has seven characters after the prefix",
+		"const check = (token) => verify(token) and token => verify(token)",
+		"Feature flag key: MY_FLAG",
+		"make these failing tests pass: <failing test files named by the user>",
+		"Primary key: user_id",
+		"All tests pass: 12 of 12",
+		"Sort key = created_at",
+		"Cache key: the URL without its query",
 	])
 		assert.equal(prepareBrief(text), text);
 });
@@ -861,6 +872,56 @@ test("a block closes only at a line that holds a run at least as long as its ope
 		assert.equal(prepareBrief(input), expected, input);
 });
 
+const NOTE = "[an exact block of 1 line is given verbatim]";
+
+test("a fence after an indent or a list marker closes at any indent and keeps the prose after it", () => {
+	for (const [input, expected] of [
+		["    ```\na\n    ```\nWhy?\n```\nb\n```", `    ${NOTE}\nWhy?\n${NOTE}`],
+		["\t```\na\n\t```\nWhy?\n```\nb\n```", `\t${NOTE}\nWhy?\n${NOTE}`],
+		["10. ```\na\n    ```\nWhy?\n```\nb\n```", `10. ${NOTE}\nWhy?\n${NOTE}`],
+	] as const)
+		assert.equal(prepareBrief(input), expected);
+});
+
+test("a secret goes with its block after a label, and a fence that makes no block is masked as a value", () => {
+	for (const [input, expected] of [
+		[
+			"The password:\n```\nhunter2xyz\n```\nUse it.",
+			`The password:\n${NOTE}\nUse it.`,
+		],
+		[
+			"The password is:\n~~~\nhunter2xyz\n~~~\nUse it.",
+			`The password is:\n${NOTE}\nUse it.`,
+		],
+		[
+			"Send Bearer\n~~~\nhunter2xyz\n~~~\nto it.",
+			`Send Bearer\n${NOTE}\nto it.`,
+		],
+		[
+			"The password is: ```hunter2xyz\nUse it.",
+			"The password is: ***\nUse it.",
+		],
+		["The password: ```hunter2xyz```\nUse it.", "The password: ***\nUse it."],
+	] as const)
+		assert.equal(prepareBrief(input), expected);
+});
+
+test("a private key whose BEGIN line stands alone in a fence is masked with the body after it", () => {
+	const lines = [
+		"Read it.",
+		"```",
+		`-----BEGIN ${RSA} KEY-----`,
+		"```",
+		PEM_BODY,
+		`-----END ${RSA} KEY-----`,
+		"Then stop.",
+	];
+	assert.equal(
+		prepareBrief(lines.join("\n")),
+		"Read it.\n```\n***\nThen stop.",
+	);
+});
+
 test("an opener with no closer leaves the text as it is", () => {
 	for (const text of [
 		"```\na\n``` x\nb",
@@ -952,6 +1013,16 @@ const ADVERSARIAL: [string, string, () => string][] = [
 	["fences", "repeated openers with no closer", () => fill("````x\n```\n")],
 	[
 		"fences",
+		"alternating plain and nested fences",
+		() => fill("```x\n    ```\n- ```x\n\t````\n"),
+	],
+	[
+		"fences",
+		"a list marker and a space run before an opener",
+		() => `-${fill(" ")}x\`\`\`\n\`\`\``,
+	],
+	[
+		"fences",
 		"fences of falling length",
 		() =>
 			Array.from({ length: 1400 }, (_, k) => `${"`".repeat(1400 - k)}\n`)
@@ -1027,6 +1098,11 @@ const ADVERSARIAL: [string, string, () => string][] = [
 		"Authorization header",
 		"single-quoted Digest headers",
 		() => fill(`'Authorization: Digest a="b", `),
+	],
+	[
+		"Authorization header",
+		"backticked headers that open a template",
+		() => fill("`Authorization: Basic x${"),
 	],
 	[
 		"Authorization header",
@@ -1121,6 +1197,8 @@ const ADVERSARIAL: [string, string, () => string][] = [
 	["secret name", "KEY run", () => fill("KEY")],
 	["secret name", "KEY assignments", () => fill("KEY=")],
 	["secret name", "name near misses", () => fill("a_KEY ")],
+	["secret name", "key after a word", () => fill("a key: ")],
+	["secret name", "arrows after names", () => fill("KEY => ")],
 	["secret name", "open quotes after a name", () => fill('KEY="')],
 	[
 		"secret name",
@@ -1173,11 +1251,75 @@ test("roleText masks a GitHub token in a description", () => {
 	);
 });
 
-test("a name ending in key still masks the word after its colon in prose", () => {
-	assert.equal(
-		prepareBrief("The primary key: user_id. Hotkey: Ctrl+S"),
-		"The primary key: *** Hotkey: ***",
-	);
+test("key or pass after another word still masks a quoted value, one that looks like a secret and one set with no space", () => {
+	for (const [input, expected] of [
+		[
+			"The primary key: user_id. Hotkey: Ctrl+S",
+			"The primary key: user_id. Hotkey: ***",
+		],
+		["API key: correcthorse", "API key: ***"],
+		["Stripe key: abc123", "Stripe key: ***"],
+		['Stripe key: "abc def 12345"', "Stripe key: ***"],
+		['const pass = "letmein"', "const pass = ***"],
+		["export PASS=hunter2", "export PASS=***"],
+		["the pass:letmein", "the pass:***"],
+		["docker run -e PASS=letmein app", "docker run -e PASS=*** app"],
+	] as const)
+		assert.equal(prepareBrief(input), expected);
+});
+
+test("key or pass after a word that names a kind of secret masks any value", () => {
+	const kinds =
+		"api access secret private auth account encryption signing master license root admin db database ssh";
+	for (const kind of kinds.split(" "))
+		assert.equal(prepareBrief(`${kind} pass: hunter`), `${kind} pass: ***`);
+});
+
+test("an assignment operator is read whole, so the value after it is masked", () => {
+	for (const [input, expected] of [
+		['password := "x"', "password := ***"],
+		['password == "x"', "password == ***"],
+		['password === "x"', "password === ***"],
+		["'password' => 'x'", "'password' => ***"],
+		["'password' => $input", "'password' => ***"],
+		[":password => 'letmein'", ":password => ***"],
+	] as const)
+		assert.equal(prepareBrief(input), expected);
+});
+
+test("an Authorization credential ends at the quote or backtick around it, and at the end of the line when that holds none or a template", () => {
+	for (const [input, expected] of [
+		[
+			"Send `Authorization: Bearer <token>` and decide how.",
+			"Send `Authorization: Bearer ***` and decide how.",
+		],
+		[
+			"Send Authorization: `Basic c2VjcmV0OnB3` to it.",
+			"Send Authorization: `Basic ***` to it.",
+		],
+		[
+			"Send Authorization: `0123456789abcdef0123` to it.",
+			"Send Authorization: `***` to it.",
+		],
+		['`Authorization: Basic ` + "c2VjcmV0OnB3"', "`Authorization: Basic ***"],
+		['"Authorization: Basic " + "c2VjcmV0OnB3"', '"Authorization: Basic ***'],
+		[
+			j("`Authorization: Basic $", "{btoa(`bob:hunter2`)}`"),
+			"`Authorization: Basic ***",
+		],
+		[
+			j(
+				'curl -H "Authorization: Bearer $',
+				'{TOKEN}" https://x and decide how.',
+			),
+			'curl -H "Authorization: Bearer ***" https://x and decide how.',
+		],
+		[
+			'"Authorization": Digest username="a", response="c2VjcmV0"',
+			'"Authorization": Digest ***',
+		],
+	] as const)
+		assert.equal(prepareBrief(input), expected);
 });
 
 test("routingState masks the role, the description, the task and the context", () => {

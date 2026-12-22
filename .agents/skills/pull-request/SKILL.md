@@ -10,9 +10,8 @@ The bans of [Commits and pull requests](../../../AGENTS.md#commits-and-pull-requ
 
 ## Before you push
 
-1. Run every command of [Build and check](../../../CONTRIBUTING.md#build-and-check), and its Hermes Python tests only when you touched that plugin.
-2. Run `node scripts/scan-owner-setup.ts`.
-3. Run `cog check --from-latest-tag`.
+1. With nothing left uncommitted, because the checks read the files on disk and not the commit, run every command of [Build and check](../../../CONTRIBUTING.md#build-and-check), and its Hermes Python tests only when you touched that plugin.
+2. Run `cog check --from-latest-tag`.
 
 ## Write the pull request text
 
@@ -29,5 +28,5 @@ The bans of [Commits and pull requests](../../../AGENTS.md#commits-and-pull-requ
 ## After a merge into `main`
 
 1. Find the workflow runs of the merge commit by its full hash: `gh run list --commit <hash>` matches nothing for a short one.
-2. Read each run to its end, the release run among them.
+2. Read each run to its end. The release run starts when `ci` has ended, and its title in `gh run list --workflow release.yml` holds the full hash of the commit that `ci` tested.
 3. Report a failed run at once.

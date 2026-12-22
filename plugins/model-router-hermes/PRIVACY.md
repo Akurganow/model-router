@@ -172,13 +172,14 @@ At each task the plugin reads its own settings through Hermes: `provider`,
 `description`, `reasoning_effort` and `level` parameters. Of those, only the
 description leaves your machine, in the request. It also reads the `delegation`
 section of Hermes's configuration, which Hermes passes with the task. It uses
-`model`, `provider`, `base_url`, `api_key` and `reasoning_effort` to decide
-whether to route. The plugin reads `api_key` only to see whether it is set.
-The value never enters a request, a log line or the program above. The plugin
-hands the whole `delegation` section back to Hermes as the base of the route,
-as Hermes's own default backend does, with a model, a provider and an effort
-changed when it routes. When the section sets no effort, every route carries
-the task's `reasoning_effort` parameter.
+`model`, `provider`, `base_url`, `api_key`, `profile` and `reasoning_effort`
+to decide whether to route. The plugin reads `api_key` only to see whether it is
+set. The value never enters a request, a log line or the program above. The
+plugin hands the `delegation` section without `service_tier`, `instructions` and
+`toolsets` back to Hermes as the base of the route, as Hermes's own default
+backend does, with a model, a provider and an effort changed when it routes.
+When the section sets no effort, every route carries the task's
+`reasoning_effort` parameter.
 
 The plugin reads no credential of a model's provider except the keys above.
 Hermes's own OpenRouter, OpenAI and Gemini providers and its Perplexity web

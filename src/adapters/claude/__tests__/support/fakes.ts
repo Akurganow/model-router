@@ -68,7 +68,7 @@ const BUILT_IN_DEFAULT: Offer = {
 
 export type Call = {
 	options?: Record<string, unknown>;
-	env?: Record<string, string>;
+	env?: Record<string, string | null>;
 	offers?: readonly Offer[];
 	subagentType?: string;
 	/** The one-line description of the Agent call. Defaults to the one of SPAWN. */

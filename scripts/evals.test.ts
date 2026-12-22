@@ -235,12 +235,13 @@ test("env filter keeps the harness's key and the TypeSafe key, drops every other
 });
 
 test("scrub masks exact secret values and leaves short and public values", () => {
+	const key = ["sk", "live-abcdef123456"].join("-");
 	const env = {
-		MODEL_KEY: "sk-live-abcdef123456",
+		MODEL_KEY: key,
 		OTHER_TOKEN: "1",
 		HOME: "/h",
 	};
-	const text = "key sk-live-abcdef123456 twice sk-live-abcdef123456, 1, /h";
+	const text = `key ${key} twice ${key}, 1, /h`;
 	assert.equal(scrub(text, env), "key *** twice ***, 1, /h");
 });
 
