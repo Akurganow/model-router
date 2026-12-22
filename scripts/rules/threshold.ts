@@ -91,13 +91,16 @@ export function fitBoth(
 ): Fit {
 	const part = (
 		probs: (r: Row) => Probabilities,
-		want: (r: Row) => Level,
+		want: (r: Row) => Level | undefined,
 		base: Part,
 	) =>
 		fitThresholds(
 			mode,
 			target,
-			train.map((r) => ({ p: probs(r), want: want(r) })),
+			train.flatMap((r) => {
+				const label = want(r);
+				return label === undefined ? [] : [{ p: probs(r), want: label }];
+			}),
 			base.pick,
 		);
 	return {

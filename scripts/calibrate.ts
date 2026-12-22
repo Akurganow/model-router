@@ -47,7 +47,8 @@ export type Case = {
 	description: string;
 	text: string;
 	expected: number;
-	work: number;
+	// A case without it counts for the tier question only.
+	work?: number;
 };
 
 // The printed head comes from the prepared brief, so the output shows only what TypeSafe received.
@@ -178,10 +179,10 @@ function hit(
 /**
  * Runs the calibration and returns the process exit code. Returns EXIT_USAGE
  * for bad arguments, an unwritable record file, an unreadable cases file or a
- * missing key. Returns 0 when tier and work agreement both meet the bar, and 1
- * otherwise. Expects the key holder first, then an optional model, an optional
- * --record file and an optional --cases file. Throws when the cases file holds
- * invalid JSON.
+ * missing key. Returns 0 when tier and work agreement both meet the bar, each
+ * over the cases that carry its label, and 1 otherwise. Expects the key holder
+ * first, then an optional model, an optional --record file and an optional
+ * --cases file. Throws when the cases file holds invalid JSON.
  */
 export async function main(
 	args: readonly string[],
@@ -244,15 +245,16 @@ export async function main(
 			}),
 		);
 		if (hit("tier", tierPart, c.expected, head)) tierHits += 1;
-		if (hit("work", workPart, c.work, head)) workHits += 1;
+		if (c.work !== undefined && hit("work", workPart, c.work, head))
+			workHits += 1;
 	}
 
 	if (record) writeFileSync(record, rows.map((r) => `${r}\n`).join(""));
 
-	const agreement = (name: string, hits: number): number => {
-		const a = hits / cases.length;
+	const agreement = (name: string, hits: number, labelled: number): number => {
+		const a = hits / labelled;
 		console.log(
-			`${name} agreement ${(a * PERCENT).toFixed(0)}% (${hits}/${cases.length}), bar ${AGREEMENT_BAR * PERCENT}%`,
+			`${name} agreement ${(a * PERCENT).toFixed(0)}% (${hits}/${labelled}), bar ${AGREEMENT_BAR * PERCENT}%`,
 		);
 		return a;
 	};
@@ -261,8 +263,12 @@ export async function main(
 	);
 	// A warning, not a failure: the agreement alone decides the exit code.
 	for (const warning of fitWarnings(answeredBy)) console.error(warning);
-	const tierOk = agreement("tier", tierHits) >= AGREEMENT_BAR;
-	const workOk = agreement("work", workHits) >= AGREEMENT_BAR;
+	const withWork = cases.filter((c) => c.work !== undefined).length;
+	const tierOk = agreement("tier", tierHits, cases.length) >= AGREEMENT_BAR;
+	const workOk =
+		withWork === 0 || agreement("work", workHits, withWork) >= AGREEMENT_BAR;
+	if (withWork === 0)
+		console.log("work agreement not measured: no case carries a work label");
 	return tierOk && workOk ? 0 : 1;
 }
 
