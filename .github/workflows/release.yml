@@ -1,4 +1,7 @@
 name: release
+# GitHub files a workflow_run run under the newest commit of main, so the title
+# names the commit that ci tested.
+run-name: release of ${{ github.event.workflow_run.head_sha }}
 
 # Releases the plugins with cocogitto (https://docs.cocogitto.io) straight on
 # main when a feat, fix or breaking commit follows the last tag. cog.toml has
@@ -8,9 +11,10 @@ name: release
 #
 # The version commit and its tag are pushed with the release deploy key, the
 # actor the owner's ruleset on main admits for this push. A deploy-key push
-# starts workflow runs again: cog bump then finds no releasable commit and
-# this workflow stops, while ci and policy check the released commit once
-# more.
+# starts workflow runs again, so ci and policy check the version commit too.
+# The release run after that ci run bumps nothing. It creates the GitHub release
+# if it is missing and starts the publish job again, so it repairs a release or
+# a publication that failed.
 #
 # The publish job sends @akurganow/model-router to npm through npm trusted
 # publishing: the job gets a short-lived identity token from GitHub and no
@@ -22,13 +26,21 @@ name: release
 #
 # A release runs no evals. They cost model usage, so they run only on manual
 # dispatch of evals.yml.
+#
+# A version is cut only from a commit on which the whole ci workflow passed, so
+# the end of a ci run starts this workflow.
 on:
-  push:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
     branches: [main]
 
-# One release at a time; the next run starts from the main this one pushed.
+# One release at a time, and every run waits its turn. Without queue: max a new
+# run cancels the waiting one, so the run of a failed ci or of an older commit
+# could cancel the release of the newest commit.
 concurrency:
   group: release
+  queue: max
   cancel-in-progress: false
 
 permissions:
@@ -36,19 +48,23 @@ permissions:
 
 jobs:
   release:
+    # The branch filter above compares only the name of the head branch, and a
+    # pull request from a fork can come from a branch named main. This job holds
+    # a write token and the deploy key, so only the ci run of a push starts it.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Pushing the commit and the tag and creating the release need contents: write.
     permissions:
       contents: write
     outputs:
-      released: ${{ steps.bump.outputs.released }}
-      tag: ${{ steps.bump.outputs.tag }}
+      tag: ${{ steps.github-release.outputs.tag }}
     steps:
-      # Pinned to a commit sha; the comment records the release. ref: main
-      # takes the newest main; fetch-depth: 0 brings the history and the tags.
+      # Pinned to a commit sha; the comment records the release. ref takes the
+      # commit that ci tested; fetch-depth: 0 brings the history and the tags.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           # The push goes over SSH with the deploy key, so the build steps
           # never run beside a stored token.
@@ -83,10 +99,30 @@ jobs:
             exit 1
           fi
 
+      # A commit that landed on main after the tested one has its own ci run,
+      # and the release after that run holds both. A main that moves after this
+      # check fails the push below. A failed ls-remote fails the step, so it is
+      # never read as a moved main. The checkout by sha leaves no branch, and
+      # cog.toml allows a bump on main only.
+      - name: Check that main is still at the tested commit
+        id: main
+        env:
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          main=$(git ls-remote --exit-code origin refs/heads/main)
+          if [ "${main%%[[:space:]]*}" != "$TESTED_SHA" ]; then
+            echo "::notice::main has moved on from $TESTED_SHA. The ci run of the newer commit starts the release that holds both."
+            echo "unmoved=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git switch -c main
+          echo "unmoved=true" >> "$GITHUB_OUTPUT"
+
       # cog bump --auto exits 0 and changes nothing when no commit is
       # releasable, so an unmoved HEAD is the signal to stop.
       - name: Bump the version
         id: bump
+        if: steps.main.outputs.unmoved == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -122,13 +158,18 @@ jobs:
           rm -f "$HOME/.ssh/release"
 
       # The notes are cocogitto's changelog section for the tag.
-      # It reads the tags on main's head and skips released ones, so re-running
-      # a run whose release step failed creates only the missing release.
-      - name: Create one GitHub release per tag on main's head
+      # HEAD is the version commit this run made, or else the commit ci tested.
+      # When this step fails after the push, the run after the version commit's
+      # own ci run creates the release, so the step runs on a moved main too.
+      # The tag goes out before the look-up: that run then starts the publish job
+      # again, which publishes only a version the registry lacks.
+      - name: Create one GitHub release per tag on HEAD
+        id: github-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           for tag in $(git tag -l 'v*' --points-at HEAD); do
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
             gh release view "$tag" >/dev/null 2>&1 && continue
             notes="$RUNNER_TEMP/$tag.md"
             cog changelog --at "$tag" > "$notes"
@@ -141,7 +182,7 @@ jobs:
   # so nothing in it can push.
   publish:
     needs: release
-    if: needs.release.outputs.released == 'true' && vars.NPM_PUBLISH == 'true'
+    if: needs.release.outputs.tag != '' && vars.NPM_PUBLISH == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
