@@ -8,8 +8,8 @@ An [OpenClaw](https://github.com/openclaw/openclaw) plugin that picks a model an
 - Level 0 sets your `small_model`, level 1 your `middle_model` and level 2 your `large_model`. A slot you leave unset keeps OpenClaw's model for its level, which then gets the effort alone, as [Models](#models) says.
 - It sets `thinking` from the effort ladder, as [Effort](#effort) says.
 - It sets only a model you assigned.
-- It never overrides a model you chose, nor an effort the spawn or the global config sets. [The rules of the routed spawns](#which-spawns-are-routed) list the model rules, and [Efforts the plugin keeps](#efforts-the-plugin-keeps) lists the effort rules.
-  Under `extended`, [rule 4](#efforts-the-plugin-keeps) replaces the requester's `subagents.thinking`, which OpenClaw applies to a cross-agent spawn.
+- It never overrides a model you chose, nor an effort the spawn or, under `core`, your config sets. [The rules of the routed spawns](#which-spawns-are-routed) list the model rules, and [Efforts the plugin keeps](#efforts-the-plugin-keeps) lists the effort rules.
+  Under `extended`, [rule 3](#efforts-the-plugin-keeps) replaces your global effort for subagents and the requester's `subagents.thinking`, which OpenClaw applies to a cross-agent spawn.
 - Under the default `core` scope, it routes only [the spawn of the requesting agent itself](#the-spawn-of-the-requesting-agent-itself). [Scope](#scope) defines the term.
 - With your grant, it adds a short text on how to brief a subagent to the system context of a main session. [The brief text](#the-brief-text) says how.
 - It fails open. [Fails open](PRIVACY.md#fails-open) says what that means and what OpenClaw can still do.
@@ -128,9 +128,9 @@ Under `extended`, the plugin judges each spawn on its own. [The `extended` scope
 
 ### The spawn of the requesting agent itself
 
-The requester is the agent that makes the `sessions_spawn` call. The target agent is the agent the spawn runs: the one it names in `agentId`, or the requester when it names none. A spawn is the spawn of the requesting agent itself when both hold:
+The requester is the agent that makes the `sessions_spawn` call. The target agent is the agent the spawn runs: the one it names, or the requester when it names none. A spawn is the spawn of the requesting agent itself when both hold:
 
-- It names no `agentId`, or it names the requester's own id. The plugin reads `agentId` [as OpenClaw's tool does](#how-the-plugin-reads-a-spawn). It compares the two ids as OpenClaw normalises them: it trims them, lower-cases them and turns invalid characters into dashes.
+- It names no agent, or it names the requester's own id. A spawn names an agent in `agentId` or, with `collect: true` and no `agentId`, through OpenClaw's `tools.swarm.defaultAgentId`, when that is set. The plugin reads `agentId` [as OpenClaw's tool does](#how-the-plugin-reads-a-spawn). It compares the two ids as OpenClaw normalises them: it trims them, lower-cases them and turns invalid characters into dashes.
 - Its `runtime` is absent or `subagent`.
 
 ## Change the settings
@@ -206,12 +206,8 @@ The routed effort replaces the effort you chose in the calling session. The plug
 The first rule that matches decides. The later rules are not checked.
 
 1. The spawn sets `thinking`. The plugin routes the model and keeps your effort. The line shows `caller effort`.
-2. `agents.defaults.subagents.thinking` is set. It is your global effort for subagents. The plugin routes the model and sets no `thinking`. The line shows `config effort`.
-3. Under `core`, the requesting agent sets `subagents.thinking`. The plugin keeps it, and the line shows `config effort`.
-4. Under `extended`, the requesting agent or the target agent sets `subagents.thinking`. The effort ladder's effort replaces it.
-5. Otherwise the effort ladder sets the effort.
-
-Under `extended` with both a global value and a per-agent value, rule 2 decides. The plugin sets no `thinking`, and OpenClaw's own precedence applies the per-agent value.
+2. Under `core`, `agents.defaults.subagents.thinking`, your global effort for subagents, or the requesting agent's `subagents.thinking` is set. The plugin routes the model and sets no `thinking`. The line shows `config effort`. With both set, OpenClaw's own precedence applies the per-agent value.
+3. Otherwise the effort ladder sets the effort. Under `extended`, it replaces the global value and a `subagents.thinking` of the requesting agent or the target agent.
 
 With an unset slot and a kept effort, there is nothing to set. The plugin returns nothing and still logs the line.
 
