@@ -220,7 +220,18 @@ jobs:
             exit 1
           fi
 
+      # npm accepts a version minutes before the look-up above can see it, so the
+      # run after the version commit's ci can send that version again. npm then
+      # answers E409, and the version needs nothing more.
       - name: Publish to npm
         if: steps.registry.outputs.published == 'false'
         working-directory: packages/model-router
-        run: npm publish --provenance --access public --ignore-scripts
+        run: |
+          if output=$(npm publish --provenance --access public --ignore-scripts 2>&1); then
+            echo "$output"
+          elif grep -q 'Cannot publish over previously staged version' <<< "$output"; then
+            echo "::notice::npm already has this version and still processes it."
+          else
+            echo "$output"
+            exit 1
+          fi
