@@ -28,7 +28,7 @@ commit-msg:
     # git commit -v puts the diff below a scissors line, and a removed line there
     # is no part of the message.
     - name: secretlint
-      run: sed '/^. -* >8 -*$/,$d' {1} | node_modules/.bin/secretlint --stdinFileName=commit-message
+      run: sed '/^. -\{24\} >8 -\{24\}$/,$d' {1} | node_modules/.bin/secretlint --stdinFileName=commit-message
       fail_text: "write a home path from ~, take a key out; .secretlintrc.yaml lists the shapes. No such file: run npm ci"
     # npm does not carry cog, so a clone without it commits unchecked.
     - name: cog

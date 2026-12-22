@@ -10,7 +10,7 @@ The bans of [Commits and pull requests](../../../AGENTS.md#commits-and-pull-requ
 
 ## Before you push
 
-1. Run every command of [Build and check](../../../CONTRIBUTING.md#build-and-check), and its Hermes Python tests only when you touched that plugin.
+1. With nothing left uncommitted, because the checks read the files on disk and not the commit, run every command of [Build and check](../../../CONTRIBUTING.md#build-and-check), and its Hermes Python tests only when you touched that plugin.
 2. Run `cog check --from-latest-tag`.
 
 ## Write the pull request text

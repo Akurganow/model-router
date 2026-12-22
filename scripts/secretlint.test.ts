@@ -27,8 +27,8 @@ test("each pattern of .secretlintrc.yaml finds its fault", () => {
 		{ cwd: ROOT, encoding: "utf8", input: FAULTS.join("\n"), timeout: 30_000 },
 	);
 	const [result] = JSON.parse(run.stdout) as [{ messages: Message[] }];
-	const found = result.messages
+	const lines = result.messages
 		.filter(({ messageId }) => messageId === "PATTERN")
-		.map(({ loc }) => FAULTS[loc.start.line - 1]);
-	assert.deepEqual(found, FAULTS);
+		.map(({ loc }) => loc.start.line);
+	assert.deepEqual(lines, [1, 2, 3, 4, 5, 6, 7, 8]);
 });
