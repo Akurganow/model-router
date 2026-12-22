@@ -3,6 +3,20 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.8 - 2026-12-22
+#### Bug Fixes
+- ignore a server delay that reaches the routing limit (444b155)
+#### Documentation
+- state the two backoff waits that can happen (e887e12)
+#### Continuous Integration
+- take npm's second wording too, and say what a rerun cannot repair (787468c)
+- accept a version that npm still processes (be48c07)
+#### Refactoring
+- compare the server delay with the routing limit itself (0e7a0a5)
+
+- - -
+
+
 ## v0.32.7 - 2026-12-22
 #### Bug Fixes
 - (**hermes**) say that a delegation profile overrides the effort too (c8c6901)
