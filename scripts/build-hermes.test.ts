@@ -116,7 +116,7 @@ test("the models setting is a plain string with the shared label and text, and n
 		type: "str",
 		label: "Scoring models",
 		description:
-			"The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as {typesafe:jev-latest, openai:gpt-6-luna}; a provider with no entry uses its default.",
+			"The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as typesafe:jev-latest, openai:gpt-6-luna; a provider with no entry uses its default.",
 	});
 });
 

@@ -138,8 +138,12 @@ So the job runs against the latest release, to catch a release that moves one.
 No workflow starts a Hermes session, and this job calls no model and sets no key.
 
 **Publication.**
-The release workflow's `publish` job runs after a release, with npm trusted publishing and no stored token.
-It publishes only while the `NPM_PUBLISH` variable is `true` and the registry lacks the version, so a rerun does nothing.
+The release workflow waits until the whole `ci` run of a push to `main` has passed, and releases the commit that run tested, or leaves it to the `ci` run of a newer commit on `main`.
+The version commit has a `ci` run of its own, and the release run after it creates a missing GitHub release and starts the `publish` job again.
+When the newest version is still missing on GitHub or npm, re-run the `ci` run of its version commit, within the 30 days GitHub allows.
+A version that npm accepted and never shows needs a new version instead.
+The `publish` job uses npm trusted publishing and no stored token.
+It publishes only while the `NPM_PUBLISH` variable is `true` and npm has not accepted the version yet, so a rerun does nothing.
 [Publishing to npm](../CONTRIBUTING.md#publishing-to-npm) has the conditions and the first publication by hand.
 
 **Download cache.**
@@ -157,21 +161,16 @@ A pull request's run saves only to its own scope, which `main` never reads, so t
 The Hermes clone, `hermes plugins install`, which builds Hermes's own runtime with its own uv cache, the tool downloads of the setup actions, `npm audit` and `npm audit signatures` still need the network.
 
 **Owner-setup scan.**
-The repository is public.
-The `scan` job checks the added lines of a pull request and every generated file for two markers.
-One is an absolute home path, in the macOS, Linux or Windows form, also after `file://`.
-The other is a key-shaped string with the `sk-` or `Bearer` prefix that the redaction in `src/core/brief/brief.ts` masks.
-The scan keeps these two of the redaction's shapes because the others, such as a password in a URL, also match the repository's own texts.
-A new shape joins the scan only when no text in the repository has to contain it.
-Paths written from `~` pass.
-The `Bearer` rule departs from the redaction on purpose.
-The redaction masks any token after `Bearer`, in any case.
-The scan also ignores case, but it needs a token of 16 or more characters with a digit.
-Without that, the manifest's "the bearer token" and the masked form `Bearer ***` would fail it.
-When a push names a base the clone lacks, the scan reads what HEAD adds over its merge base with `origin/main`.
-When that merge base is HEAD itself, or `origin/main` is absent, it reads only the last commit, and its note says so.
-Run locally without `--base`, the scan reads what the branch adds over its merge base with `origin/main`.
-The builder rewrites generated files whole, so the scan reads each of them in full.
+The repository is public, so no file and no commit message may hold a contributor's home path or a key.
+[secretlint](https://github.com/secretlint/secretlint) looks for them, because its releases keep the token shapes of many services up to date.
+`.secretlintrc.yaml` adds home paths and some key shapes that its preset misses, and allows the one invented login that `calibration.jsonl` quotes.
+Pull requests land with merge commits, so a line that one commit adds and the next removes stays in the history.
+So the hooks of `lefthook.yml` read the staged files and the message before the commit exists.
+The `scan` job and `npm run check` read only the files as they stand: they find neither such a line nor a message from a clone without the hooks.
+Both read the generated files too, because a build could carry such a fact into them.
+Some things pass unread: secretlint's two own files, a binary file such as an image, the target of a symbolic link, and what follows a `secretlint-disable` comment.
+`git cherry-pick` and `git revert` run no pre-commit hook.
+A hit names the file and the line and masks the match and the name of its pattern, because CI logs are public.
 
 ## What this repository does not take from pegboard
 
@@ -184,7 +183,7 @@ Its release counts the commits and builds that touch a package's paths.
 A build that lands in a later commit leaves the earlier commit with nothing to release.
 Here `cog bump` rebuilds everything in the version commit, and one version covers every plugin.
 No package's build can land in a later commit, so no per-commit run is needed.
-The local `commit-msg` hook from `cog.toml` stays, and CI adds no message check ([CONTRIBUTING.md](../CONTRIBUTING.md#commits)).
+The local `commit-msg` hook of `lefthook.yml` checks the format, and CI adds no message check ([CONTRIBUTING.md](../CONTRIBUTING.md#commits)).
 
 **Icons rendered from SVG.**
 Pegboard keeps an SVG source for each icon and renders the PNG on every build with one pinned renderer.

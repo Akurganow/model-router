@@ -1,6 +1,6 @@
 {
 	"name": "@akurganow/model-router",
-	"version": "0.32.5",
+	"version": "0.32.8",
 	"private": false,
 	"type": "module",
 	"description": "Routes OpenClaw and Oh My Pi subagents to a small, middle or large model and an effort that fit the task.",
@@ -79,7 +79,7 @@
 			},
 			"models": {
 				"type": "string",
-				"description": "The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as {typesafe:jev-latest, openai:gpt-6-luna}; a provider with no entry uses its default."
+				"description": "The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as typesafe:jev-latest, openai:gpt-6-luna; a provider with no entry uses its default."
 			}
 		}
 	},

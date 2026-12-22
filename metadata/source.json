@@ -1,7 +1,7 @@
 {
 	"$schema": "./source.schema.json",
 	"name": "model-router",
-	"version": "0.32.5",
+	"version": "0.32.8",
 	"license": "MIT",
 	"homepage": "https://github.com/Akurganow/model-router",
 	"repository": "https://github.com/Akurganow/model-router",
@@ -59,7 +59,7 @@
 	},
 	"models": {
 		"title": "Scoring models",
-		"description": "The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as {typesafe:jev-latest, openai:gpt-6-luna}; a provider with no entry uses its default."
+		"description": "The scoring model per provider as provider:model entries for typesafe, openai, google or perplexity, such as typesafe:jev-latest, openai:gpt-6-luna; a provider with no entry uses its default."
 	},
 	"keys": {
 		"typesafe": {
