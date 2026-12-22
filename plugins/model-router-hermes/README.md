@@ -110,7 +110,7 @@ The tool is read-only, so you, or the agent on your word, set `models`. Use the 
 hermes config set --force plugins.entries.model-router-hermes.settings.models 'typesafe:jev-latest, openai:gpt-6-luna'
 ```
 
-In the command and in `config.yaml`, write the entries without braces, because Hermes reads a value in braces as YAML, where an entry is a key with no value. Without `--force`, the command refuses text over a stored object. A model name with a comma, a quote or a brace goes into the settings form, as a JSON object.
+In the command and in `config.yaml`, write the entries in quotes and without braces, because Hermes reads a value in braces as YAML, where an entry is a key with no value. Without `--force`, the command refuses text over a stored object. A model name with a comma, a quote or a brace goes into the settings form, as a JSON object.
 
 The plugin reads `models` at each task. The Python passes the stored value to the Node step, which decides whether it is valid and answers with its verdict. The Python reads the verdict and nothing else about the value. The plugin sends only the entry of the provider in force, so one value serves every `provider` setting.
 
@@ -172,7 +172,7 @@ Your `delegation` section outranks the delegating model, and both outrank the sc
 
 | Rank | Model | Effort |
 | --- | --- | --- |
-| 1 | `model`, `provider`, `base_url`, `api_key` or `profile` set in the `delegation` section. The plugin changes no model, and the line shows `subagent model set`. | A non-empty `delegation.reasoning_effort`. The plugin sets no effort, and the line shows `config effort`. |
+| 1 | `model`, `provider`, `base_url`, `api_key` or `profile` set in the `delegation` section. The plugin changes no model, and the line shows `subagent model set`. | That `profile`'s own effort, else a non-empty `delegation.reasoning_effort`. The plugin sets no effort, and a routed line shows `config effort`. |
 | 2 | The task's `level`. The task takes that level's model, unscored, and carries no line while that model is set. | The task's `reasoning_effort`. Every route of the task carries it, a skipped one too, and a routed line shows `caller effort`. |
 | 3 | The level the scoring model picks. | The effort ladder's effort for that level and the work level. |
 | 4 | | None, for a task with a `level` and no effort above. Hermes gives it the parent's effort. |
