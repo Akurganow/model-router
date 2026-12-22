@@ -3,6 +3,14 @@ All notable changes to this project will be documented in this file. See [conven
 
 - - -
 
+## v0.32.10 - 2026-12-22
+#### Bug Fixes
+- say when a key is in memory and what omp keeps with a decision (8b7d4e2)
+- make the policies, guides and manifests say what the code does (fe31c6a)
+
+- - -
+
+
 ## v0.32.9 - 2026-12-22
 #### Bug Fixes
 - (**omp**) keep a persistent thinking level the user set (fd57039)
