@@ -131,10 +131,12 @@ and efforts of yours that it keeps. The plugin
 [fails open](docs/providers.md#fails-open): a task it cannot score runs as it
 would without the plugin. In Oh My Pi, OpenClaw and Hermes Agent,
 [a level with no model](docs/providers.md#a-slot-with-no-model) keeps the model
-the harness gives it. It still gets the effort, unless you set one.
+the harness gives it. It still gets the routed effort, with the exceptions
+that its guide lists.
 
-Only the Hermes Agent plugin starts a program: Hermes's own Node, once for each
-task it scores. The other three start none.
+Only the Hermes Agent plugin starts a program, Hermes's own Node, as
+[its privacy policy](plugins/model-router-hermes/PRIVACY.md#the-program-the-plugin-starts)
+says.
 
 ## What leaves the machine
 

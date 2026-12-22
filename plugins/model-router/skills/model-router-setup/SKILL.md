@@ -136,7 +136,7 @@ When the person wants another scoring model for one provider, follow these steps
   - The Perplexity key: the setting `perplexity_api_key` or the variable `PERPLEXITY_API_KEY`. Get it at https://console.perplexity.ai.
   - The OpenRouter key: the setting `openrouter_api_key` or the variable `OPENROUTER_API_KEY`. Get it at https://openrouter.ai.
 - The key of the chosen provider serves the direct path and the provider's US path, and the OpenRouter key serves the gateway path and OpenRouter's US path.
-- The plugin reads a key only for a holder the `provider` and `gateway` values allow. Each key goes only to the company that issued it.
+- The plugin reads a key only for a holder the `provider` and `gateway` values allow. Each key goes only to the company it is stored for.
 - The desktop app cannot set a plugin's key yet, and a saved key can read back as empty after a restart. The workaround is the variable in the `env` block of the user settings file, `~/.claude/settings.json`.
 - A variable in that file reaches the environment of every process Claude Code starts, and the key sits there in plain text. Say so when the person chooses it.
 - The plugin reads a key when it loads, so a key change reaches it after the plugin reloads or in a new session.

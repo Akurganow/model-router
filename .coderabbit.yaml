@@ -7,6 +7,7 @@ reviews:
     - "!plugins/model-router/hooks/register.js"
     - "!plugins/model-router-omp/extension/index.js"
     - "!plugins/model-router-openclaw/index.js"
+    - "!plugins/model-router-openclaw/setup-api.js"
     # The Hermes plugin's manifest, constants and Node bundle are generated from src/ and metadata/, so the review reads those.
     - "!plugins/model-router-hermes/route.mjs"
     - "!plugins/model-router-hermes/plugin.yaml"

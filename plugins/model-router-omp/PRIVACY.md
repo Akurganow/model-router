@@ -2,7 +2,7 @@
 
 model-router for Oh My Pi is a plugin published by Akurganow. This policy says
 what the plugin sends, where it goes, and what the plugin keeps. Effective
-2026-12-18.
+2026-12-22.
 
 ## Where requests go
 
@@ -78,7 +78,8 @@ OpenRouter out when your global `gateway` is `auto` or `openrouter-first`. For
 supply a key through its `.env` file, as
 [What the plugin stores](#what-the-plugin-stores) says.
 
-Each key goes only to the host above of the company that issued it, as
+Each key goes only to the host above of the company it is stored for, whoever
+issued it, as
 [Keys](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#keys)
 explains.
 
@@ -101,17 +102,15 @@ names for each request. The JSON body holds:
 - the role text, the request's `role` field:
   - for the bundled `task` agent, one fixed text that ships with the plugin
   - for every other routed agent, its description as omp discovers it, a
-    `task` agent you define included. The plugin masks the token-shaped
-    strings that
-    [The task text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-task-text)
-    lists, collapses whitespace and cuts it to 500 characters
+    `task` agent you define included. The plugin condenses and masks it like
+    the task text, collapses whitespace and cuts it to 500 characters
   - a missing or blank description sends `An agent with no description.`
   - under the default scope only the bundled `task` agent is routed
   - [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text)
     says why the text is fixed
-- the item's `name` as the description, masked, collapsed and cut like the
-  agent's description, or an empty description when it has none
-- the model of the endpoint and two scoring questions, `tier` and `work`, as
+- the item's `name` as the description, prepared like the agent's
+  description, or an empty description when it has none
+- the model of the endpoint and the scoring questions, as
   [The request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request)
   lists them
 
@@ -166,10 +165,12 @@ The companies' own pages are linked at
 
 ## What the plugin stores
 
-The plugin keeps no file of its own. In memory it holds up to 64 routing
-decisions, each a level, an effort and its routing line. A decision leaves when its
-subagent spawns, when its task call ends before omp reports the subagent's id,
-or when newer decisions push it out.
+The plugin keeps no file of its own. It opens two files itself: omp's plugins
+lockfile and, when it loads, its own `package.json`, for the name by which omp
+keys its settings. In memory it holds up to 64 routing decisions, each a level,
+an effort and its routing line. A decision leaves when its subagent spawns, when
+its task call ends before omp reports the subagent's id, or when newer decisions
+push it out.
 
 It holds a key in memory only while it checks whether to route and while it
 sends a request. It reads a key only for a company that the `provider` and
@@ -177,9 +178,8 @@ sends a request. It reads a key only for a company that the `provider` and
 id, `typesafe`, `openai`, `google`, `perplexity` or `openrouter`. When that is
 empty or, from omp 18.13.2, a stored login, it reads the environment variable
 `TYPESAFE_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY` or
-`OPENROUTER_API_KEY`. It sends each key only to its own company's host above.
-It does not read `GOOGLE_API_KEY`. It reads no other environment variable, and
-it runs no program.
+`OPENROUTER_API_KEY`. It does not read `GOOGLE_API_KEY`. It reads no other
+environment variable, and it runs no program.
 
 When you choose a value in the plugin's dialog or give a command, the plugin
 writes your global `provider`, `gateway` or `scope` plugin setting through omp.
@@ -197,9 +197,8 @@ can also pick which of your allowed paths receives it.
 When a batch arrives, and again as each routed subagent starts, the plugin
 reads its `provider`, `gateway` and `scope` settings through omp's plugin settings, which
 include the project's value. It also reads omp's plugins lockfile for your
-global values of them, and reads a missing lockfile as empty. The lockfile is the only
-file the plugin reads itself. When either read fails, the plugin skips routing
-and sends nothing. At the same
+global values of them and of `models`, and reads a missing lockfile as empty.
+When either read fails, the plugin skips routing and sends nothing. At the same
 points it reads omp's settings `modelRoles`, `task.agentModelOverrides`,
 `task.disabledAgents`, `task.maxEffort`, `task.maxEffortByModel` and
 `task.enableEffort`, and the source, declared models and description of each
@@ -211,8 +210,9 @@ model patterns and the model role omp sends with the spawn, and the item's
 `effort`. It also checks whether the `smol`, `midl` and `slow` roles
 resolve to a model. For each batch it also reads omp's
 `extensionHandlers.toolCallTimeoutMs` setting, to fit its scoring time into
-it. Nothing from these leaves your machine, except the
-role text of each routed agent, which the request carries as described above.
+it. Nothing from these leaves your machine, except the role text of each routed
+agent and the scoring model that `models` names for the provider, which the
+request carries as described above.
 
 The routing lines the plugin prints per batch go to your omp notifications, or to
 standard error when omp has no UI. The setup skill changes only what you

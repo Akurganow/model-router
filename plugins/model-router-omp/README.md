@@ -369,12 +369,12 @@ For each routed item, the plugin sends an HTTPS POST to the first path of the `g
 
 The request body holds:
 
-- The item's task text, its `solutionSpace` when it is text that is not blank, and the batch `context`. The solution space follows the task text and is masked with it. Together they stay within 12,000 characters, and the context takes at most 3,000 of them.
-- The item's name, masked like the task text and sent as the description.
-- The role text: the bundled `task` agent sends one fixed text, and every other agent sends its description, masked and cut to 500 characters. [The privacy policy](PRIVACY.md) has the details, and [the fixed role text](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text) says why.
-- The model of the endpoint and two fixed questions: one about judgment and one about work.
+- The item's task text, its `solutionSpace` when it is text that is not blank, and the batch `context`. The solution space follows the task text and is prepared with it. Together they stay within 12,000 characters, and the context takes at most 3,000 of them.
+- The item's name, sent as the description and cut to 500 characters.
+- The role text: the bundled `task` agent sends one fixed text, and every other agent sends its description, cut to 500 characters. [The privacy policy](PRIVACY.md) has the details, and [the fixed role text](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text) says why.
+- The model of the endpoint and the fixed scoring questions.
 
-Before sending, the plugin condenses the task text. It replaces each fenced code block with a line count, and it masks token-shaped strings, as [The task text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-task-text) lists.
+Before sending, the plugin condenses and masks the task text, the solution space, the context, the name and the description, as [The task text](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-task-text) says.
 
 Under `extended`, the descriptions and task text of your user, project and plugin agents leave too. The request leaves when omp prepares the `task` call, before omp's approval gate runs. [The rest of the privacy policy](PRIVACY.md) has the full list, the project scope risks and the key handling.
 
@@ -386,7 +386,8 @@ The plugin reads:
 
 - omp's settings: `modelRoles`, `task.agentModelOverrides`, `task.disabledAgents`, `task.maxEffort`, `task.maxEffortByModel`, `task.enableEffort` and `extensionHandlers.toolCallTimeoutMs`.
 - The model patterns and the model role omp sends with each spawn, and the `effort` of each item.
-- Its own `provider`, `gateway` and `scope` plugin settings, through omp's plugin settings loader, and the plugins lockfile that holds your global values. A project value may only narrow `gateway`, and may set `scope` both ways, as [Provider and gateway](#provider-and-gateway) and [Scope](#scope) say.
+- Its own `provider`, `gateway`, `scope` and `models` plugin settings, through omp's plugin settings loader, and the plugins lockfile that holds your global values. A project value may only narrow `gateway`, and may set `scope` both ways, as [Provider and gateway](#provider-and-gateway) and [Scope](#scope) say.
+- The name in its own `package.json`, by which omp keys its settings.
 - Whether omp has a model for the `smol`, `midl` and `slow` roles.
 - The agent list, with each agent's source, models and description, through `pi.pi.discoverAgents`.
 - The items and the batch `context` of each `task` call.
@@ -394,7 +395,7 @@ The plugin reads:
 
 The plugin writes:
 
-- The global `provider`, `gateway` or `scope` plugin setting, when you pick a value in its dialog or give a command.
+- The global `provider`, `gateway` or `scope` plugin setting, when you pick a value in its dialog or give a command, and the global `models` setting, when you ask the agent to write it.
 
 The plugin writes nothing else and starts no program.
 

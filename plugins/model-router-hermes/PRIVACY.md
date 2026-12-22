@@ -2,7 +2,7 @@
 
 model-router for Hermes Agent is a plugin published by Akurganow. This policy
 says what the plugin sends, where it goes, and what the plugin keeps. Effective
-2026-12-18.
+2026-12-22.
 
 ## Where requests go
 
@@ -64,7 +64,8 @@ no model set, each routed task is still sent for scoring, as
 [The provider and the gateway](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-provider-and-the-gateway)
 gives the fallback rules.
 
-Each key goes only to the host above of the company that issued it, as
+Each key goes only to the host above of the company it is stored for, whoever
+issued it, as
 [Keys](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#keys)
 explains.
 
@@ -90,13 +91,12 @@ JSON body holds:
   [model-choice.md](https://github.com/Akurganow/model-router/blob/main/plugins/model-router/docs/model-choice.md#the-fixed-role-text)
   says why the text is fixed
 - the task's `description` parameter, when the delegating model sets one, or
-  an empty description. The plugin masks its token-shaped strings as it masks
-  the task text, turns each run of whitespace into one space, and cuts it to
-  500 characters. A private name in a description still leaves your
-  machine, as
+  an empty description. The plugin condenses and masks it like the task text,
+  turns each run of whitespace into one space, and cuts it to 500 characters.
+  A private name in a description still leaves your machine, as
   [Descriptions and private names](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#descriptions-and-private-names)
   says
-- the model of the endpoint and the two scoring questions, as
+- the model of the endpoint and the scoring questions, as
   [The request](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-request)
   lists them
 
@@ -111,15 +111,15 @@ no request. That list is the whole request, and
 
 ## The program the plugin starts
 
-The plugin starts one Node program, `route.mjs`, for each task it routes. It also
-starts it once for each task that sets a `level`, to read the verdict on `models`.
-That run gets only the stored `models` value, sends no key and makes no request. It
-uses Hermes's own Node and never the Node on `PATH`. The program makes the
-requests above.
+The plugin starts one Node program, `route.mjs`, for each task it scores. It also
+starts it once for each task that sets a `level` and for each call of the config
+tool, to check the stored `models` value. That run gets only this value, gets no
+key and makes no request. The plugin uses Hermes's own Node and never the Node
+on `PATH`. The program makes the requests above.
 
-- The plugin hands the program the task text, the context, the description
-  and the keys on standard input. A key never appears in the program's environment or
-  arguments.
+- The plugin hands the program the task text, the context, the description, its
+  settings and the keys on standard input. A key never appears in the program's
+  environment or arguments.
 - The program's environment holds only `PATH`, `HOME`, `TMPDIR`,
   `SYSTEMROOT`, the proxy variables `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`
   in both cases, `NODE_EXTRA_CA_CERTS`, `SSL_CERT_FILE` and
@@ -127,7 +127,7 @@ requests above.
   turns Node's proxy support on, as [Node](README.md#node) details.
 - The program answers with one line of JSON on standard output. The plugin
   discards its standard error.
-- The program ends after one task.
+- The program ends after one answer.
 
 ## Requests and billing
 
@@ -169,12 +169,11 @@ programs you do not trust.
 
 At each task the plugin reads its own settings through Hermes: `provider`,
 `gateway`, `models`, `small_model`, `middle_model` and `large_model`. It reads the task's
-`description`, `reasoning_effort` and `level` parameters. Of those, only the
-description leaves your machine, in the request. It also reads the `delegation`
-section of Hermes's configuration, which Hermes passes with the task. It uses
-`model`, `provider`, `base_url`, `api_key`, `profile` and `reasoning_effort`
-to decide whether to route. The plugin reads `api_key` only to see whether it is
-set. The value never enters a request, a log line or the program above. The
+`description`, `reasoning_effort` and `level` parameters. It also reads the
+`delegation` section of Hermes's configuration, which Hermes passes with the
+task. It uses `model`, `provider`, `base_url`, `api_key`, `profile` and
+`reasoning_effort` to decide whether to route. The plugin reads `api_key` only to
+see whether it is set. The value never enters a request, a log line or the program above. The
 plugin hands the `delegation` section without `service_tier`, `instructions` and
 `toolsets` back to Hermes as the base of the route, as Hermes's own default
 backend does, with a model, a provider and an effort changed when it routes.
@@ -186,8 +185,9 @@ Hermes's own OpenRouter, OpenAI and Gemini providers and its Perplexity web
 search read the same keys, and a key you save for the plugin may serve your own
 Hermes session too. [Keys](README.md#keys) says how, and how to keep another
 provider. The plugin sets the model and provider you named in a slot on the task. Of the
-settings, the task parameters and the `delegation` section, only the role text
-leaves your machine, in the request, as described above.
+settings, the task parameters and the `delegation` section, only the description
+and the scoring model that `models` names for the provider leave your machine, in
+the request, as described above.
 
 The `model_router_config` tool only reads.
 [The config tool](https://github.com/Akurganow/model-router/blob/main/docs/providers.md#the-config-tool)
