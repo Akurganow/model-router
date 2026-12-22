@@ -180,10 +180,7 @@ export const readTimeoutSetting = (
 	settings: unknown,
 ): unknown => read(lookup, "extensionHandlers.toolCallTimeoutMs", settings);
 
-type Config = Pick<
-	Facts,
-	"roles" | "overrides" | "disabled" | "maxEffort" | "effortEnabled"
->;
+type Config = Omit<Facts, "scope" | "agents" | "models" | "modelOf">;
 
 // The effort settings close no gate. A ceiling that cannot be read reads as null, no omp value, so omp's effort stays.
 // A per-task effort setting that is not true counts as off: omp still lets the item's effort win when it is on.
@@ -195,8 +192,9 @@ export function readConfig(
 	const overrides = read(lookup, "task.agentModelOverrides", settings);
 	const disabled = read(lookup, "task.disabledAgents", settings);
 	const maxEffort = read(lookup, "task.maxEffort", settings, null);
+	const modelCaps = read(lookup, "task.maxEffortByModel", settings, null);
 	const effortEnabled = read(lookup, "task.enableEffort", settings) === true;
 	return isRecord(roles) && isRecord(overrides) && Array.isArray(disabled)
-		? { roles, overrides, disabled, maxEffort, effortEnabled }
+		? { roles, overrides, disabled, maxEffort, modelCaps, effortEnabled }
 		: undefined;
 }

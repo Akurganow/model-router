@@ -362,7 +362,7 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-omp#omp
 
 - A `model` that a `before_subagent_spawn` handler returns replaces the spawn's patterns, and omp expands it like a configured role.
   A role alias with a level suffix, such as `@smol:high`, expands to every pattern of the role with `:high` appended.
-- omp reads the text after a pattern's last colon as a level when it is `inherit`, `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` or `auto`, or a prefix of two characters or more that names one of the first eight only, such as `hi`, `med` or `xhi`.
+- omp reads the text after a pattern's last colon as a level when it is `auto`, or when it is `inherit`, `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` or, from omp 19.6.0, `persistent`, or a prefix of two characters or more that names only one of these, such as `hi`, `med` or `xhi`.
   The match is case-sensitive.
   Any other suffix, such as `:free` or `:8b`, stays part of the model id.
   The role and pattern paths pass `MAX_THINKING_SUFFIX_OPTIONS`, so `:max` and `:auto` parse there.
@@ -371,7 +371,10 @@ Evidence: [wiki](https://github.com/Akurganow/model-router/wiki/Evidence-omp#omp
 - omp passes the item's `effort` on only while `task.enableEffort` is on, and that setting defaults to off.
   The plugin therefore counts an item's `effort` as the caller's only while the setting reads `true`.
 - `task.maxEffort` takes `minimal`, `low`, `medium`, `high`, `xhigh` or `max`, and defaults to `max`.
-  omp applies it only to the item's `effort` or a per-call model, not to a level the spawn hook sets.
+  From omp 19.4.3, `task.maxEffortByModel`, a record in the config file only, lowers it for one model.
+  The longest key that occurs in the model's `provider/id` counts, in any letter case, and omp drops an entry whose value it does not define.
+  omp applies both only to the item's `effort` or a per-call model, not to a level the spawn hook sets.
+- From omp 19.8.5, omp caps a level the spawn hook sets at the parent's thinking level, and from 19.8.7 only while `task.capEffortAtParent` is on, its default.
 - The bundled `task` agent runs at `auto`, which lets omp pick the effort per prompt, and `sonic` at `medium`.
 - The spawn event's `patterns` are the expanded model patterns omp would spawn with.
   omp fills them from the spawn policy's model override, so the list can be empty.

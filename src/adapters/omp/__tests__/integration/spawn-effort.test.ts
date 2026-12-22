@@ -416,6 +416,47 @@ test("extended: level 1 with a set middle role gives a bundled scout that role a
 	]);
 });
 
+// The small slot's model is prov/small, and level 0 gives it high. Level 1 has no set role and gives medium.
+const MODEL_CEILINGS: readonly [
+	name: string,
+	byModel: Record<string, unknown>,
+	model: string | readonly string[],
+	level?: 0 | 1,
+	maxEffort?: string,
+][] = [
+	["in any letter case", { "PROV/Small": "medium" }, "@smol:medium"],
+	["under a lower one", { small: "medium" }, "@smol:low", 0, "low"],
+	[
+		"at the longest key",
+		{ small: "low", "prov/small": "medium" },
+		"@smol:medium",
+	],
+	["of another model", { large: "low" }, "@smol:high"],
+	[
+		"past a value omp drops",
+		{ "prov/small": "turbo", small: "med" },
+		"@smol:medium",
+	],
+	["below low", { small: "minimal" }, "@smol"],
+	[
+		"at the first pattern with a model",
+		{ gone: "minimal", parent: "low" },
+		["prov/gone:low", "prov/Parent:low"],
+		1,
+	],
+];
+
+for (const [name, byModel, model, level = 0, maxEffort] of MODEL_CEILINGS)
+	test(`a ceiling for one model, ${name}, gives ${model}`, async () => {
+		world.config["task.maxEffort"] = maxEffort;
+		world.config["task.maxEffortByModel"] = byModel;
+		world.resolvable.add("prov/Parent");
+		createExtension(world.imports)(world.pi);
+		await world.toolCall("c", { tasks: [{ task: `level${level}` }] });
+		const patterns = ["prov/gone", "prov/Parent"];
+		assert.deepEqual((await world.spawn("c:0", { patterns }))?.model, model);
+	});
+
 test("a ceiling lowered after the batch caps the spawn and says so", async () => {
 	createExtension(world.imports)(world.pi);
 	await world.toolCall("c", { tasks: [{ task: "level0 work2" }] });
@@ -427,20 +468,24 @@ test("a ceiling lowered after the batch caps the spawn and says so", async () =>
 	assert.deepEqual(world.notes.slice(1), [`model-router ${entry(0, "low")}`]);
 });
 
-test("a ceiling omp cannot read keeps omp's effort", async () => {
-	const lookup = (id: string) =>
-		id === "task.maxEffort"
-			? {
-					get: () => {
-						throw new Error("boom");
-					},
-				}
-			: world.imports.lookup(id);
-	createExtension({ ...world.imports, lookup })(world.pi);
-	await world.toolCall("c", { tasks: [{ task: "level0" }] });
-	assert.equal(world.notes[0], `model-router ${entry(0, "config effort")}`);
-	assert.equal((await world.spawn("c:0", { patterns: PLAIN }))?.model, "@smol");
-});
+for (const broken of ["task.maxEffort", "task.maxEffortByModel"])
+	test(`a ${broken} omp cannot read keeps omp's effort`, async () => {
+		const lookup = (id: string) =>
+			id === broken
+				? {
+						get: () => {
+							throw new Error("boom");
+						},
+					}
+				: world.imports.lookup(id);
+		createExtension({ ...world.imports, lookup })(world.pi);
+		await world.toolCall("c", { tasks: [{ task: "level0" }] });
+		assert.equal(world.notes[0], `model-router ${entry(0, "config effort")}`);
+		assert.equal(
+			(await world.spawn("c:0", { patterns: PLAIN }))?.model,
+			"@smol",
+		);
+	});
 
 for (const [name, item, enableEffort] of [
 	["a gate that closes at spawn skips level 1 too", { task: "level1" }],

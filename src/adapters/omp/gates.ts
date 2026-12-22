@@ -60,9 +60,10 @@ export async function openBatch(
 	if (config === undefined) return { closed: UNREADABLE };
 	const agents = await discover(pi, ctx);
 	const models = slotRecord((slot) => slotModel(ctx, slot));
+	const modelOf = (spec: string) => resolved(ctx, spec);
 	return {
 		attempts,
-		facts: { ...config, scope: settings.scope, agents, models },
+		facts: { ...config, scope: settings.scope, agents, models, modelOf },
 	};
 }
 
@@ -75,14 +76,15 @@ export async function openBatch(
  */
 export function slotModel(ctx: Context, slot: Slot): SlotModel {
 	const role = ROLE_MARK + ROLE_NAMES[slot];
-	return slotState(resolves(ctx, role) ? role : undefined);
+	return slotState(resolved(ctx, role) === undefined ? undefined : role);
 }
 
-function resolves(ctx: Context, role: string): boolean {
+function resolved(ctx: Context, spec: string): string | undefined {
 	try {
-		return ctx.models.resolve(role) !== undefined;
+		const model = ctx.models.resolve(spec);
+		return model && `${model.provider}/${model.id}`;
 	} catch {
-		return false;
+		return undefined;
 	}
 }
 

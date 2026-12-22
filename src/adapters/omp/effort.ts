@@ -2,6 +2,7 @@ import type { Effort } from "#core/decision/ladder.ts";
 import { routedLine } from "#core/output/line.ts";
 import { CALLER_EFFORT, CONFIG_EFFORT } from "#core/output/reasons.ts";
 import type { Level } from "#core/parts/part.ts";
+import { isRecord } from "#utils/guards.ts";
 import { type Facts, ROLE_MARK } from "./items.ts";
 
 // A slot with no model keeps the agent's model, so a spawn with no model patterns leaves nothing to put a level on.
@@ -18,12 +19,23 @@ const SELECTORS = [
 	"high",
 	"xhigh",
 	"max",
+	"persistent",
 ] as const;
 const AUTO = "auto";
 const MIN_PREFIX = 2;
-// The values of `task.maxEffort`, weakest first. A ceiling below `low` leaves the ladder no level.
+// The ceilings omp takes in `task.maxEffort` and `task.maxEffortByModel`, weakest first. A ceiling below `low` leaves the ladder no level.
 const CEILINGS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
 const LOWEST = CEILINGS.indexOf("low");
+
+// omp reads an effort by its full name, or by a prefix of two characters or more that names one value only.
+function named<T extends string>(
+	values: readonly T[],
+	text: string,
+): T | undefined {
+	if (text.length < MIN_PREFIX) return undefined;
+	const found = values.filter((value) => value.startsWith(text));
+	return found.length === 1 ? found[0] : undefined;
+}
 
 /**
  * Returns true when omp reads the text after a pattern's last colon as a
@@ -35,12 +47,7 @@ export function carriesLevel(pattern: string): boolean {
 	const colon = pattern.lastIndexOf(":");
 	if (colon < 0) return false;
 	const suffix = pattern.slice(colon + 1);
-	if (suffix === AUTO || (SELECTORS as readonly string[]).includes(suffix))
-		return true;
-	return (
-		suffix.length >= MIN_PREFIX &&
-		SELECTORS.filter((selector) => selector.startsWith(suffix)).length === 1
-	);
+	return suffix === AUTO || named(SELECTORS, suffix) !== undefined;
 }
 
 // omp splits a role value on commas, as normalizeModelPatternList does.
@@ -71,16 +78,34 @@ function roleCarriesLevel(
 }
 
 /**
- * Returns the effort under the user's `task.maxEffort`: the effort itself when
- * the ceiling is unset or at or above it, the ceiling when it is lower, and
- * undefined when the ceiling is below `low` or not one of omp's values. Never
- * throws.
+ * Returns the effort under a ceiling the user set for all models or for one:
+ * the effort itself when the ceiling is unset or at or above it, the ceiling
+ * when it is lower, and undefined when the ceiling is below `low` or not one of
+ * omp's values. Never throws.
  */
 export function capped(effort: Effort, ceiling: unknown): Effort | undefined {
 	if (ceiling === undefined) return effort;
 	const top = (CEILINGS as readonly unknown[]).indexOf(ceiling);
 	if (top < LOWEST) return undefined;
 	return CEILINGS.indexOf(effort) <= top ? effort : (CEILINGS[top] as Effort);
+}
+
+/**
+ * Returns the ceiling `task.maxEffortByModel` sets for a `provider/id`, by
+ * omp's rule: the longest key the name holds, in any letter case, among the
+ * entries whose value omp defines. Returns undefined when there is none. Null,
+ * a read that failed, is returned as it is, so that `capped` sets no effort.
+ * Never throws.
+ */
+function modelCeiling(caps: unknown, model: string | undefined): unknown {
+	if (!isRecord(caps)) return caps;
+	return Object.entries(caps)
+		.map(([key, value]) => ({
+			key: key.toLowerCase(),
+			ceiling: named(CEILINGS, String(value)),
+		}))
+		.filter(({ key, ceiling }) => ceiling && model?.toLowerCase().includes(key))
+		.sort((a, b) => b.key.length - a.key.length)[0]?.ceiling;
 }
 
 // A level set on the spawn, or the label of the effort the plugin leaves in place.
@@ -96,21 +121,24 @@ export type Routed = {
 	readonly suffix: string;
 };
 
-type EffortFacts = Pick<Facts, "roles" | "maxEffort" | "effortEnabled">;
+type EffortFacts = Pick<
+	Facts,
+	"roles" | "maxEffort" | "modelCaps" | "effortEnabled" | "modelOf"
+>;
 
 /**
  * Returns the effort to set on a spawn, or the label of the one that stays.
  * The model is the picked slot's role, or undefined when the slot has none.
  * The item's own effort stays first while omp applies it, then a level on the
  * role, then, with no role, a level on a pattern the spawn carries, then a
- * ceiling below `low`. A role replaces the patterns, so their levels do not
- * count there. No role and no patterns set nothing. Patterns are undefined
- * before the spawn. Never throws.
+ * ceiling below `low`, for all models or for the one that runs. A role
+ * replaces the patterns, so their levels do not count there. No role and no
+ * patterns set nothing. Patterns are undefined before the spawn. Never throws.
  */
 export function planEffort(
 	{ ladder, itemEffort }: Routed,
 	model: string | undefined,
-	{ roles, maxEffort, effortEnabled }: EffortFacts,
+	{ roles, maxEffort, modelCaps, effortEnabled, modelOf }: EffortFacts,
 	patterns?: readonly string[],
 ): EffortPlan {
 	if (itemEffort && effortEnabled) return { kept: CALLER_EFFORT };
@@ -121,7 +149,10 @@ export function planEffort(
 		return { kept: CONFIG_EFFORT };
 	if (model === undefined && patterns?.some(carriesLevel))
 		return { kept: CONFIG_EFFORT };
-	const effort = capped(ladder, maxEffort);
+	const specs = model === undefined ? (patterns ?? []) : [model];
+	const running = specs.map(modelOf).find(Boolean);
+	const general = capped(ladder, maxEffort);
+	const effort = general && capped(general, modelCeiling(modelCaps, running));
 	if (effort === undefined) return { kept: CONFIG_EFFORT };
 	if (model === undefined && patterns?.length === 0)
 		return { kept: NO_PATTERNS };
