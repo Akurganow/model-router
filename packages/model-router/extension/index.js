@@ -1618,7 +1618,6 @@ var TIMEOUT_MS = 1e4;
 var BACKOFF_INITIAL_MS = 500;
 var BACKOFF_MAX_MS = 5e3;
 var BACKOFF_JITTER = 0.25;
-var SERVER_DELAY_MAX_MS = 6e4;
 function isRetried(outcome) {
   if (!isFailure(outcome))
     return outcome.status === 408 || outcome.status === 429 || isServerError(outcome.status);
@@ -1649,7 +1648,7 @@ function serverDelayMs(headers) {
 }
 function retryDelayMs(retry, headers) {
   const server = headers === void 0 ? void 0 : serverDelayMs(headers);
-  if (server !== void 0 && server <= SERVER_DELAY_MAX_MS) return server;
+  if (server !== void 0 && server < ROUTING_LIMIT_MS) return server;
   const backoff = Math.min(BACKOFF_INITIAL_MS * 2 ** retry, BACKOFF_MAX_MS);
   return Math.round(backoff * (1 - Math.random() * BACKOFF_JITTER));
 }

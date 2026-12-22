@@ -44,8 +44,9 @@ test("Retry-After sets the wait exactly", KEYED, async ($, on) => {
 
 test("the limit cuts a retry wait short", KEYED, async ($, on) => {
 	const retryAfter = {
+		delayMs: 2000,
 		status: 429,
-		headers: { "retry-after": "20" },
+		headers: { "retry-after": "9" },
 		text: "",
 	};
 	const h = harness(on, { replies: [retryAfter, {}] });

@@ -990,15 +990,23 @@ test("a Retry-After date sets the wait until that date", async (t) => {
 	asDecision(await time.settled(routed));
 });
 
-test("retry-after-ms: 60000 is waited out", async (t) => {
+test("a 429 with retry-after: 20 ends as HTTP 429 after the backoffs", async (t) => {
+	const { result, bodies } = await throughEveryRetry(t, async () =>
+		scoringReply(429, "x", { "retry-after": "20" }),
+	);
+	assert.deepEqual(result, { skipped: "HTTP 429" });
+	assert.equal(bodies.length, 3);
+});
+
+test("retry-after-ms: 9999 is waited out", async (t) => {
 	const time = fakeTime(t);
 	const { bodies, fetchFn } = stub(async (_init, count) =>
 		count === 1
-			? scoringReply(503, "x", { "retry-after-ms": "60000" })
+			? scoringReply(503, "x", { "retry-after-ms": "9999" })
 			: scoringReply(200, VALID),
 	);
 	const routed = run(fetchFn);
-	await time.pass(59999);
+	await time.pass(9998);
 	assert.equal(bodies.length, 1);
 	await time.pass(1);
 	assert.equal(bodies.length, 2);
@@ -1007,8 +1015,8 @@ test("retry-after-ms: 60000 is waited out", async (t) => {
 
 for (const [name, header] of [
 	[
-		"retry-after-ms: 60001 falls back to backoff",
-		{ "retry-after-ms": "60001" },
+		"retry-after-ms: 10000 falls back to backoff",
+		{ "retry-after-ms": "10000" },
 	],
 	["an unusable Retry-After falls back to backoff", { "retry-after": "soon" }],
 ] as const)

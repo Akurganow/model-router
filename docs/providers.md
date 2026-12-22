@@ -453,9 +453,9 @@ One task makes at most two attempts, one for each path its `gateway` value allow
 With one attempt, a routed task sends one request and up to two retries, three requests in all.
 The plugin retries a connection error, a timeout and an HTTP status 408, 429 or 5xx, and no other status.
 The retries send the same body.
-Before a retry the plugin waits as a `Retry-After` or `retry-after-ms` header says, up to 60 s.
-Without one it backs off for 0.5 s, doubling up to 5 s, with some jitter.
-The routing limit ends any wait, so a 429 with a long `Retry-After` can hold a task until the limit.
+Before a retry the plugin waits as a `Retry-After` or `retry-after-ms` header says, when that is less than 10 s, the longest routing limit.
+Without such a header, or with a delay of 10 s or more, it backs off for 0.5 s, then 1 s, less some jitter.
+The routing limit ends any wait, and the task is then skipped with `timeout`.
 
 With two attempts, the first gets one request and no retry.
 The plugin gives up on it after 5 s.
