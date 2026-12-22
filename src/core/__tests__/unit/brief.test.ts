@@ -907,9 +907,17 @@ test("a secret goes with its block after a label, and a fence that makes no bloc
 });
 
 test("a private key whose BEGIN line stands alone in a fence is masked with the body after it", () => {
-	const fenced = `\`\`\`\n${PEM_BLOCK.replace("\n", "\n```\n")}`;
+	const lines = [
+		"Read it.",
+		"```",
+		`-----BEGIN ${RSA} KEY-----`,
+		"```",
+		PEM_BODY,
+		`-----END ${RSA} KEY-----`,
+		"Then stop.",
+	];
 	assert.equal(
-		prepareBrief(`Read it.\n${fenced}\nThen stop.`),
+		prepareBrief(lines.join("\n")),
 		"Read it.\n```\n***\nThen stop.",
 	);
 });
