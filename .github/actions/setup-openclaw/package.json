@@ -1,7 +1,7 @@
 {
 	"private": true,
 	"dependencies": {
-		"openclaw": "2026.12.15"
+		"openclaw": "2026.12.16"
 	},
 	"overrides": {
 		"npm": "12.2.3"
