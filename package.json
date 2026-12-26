@@ -18,14 +18,14 @@
 		"fix": "biome check --write ."
 	},
 	"devDependencies": {
-		"@biomejs/biome": "2.6.10",
+		"@biomejs/biome": "2.6.11",
 		"@tsconfig/node-ts": "23.6.5",
-		"@tsconfig/node26": "26.0.0",
+		"@tsconfig/node26": "26.0.2",
 		"@tsconfig/strictest": "2.0.9",
-		"@types/node": "26.6.11",
+		"@types/node": "26.6.12",
 		"esbuild": "0.28.2",
 		"jscpd": "5.4.3",
-		"lefthook": "2.3.1",
+		"lefthook": "2.3.2",
 		"secretlint": "14.1.0",
 		"typescript": "7.0.2"
 	}
